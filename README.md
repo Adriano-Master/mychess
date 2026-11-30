@@ -158,6 +158,38 @@ Resumo por área; o detalhe e o grau de conclusão estão em
 - **Aparência:** temas claro e escuro, cor de realce, peças SVG, menus em
   lista ou em faixa, painéis com abas, interface em en-US e pt-BR.
 
+## Conheça a aplicação
+
+O MyChess reúne partidas, análise e ferramentas de estudo em uma interface
+desktop personalizável. As capturas abaixo apresentam algumas das telas do
+aplicativo.
+
+### Partidas e banco de dados
+
+![Tabuleiro, lances e lista de partidas](assets/screenshots/partidas.png)
+
+### Relatório e análise
+
+O relatório resume a precisão e os momentos da partida; a janela de análise
+combina a avaliação da engine com a árvore de aberturas.
+
+![Relatório de uma partida](assets/screenshots/relatorio-partida.png)
+
+![Análise da posição e árvore de aberturas](assets/screenshots/analise-e-aberturas.png)
+
+### Busca de padrões táticos
+
+![Busca de padrões táticos nas partidas](assets/screenshots/busca-tatica.png)
+
+### Aparência personalizável
+
+As opções de aparência permitem escolher conjuntos de peças e temas para o
+tabuleiro.
+
+![Configurações de peças](assets/screenshots/aparencia-pecas.png)
+
+![Configurações do tabuleiro](assets/screenshots/aparencia-tabuleiro.png)
+
 ## Estrutura
 
 ```
