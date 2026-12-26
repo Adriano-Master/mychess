@@ -162,6 +162,14 @@ impl Rig {
         drop(self.shell.update(message));
     }
 
+    /// Two updates of the shell that change nothing, so it sees what the
+    /// application did directly (`app` bypasses the shell): a new table, for
+    /// one, resets the scroll of the grid on the first update after it.
+    pub fn settle(&mut self) {
+        self.ui(Message::Panels(DataPanelsMessage::ToggleCrossOptions));
+        self.ui(Message::Panels(DataPanelsMessage::ToggleCrossOptions));
+    }
+
     pub fn toggle(&mut self, kind: PaneKind) {
         self.ui(Message::Ui(UiMessage::TogglePane(kind)));
     }

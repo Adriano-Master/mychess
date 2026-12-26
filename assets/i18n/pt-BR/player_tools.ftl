@@ -184,6 +184,7 @@ spell-found = { $count ->
 }
 spell-ticked = { $ticked } de { $total } marcadas
 spell-scanning = Procurando correções
+spell-reading = Lendo o arquivo de ortografia
 spell-writing = Gravando as correções
 spell-empty = Nenhuma correção foi encontrada.
 spell-partial = A varredura foi interrompida: a lista está incompleta.

@@ -34,10 +34,7 @@ impl Rig {
     pub fn new(language: Language) -> Rig {
         let dir = tempfile::tempdir().unwrap();
         let mut shell = Shell::new(Some(dir.path().join("preferences.toml")));
-        shell.app.prefs.general.language = match language {
-            Language::EnUs => LanguagePref::EnUs,
-            Language::PtBr => LanguagePref::PtBr,
-        };
+        shell.app.prefs.general.language = LanguagePref::from(language);
         shell.i18n = I18n::new(language);
         Rig {
             shell,

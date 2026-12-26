@@ -491,6 +491,7 @@ impl Rig {
             coords,
             orientation: Orientation::White,
             pieces: &self.pieces,
+            photos: None,
             i18n: &self.i18n,
         }
         .layout_with(size, bars)

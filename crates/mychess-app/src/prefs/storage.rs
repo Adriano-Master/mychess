@@ -45,7 +45,7 @@ fn read_limited(path: &Path) -> std::io::Result<Option<Vec<u8>>> {
 
 fn unreadable() -> LoadedPreferences {
     LoadedPreferences {
-        prefs: Preferences::default(),
+        prefs: Box::new(Preferences::default()),
         issues: vec![PrefsIssue::Unreadable],
     }
 }

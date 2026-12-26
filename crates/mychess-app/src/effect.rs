@@ -815,6 +815,44 @@ pub enum Effect {
         /// What to do.
         command: crate::advanced_search::SavedCommand,
     },
+    /// A header search of one database (spec M3-10, D4732): runs on a
+    /// blocking thread over a copy of the filter of `slot`, reports progress
+    /// to `control` and stops when it is cancelled. The operation on the
+    /// filter is part of `query`; `stats` and `spelling` give the fallback
+    /// Elo and the titles of the players. Answer:
+    /// [`HeaderSearchMessage::Finished`](crate::HeaderSearchMessage::Finished),
+    /// or [`HeaderSearchMessage::Cancelled`](crate::HeaderSearchMessage::Cancelled)
+    /// when it was stopped. The host **must** run it, or the window waits for
+    /// ever.
+    HeaderSearch {
+        /// The request.
+        request: RequestId,
+        /// The slot whose filter the search changes.
+        slot: SlotId,
+        /// The database searched.
+        source: SharedSource,
+        /// A copy of the filter of the slot.
+        filter: Box<mychess_db::Filter>,
+        /// What to search for, with the operation on the filter.
+        query: Box<mychess_db::HeaderSearch>,
+        /// The games of each player, if known.
+        stats: Option<crate::spelling_ui::Shared<mychess_db::PlayerStats>>,
+        /// The spelling file, for the titles.
+        spelling: Option<crate::spelling_ui::SharedSpelling>,
+        /// Progress and cancellation.
+        control: OpenControl,
+    },
+    /// An operation on the saved header searches: save one in `dir`, or read
+    /// a `.toml` or `.sso` file (spec M3-10, D4722-D4725). Answer:
+    /// [`HeaderSearchMessage::SavedDone`](crate::HeaderSearchMessage::SavedDone).
+    HeaderSavedSearch {
+        /// The request.
+        request: RequestId,
+        /// The folder of the saved searches (needed to save).
+        dir: Option<PathBuf>,
+        /// What to do.
+        command: crate::header_search::HeaderSavedCommand,
+    },
     /// A search for a pattern in one database (spec M6-2, D3273): runs on a
     /// blocking thread over a copy of the filter of `slot`, reports progress
     /// to `control` and stops (within 500 ms, even in the mate solver) when
@@ -951,6 +989,21 @@ pub enum Effect {
         job: Box<crate::export_docs::ExportDocsJob>,
         /// Progress and cancellation.
         control: OpenControl,
+    },
+    /// Format the first lines of the game list for the preview of the dialog
+    /// with the same function that writes the file (answer:
+    /// [`ExportDocsMessage::ListPreview`](crate::ExportDocsMessage::ListPreview);
+    /// spec M7-4, D3719, D3728).
+    ExportListPreview {
+        /// The request; an older answer is dropped.
+        request: RequestId,
+        /// The database.
+        source: SharedSource,
+        /// The games, in the order of the file (the number in the filter is
+        /// the position here, from 1).
+        numbers: Vec<u32>,
+        /// The format string.
+        format: String,
     },
     /// Draw the image of a board position: the preview, or the file (answer:
     /// [`ExportDocsMessage::ImageRendered`](crate::ExportDocsMessage::ImageRendered);
@@ -1482,6 +1535,56 @@ async fn perform_inner(effect: Effect) -> Message {
                 },
             })
         }
+        Effect::HeaderSearch {
+            request,
+            slot: _,
+            source,
+            filter,
+            query,
+            stats,
+            spelling,
+            control,
+        } => {
+            let work_control = control.clone();
+            let result = blocking(
+                move || {
+                    crate::header_search::run_search(
+                        source,
+                        *filter,
+                        &query,
+                        stats.as_ref(),
+                        spelling.as_ref(),
+                        &work_control,
+                    )
+                },
+                || Err(crate::header_search::HeaderFailure::Internal),
+            )
+            .await;
+            Message::HeaderSearch(match result {
+                Ok(done) if control.is_cancelled() || done.report.interrupted => {
+                    crate::header_search::HeaderSearchMessage::Cancelled { request }
+                }
+                result => crate::header_search::HeaderSearchMessage::Finished {
+                    request,
+                    result: result.map(Box::new),
+                },
+            })
+        }
+        Effect::HeaderSavedSearch {
+            request,
+            dir,
+            command,
+        } => {
+            let result = blocking(
+                move || crate::header_search::run_saved(dir.as_deref(), command),
+                || Err(crate::header_search::HeaderSavedFailure::Internal),
+            )
+            .await;
+            Message::HeaderSearch(crate::header_search::HeaderSearchMessage::SavedDone {
+                request,
+                result,
+            })
+        }
         Effect::AdvancedSaved {
             request,
             dir,
@@ -1692,6 +1795,19 @@ async fn perform_inner(effect: Effect) -> Message {
                 request,
                 result,
             }))
+        }
+        Effect::ExportListPreview {
+            request,
+            source,
+            numbers,
+            format,
+        } => {
+            let lines = tokio::task::spawn_blocking(move || {
+                crate::export_docs::list_preview_lines(&source, &numbers, &format)
+            })
+            .await
+            .unwrap_or_default();
+            Message::ExportDocs(crate::ExportDocsMessage::ListPreview { request, lines })
         }
         Effect::RenderImage { request, job } => {
             let result = tokio::task::spawn_blocking(move || {
@@ -1951,7 +2067,7 @@ mod tests {
         else {
             panic!("expected loaded preferences");
         };
-        assert_eq!(loaded.prefs, prefs);
+        assert_eq!(*loaded.prefs, prefs);
     }
 
     fn save_effect(path: PathBuf, guard: SaveGuard) -> Effect {

@@ -535,6 +535,11 @@ impl AppState {
         if self.assist_locked() {
             return self.tactical_locked_notice();
         }
+        // Being in an Arena means a pairing may come at any second: the
+        // game against an engine would be killed by it (spec m8-13, D3919).
+        if self.arena_engaged() {
+            return self.arena_busy_notice();
+        }
         if self.annotation_running()
             || self.training_playing()
             || self.tournament_live()

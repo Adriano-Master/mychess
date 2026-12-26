@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use toml::{Table, Value};
 
+use super::layouts::sanitize_name as sanitize_slot_name;
 use super::{
     AUTOPLAY_DELAY_RANGE_MS, AccentPref, AnalysisPrefs, BoardPrefs, CoordinatesPref, EditingPrefs,
     EncodingPref, FilesPrefs, GameInfoPrefs, GameListPrefs, General, LanguagePref, LayoutNode,
@@ -14,6 +15,7 @@ use super::{
     PREFERENCES_VERSION, PgnExportPrefs, PlayBookPref, PlayColorPref, PlayModePref, PlayPrefs,
     PlayStartPref, Playback, PlayersPrefs, Preferences, PrefsIssue, ThemePref, WindowPrefs,
 };
+use super::{LAYOUT_SLOTS, LayoutPrefs, LayoutSlot, SlotWindow};
 use crate::advanced_search::{
     AdvancedSearchPrefs, BishopsKind, BoardKind, CheckKind, MAX_MIN_PLIES, MAX_MOVE_NUMBER,
     SearchOp, SideKind,
@@ -154,7 +156,7 @@ fn migrate(table: Table, from: u32) -> Table {
 pub(super) fn load(text: &str) -> LoadedPreferences {
     let Ok(root) = text.parse::<Table>() else {
         return LoadedPreferences {
-            prefs: Preferences::default(),
+            prefs: Box::new(Preferences::default()),
             issues: vec![PrefsIssue::Unreadable],
         };
     };
@@ -255,8 +257,12 @@ pub(super) fn load(text: &str) -> LoadedPreferences {
         game_list: Box::new(read_game_list(&root, &mut issues)),
         shortcuts: read_shortcuts(&root, &mut issues),
         layout: read_layout(&root, &mut issues),
+        layouts: Box::new(read_layouts(&root, &mut issues)),
     };
-    LoadedPreferences { prefs, issues }
+    LoadedPreferences {
+        prefs: Box::new(prefs),
+        issues,
+    }
 }
 
 /// The sections of the file.
@@ -444,6 +450,7 @@ fn read_players(
     PlayersPrefs {
         show_strips: sec.bool("show_strips", defaults.show_strips, issues),
         show_avatars: sec.bool("show_avatars", defaults.show_avatars, issues),
+        show_photos: sec.bool("show_photos", defaults.show_photos, issues),
         show_ratings: sec.bool("show_ratings", defaults.show_ratings, issues),
         show_clocks: sec.bool("show_clocks", defaults.show_clocks, issues),
         compact_strips: sec.bool("compact_strips", defaults.compact_strips, issues),
@@ -571,6 +578,31 @@ fn read_online(
             issues,
         ),
         base_url: sec.text("base_url", &d.base_url, issues),
+        arena_time_secs: number("arena_time_secs", 3600, d.arena_time_secs, issues),
+        arena_increment_secs: number("arena_increment_secs", 60, d.arena_increment_secs, issues),
+        arena_minutes: u16::try_from(number(
+            "arena_minutes",
+            720,
+            u32::from(d.arena_minutes),
+            issues,
+        ))
+        .unwrap_or(d.arena_minutes),
+        arena_wait_minutes: u8::try_from(number(
+            "arena_wait_minutes",
+            60,
+            u32::from(d.arena_wait_minutes),
+            issues,
+        ))
+        .unwrap_or(d.arena_wait_minutes),
+        arena_rated: sec.bool("arena_rated", d.arena_rated, issues),
+        arena_berserkable: sec.bool("arena_berserkable", d.arena_berserkable, issues),
+        arena_streakable: sec.bool("arena_streakable", d.arena_streakable, issues),
+        arena_join_on_create: sec.bool("arena_join_on_create", d.arena_join_on_create, issues),
+        arena_tournament_scope: sec.bool(
+            "arena_tournament_scope",
+            d.arena_tournament_scope,
+            issues,
+        ),
     }
     .sanitized()
 }
@@ -1350,6 +1382,7 @@ fn read_advanced_search(
             issues,
         ),
         moves_variations: sec.bool("moves_variations", defaults.moves_variations, issues),
+        header_op: sec.choice("header_op", defaults.header_op, SearchOp::from_name, issues),
     }
 }
 
@@ -1594,6 +1627,123 @@ fn read_layout(root: &Table, issues: &mut Vec<PrefsIssue>) -> Option<LayoutNode>
         });
     }
     layout
+}
+
+/// The `[layouts]` table (spec M9-8): the five slots. Without the table, or
+/// without its `slots`, the factory slots stay; with `slots`, exactly those
+/// written there are filled. A wrong value only loses its own slot or field.
+fn read_layouts(root: &Table, issues: &mut Vec<PrefsIssue>) -> LayoutPrefs {
+    let mut layouts = LayoutPrefs::default();
+    let sec = Section::new(root, "layouts", issues);
+    let Some(table) = sec.table else {
+        return layouts;
+    };
+    layouts.auto_load = sec.bool("auto_load", layouts.auto_load, issues);
+    match table.get("slots") {
+        None => {}
+        Some(Value::Table(slots)) => layouts.slots = read_layout_slots(slots, issues),
+        Some(_) => issues.push(PrefsIssue::InvalidValue {
+            key: "layouts.slots".to_owned(),
+        }),
+    }
+    layouts
+}
+
+fn read_layout_slots(
+    table: &Table,
+    issues: &mut Vec<PrefsIssue>,
+) -> [Option<LayoutSlot>; LAYOUT_SLOTS] {
+    let mut slots: [Option<LayoutSlot>; LAYOUT_SLOTS] = Default::default();
+    for (key, value) in table {
+        let number = key
+            .parse::<usize>()
+            .ok()
+            .filter(|n| (1..=LAYOUT_SLOTS).contains(n) && n.to_string() == *key);
+        let (Some(number), Value::Table(slot)) = (number, value) else {
+            issues.push(PrefsIssue::InvalidValue {
+                key: format!("layouts.slots.{key}"),
+            });
+            continue;
+        };
+        slots[number - 1] = read_layout_slot(number, slot, issues);
+    }
+    slots
+}
+
+fn read_layout_slot(
+    number: usize,
+    table: &Table,
+    issues: &mut Vec<PrefsIssue>,
+) -> Option<LayoutSlot> {
+    let key = |field: &str| format!("layouts.slots.{number}.{field}");
+    let panes = table
+        .get("panes")
+        .and_then(LayoutNode::from_value)
+        .filter(LayoutNode::is_valid);
+    let Some(panes) = panes else {
+        issues.push(PrefsIssue::InvalidValue { key: key("panes") });
+        return None;
+    };
+    let name = match table.get("name") {
+        None => String::new(),
+        Some(Value::String(name)) => sanitize_slot_name(name),
+        Some(_) => {
+            issues.push(PrefsIssue::InvalidValue { key: key("name") });
+            String::new()
+        }
+    };
+    let window = match table.get("window") {
+        None => None,
+        Some(Value::Table(window)) => read_slot_window(window, &key("window"), issues),
+        Some(_) => {
+            issues.push(PrefsIssue::InvalidValue { key: key("window") });
+            None
+        }
+    };
+    Some(LayoutSlot {
+        name,
+        window,
+        panes,
+    })
+}
+
+/// The size saved with a slot: both numbers are needed.
+fn read_slot_window(table: &Table, key: &str, issues: &mut Vec<PrefsIssue>) -> Option<SlotWindow> {
+    let size = |field: &str, min: u32, issues: &mut Vec<PrefsIssue>| match table.get(field) {
+        Some(Value::Integer(n)) => {
+            let limited = (*n).clamp(i64::from(min), i64::from(MAX_WINDOW_SIZE));
+            if limited != *n {
+                issues.push(PrefsIssue::Clamped {
+                    key: format!("{key}.{field}"),
+                });
+            }
+            Some(to_u32(limited))
+        }
+        _ => None,
+    };
+    let width = size("width", MIN_WINDOW_WIDTH, issues);
+    let height = size("height", MIN_WINDOW_HEIGHT, issues);
+    let maximized = match table.get("maximized") {
+        None => false,
+        Some(Value::Boolean(b)) => *b,
+        Some(_) => {
+            issues.push(PrefsIssue::InvalidValue {
+                key: format!("{key}.maximized"),
+            });
+            false
+        }
+    };
+    let (Some(width), Some(height)) = (width, height) else {
+        issues.push(PrefsIssue::InvalidValue {
+            key: key.to_owned(),
+        });
+        return None;
+    };
+    Some(SlotWindow {
+        width,
+        height,
+        maximized,
+    })
 }
 
 /// The `[crosstable]` table (spec M6-4, D3391): a wrong value only resets
@@ -2145,14 +2295,14 @@ mod tests {
     #[test]
     fn broken_toml_is_unreadable() {
         let loaded = load_preferences("this is = = not toml [");
-        assert_eq!(loaded.prefs, Preferences::default());
+        assert_eq!(*loaded.prefs, Preferences::default());
         assert_eq!(loaded.issues, vec![PrefsIssue::Unreadable]);
     }
 
     #[test]
     fn wrong_section_types_and_bad_layouts_are_reported() {
         let loaded = load_preferences("board = 3\nshortcuts = []\nlayout = \"x\"\n");
-        assert_eq!(loaded.prefs, Preferences::default());
+        assert_eq!(*loaded.prefs, Preferences::default());
         assert_eq!(loaded.issues.len(), 3);
     }
 

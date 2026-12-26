@@ -83,6 +83,26 @@ pub struct OnlinePrefs {
     /// address for the tests; anything else is replaced by the default so
     /// the token never travels in clear.
     pub base_url: String,
+    /// Initial clock of the last Arena created, in seconds (spec m8-13,
+    /// D3970).
+    pub arena_time_secs: u32,
+    /// Increment of the last Arena created, in seconds.
+    pub arena_increment_secs: u32,
+    /// Duration of the last Arena created, in minutes.
+    pub arena_minutes: u16,
+    /// Minutes to wait before the start of the last Arena created.
+    pub arena_wait_minutes: u8,
+    /// The last Arena created was rated (default: casual, D3944).
+    pub arena_rated: bool,
+    /// Berserk allowed in the last Arena created.
+    pub arena_berserkable: bool,
+    /// Streaks counted double in the last Arena created.
+    pub arena_streakable: bool,
+    /// Join the tournament as soon as it is created (D3946).
+    pub arena_join_on_create: bool,
+    /// Ask for `tournament:write` when connecting: the box of the "Connect"
+    /// window, on by default (D3901).
+    pub arena_tournament_scope: bool,
 }
 
 impl Default for OnlinePrefs {
@@ -98,6 +118,15 @@ impl Default for OnlinePrefs {
             save_to: SaveTo::Clipbase,
             token_store: TokenStorePref::Keyring,
             base_url: DEFAULT_BASE_URL.to_owned(),
+            arena_time_secs: 600,
+            arena_increment_secs: 0,
+            arena_minutes: 60,
+            arena_wait_minutes: 5,
+            arena_rated: false,
+            arena_berserkable: true,
+            arena_streakable: true,
+            arena_join_on_create: true,
+            arena_tournament_scope: true,
         }
     }
 }
@@ -153,6 +182,14 @@ impl OnlinePrefs {
         if !base_url_is_acceptable(&self.base_url) {
             self.base_url = defaults.base_url;
         }
+        // A value the server would not accept becomes the default, so the
+        // creation window never starts with a form that cannot be sent.
+        if mychess_online::ClockMinutes::from_secs(self.arena_time_secs).is_none() {
+            self.arena_time_secs = defaults.arena_time_secs;
+        }
+        self.arena_increment_secs = self.arena_increment_secs.min(60);
+        self.arena_minutes = self.arena_minutes.clamp(20, 720);
+        self.arena_wait_minutes = self.arena_wait_minutes.clamp(1, 60);
         self
     }
 }
@@ -231,5 +268,38 @@ mod tests {
             (d.save_to, d.token_store),
             (SaveTo::Clipbase, TokenStorePref::Keyring)
         );
+    }
+
+    #[test]
+    fn the_arena_defaults_are_ten_plus_zero_in_sixty_minutes_and_casual() {
+        let d = OnlinePrefs::default();
+        assert_eq!(
+            (
+                d.arena_time_secs,
+                d.arena_increment_secs,
+                d.arena_minutes,
+                d.arena_wait_minutes
+            ),
+            (600, 0, 60, 5)
+        );
+        assert!(!d.arena_rated);
+        assert!(d.arena_berserkable && d.arena_streakable && d.arena_join_on_create);
+        assert!(d.arena_tournament_scope);
+    }
+
+    #[test]
+    fn arena_values_the_server_would_refuse_fall_back_to_the_defaults() {
+        let prefs = OnlinePrefs {
+            arena_time_secs: 7,
+            arena_increment_secs: 9999,
+            arena_minutes: 5,
+            arena_wait_minutes: 0,
+            ..OnlinePrefs::default()
+        }
+        .sanitized();
+        assert_eq!(prefs.arena_time_secs, 600);
+        assert_eq!(prefs.arena_increment_secs, 60);
+        assert_eq!(prefs.arena_minutes, 20);
+        assert_eq!(prefs.arena_wait_minutes, 1);
     }
 }

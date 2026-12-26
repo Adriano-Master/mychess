@@ -315,7 +315,7 @@ pub fn picked(messages: &[Message]) -> bool {
 
 pub fn load_prefs(rig: &mut Rig, prefs: Preferences) {
     rig.app_msg(AppMessage::PreferencesLoaded(LoadedPreferences {
-        prefs,
+        prefs: Box::new(prefs),
         issues: Vec::new(),
     }));
 }
@@ -341,7 +341,7 @@ pub fn render(layout: &LayoutNode) -> String {
 }
 
 pub fn parse(text: &str) -> Preferences {
-    mychess_app::load_preferences(text).prefs
+    *mychess_app::load_preferences(text).prefs
 }
 
 pub fn first_split(rig: &Rig) -> pane_grid::Split {

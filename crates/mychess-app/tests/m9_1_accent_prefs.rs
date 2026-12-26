@@ -46,7 +46,7 @@ fn every_id_round_trips_through_the_toml() {
         let loaded = load_preferences(&text);
         assert_eq!(loaded.prefs.general.accent, value);
         assert!(loaded.issues.is_empty(), "{:?}", loaded.issues);
-        assert_eq!(loaded.prefs, prefs);
+        assert_eq!(*loaded.prefs, prefs);
     }
 }
 
@@ -81,7 +81,7 @@ fn an_unknown_value_gives_the_default_a_remark_and_keeps_the_other_fields() {
     // Everything else in the file is untouched.
     let mut expected = prefs.clone();
     expected.general.accent = AccentPref::Mychess;
-    assert_eq!(loaded.prefs, expected);
+    assert_eq!(*loaded.prefs, expected);
 }
 
 #[test]

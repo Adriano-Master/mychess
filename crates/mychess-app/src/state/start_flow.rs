@@ -5,12 +5,13 @@
 use super::AppState;
 use crate::book::{BookMessage, BookSide};
 use crate::effect::Effect;
+use crate::engine_download::{DownloadControl, EngineDownloadError, engine_source};
 use crate::engines::EngineMessage;
 use crate::flow::AppNotice;
 use crate::prefs::{PrefChange, PrefsMessage};
 use crate::start::{
-    LaunchFile, MAX_LAUNCH_FILES, StartEffect, StartInfo, StartMessage, StartNotice, StartPrefs,
-    StartState, TIP_COUNT, WelcomeState,
+    EngineDownloadState, LaunchFile, MAX_LAUNCH_FILES, StartEffect, StartInfo, StartMessage,
+    StartNotice, StartPrefs, StartState, TIP_COUNT, WelcomeState,
 };
 
 /// How many engines found in `Engine/` the welcome registers.
@@ -43,10 +44,26 @@ impl AppState {
                 }
                 welcome.request = None;
                 let problem = report.problems.first().map(|p| p.path().to_path_buf());
+                let seed_problem = report
+                    .seeds
+                    .problems
+                    .first()
+                    .map(|p| p.path.clone().unwrap_or_else(|| report.root.clone()));
                 welcome.report = Some(*report);
                 if let Some(path) = problem {
                     self.notice = Some(AppNotice::Start(StartNotice::FolderProblem(path)));
+                } else if let Some(failed) = seed_problem {
+                    self.notice = Some(AppNotice::Start(StartNotice::SeedProblem(failed)));
                 }
+            }
+            StartMessage::DownloadEngine => self.start_engine_download(effects),
+            StartMessage::CancelEngineDownload => {
+                if let Some(download) = self.start.download.as_ref().filter(|d| d.is_running()) {
+                    download.control.cancel();
+                }
+            }
+            StartMessage::EngineDownloaded { request, result } => {
+                self.engine_downloaded(request, result, effects);
             }
             StartMessage::CloseWelcome => self.close_welcome(effects),
             StartMessage::ShowTip => self.open_tip(effects),
@@ -60,6 +77,67 @@ impl AppState {
                 };
                 self.prefs_message(PrefsMessage::Set(PrefChange::Start(prefs)), effects);
             }
+        }
+    }
+
+    /// The user pressed "Download": one download at a time, only with a
+    /// folder to put it in and an engine this system can be offered.
+    fn start_engine_download(&mut self, effects: &mut Vec<Effect>) {
+        let running = self
+            .start
+            .download
+            .as_ref()
+            .is_some_and(EngineDownloadState::is_running);
+        let root = self.start.welcome.as_ref().and_then(|w| w.root.clone());
+        let (false, Some(root), Some(_)) = (running, root, engine_source()) else {
+            return;
+        };
+        let request = self.new_request();
+        let control = DownloadControl::new();
+        self.start.download = Some(EngineDownloadState {
+            request,
+            control: control.clone(),
+            result: None,
+        });
+        effects.push(Effect::Start(StartEffect::DownloadEngine {
+            request,
+            root,
+            control,
+        }));
+    }
+
+    fn engine_downloaded(
+        &mut self,
+        request: crate::error::RequestId,
+        result: Result<crate::engine_download::InstalledEngine, EngineDownloadError>,
+        effects: &mut Vec<Effect>,
+    ) {
+        let Some(download) = self.start.download.as_mut() else {
+            return;
+        };
+        if download.request != request || download.result.is_some() {
+            return;
+        }
+        match &result {
+            Ok(installed) => {
+                self.notice = Some(AppNotice::Start(StartNotice::EngineInstalled(
+                    installed.path.clone(),
+                )));
+                // Like the engines found in `Engine/` (D4035): probed, and
+                // skipped if the list already has it.
+                if !self.flow.engines.loading {
+                    let path = installed.path.clone();
+                    self.engine_message(EngineMessage::AddFound(path), effects);
+                }
+            }
+            // The user asked to stop: not a failure worth a message.
+            Err(EngineDownloadError::Cancelled) => {}
+            Err(_) => {
+                self.notice = Some(AppNotice::Start(StartNotice::EngineDownloadFailed));
+            }
+        }
+        if let Some(download) = self.start.download.as_mut() {
+            download.result = Some(result);
         }
     }
 
@@ -250,6 +328,7 @@ mod tests {
             existing: vec![],
             problems: vec![],
             engines: vec![],
+            seeds: crate::seed::SeedReport::default(),
         };
         update(
             &mut state,
@@ -364,5 +443,135 @@ mod tests {
             state.notice,
             Some(AppNotice::Start(StartNotice::NoHomeFolder))
         );
+    }
+
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    mod download {
+        use super::*;
+        use crate::engine_download::{EngineDownloadError, InstalledEngine};
+
+        fn download_request(effects: &[Effect]) -> Option<(RequestId, DownloadControl)> {
+            effects.iter().find_map(|e| match e {
+                Effect::Start(StartEffect::DownloadEngine {
+                    request, control, ..
+                }) => Some((*request, control.clone())),
+                _ => None,
+            })
+        }
+
+        fn welcome_state() -> AppState {
+            let (state, _) = launched("", info(Some(PathBuf::from("MyChess")), vec![]));
+            state
+        }
+
+        #[test]
+        fn nothing_downloads_by_itself() {
+            let (state, effects) = launched("", info(Some(PathBuf::from("MyChess")), vec![]));
+            assert!(download_request(&effects).is_none());
+            assert!(state.start().engine_download().is_none());
+        }
+
+        #[test]
+        fn pressing_the_button_starts_one_download_only() {
+            let mut state = welcome_state();
+            let effects = update(&mut state, Message::Start(StartMessage::DownloadEngine));
+            let (_, control) = download_request(&effects).expect("effect");
+            assert!(
+                state
+                    .start()
+                    .engine_download()
+                    .is_some_and(EngineDownloadState::is_running)
+            );
+            assert!(!control.is_cancelled());
+            let again = update(&mut state, Message::Start(StartMessage::DownloadEngine));
+            assert!(download_request(&again).is_none(), "already running");
+            update(
+                &mut state,
+                Message::Start(StartMessage::CancelEngineDownload),
+            );
+            assert!(control.is_cancelled());
+        }
+
+        #[test]
+        fn without_a_welcome_or_a_folder_the_button_does_nothing() {
+            let mut state = AppState::with_preferences_path(None);
+            let effects = update(&mut state, Message::Start(StartMessage::DownloadEngine));
+            assert!(download_request(&effects).is_none());
+            let (mut no_folder, _) = launched("", info(None, vec![]));
+            let effects = update(&mut no_folder, Message::Start(StartMessage::DownloadEngine));
+            assert!(download_request(&effects).is_none());
+        }
+
+        #[test]
+        fn success_adds_the_engine_and_failure_is_only_a_notice() {
+            let mut state = welcome_state();
+            let effects = update(&mut state, Message::Start(StartMessage::DownloadEngine));
+            let (request, _) = download_request(&effects).expect("effect");
+            let stale = RequestId(request.0.wrapping_add(3));
+            update(
+                &mut state,
+                Message::Start(StartMessage::EngineDownloaded {
+                    request: stale,
+                    result: Err(EngineDownloadError::Mismatch),
+                }),
+            );
+            assert!(
+                state
+                    .start()
+                    .engine_download()
+                    .is_some_and(EngineDownloadState::is_running)
+            );
+            update(
+                &mut state,
+                Message::Start(StartMessage::EngineDownloaded {
+                    request,
+                    result: Err(EngineDownloadError::Mismatch),
+                }),
+            );
+            let done = state
+                .start()
+                .engine_download()
+                .and_then(|d| d.result.clone());
+            assert_eq!(done, Some(Err(EngineDownloadError::Mismatch)));
+            assert!(matches!(
+                state.notice,
+                Some(AppNotice::Start(StartNotice::EngineDownloadFailed))
+            ));
+            assert!(state.start().welcome().is_some(), "the welcome stays open");
+            // A new try is allowed after a failure, and may succeed.
+            let effects = update(&mut state, Message::Start(StartMessage::DownloadEngine));
+            let (request, _) = download_request(&effects).expect("second try");
+            let installed = InstalledEngine {
+                path: PathBuf::from("MyChess/Engine/stockfish-19/stockfish"),
+                already_there: false,
+            };
+            update(
+                &mut state,
+                Message::Start(StartMessage::EngineDownloaded {
+                    request,
+                    result: Ok(installed.clone()),
+                }),
+            );
+            assert!(matches!(
+                state.notice,
+                Some(AppNotice::Start(StartNotice::EngineInstalled(ref p))) if *p == installed.path
+            ));
+        }
+
+        #[test]
+        fn a_cancelled_download_leaves_no_failure_notice() {
+            let mut state = welcome_state();
+            let effects = update(&mut state, Message::Start(StartMessage::DownloadEngine));
+            let (request, _) = download_request(&effects).expect("effect");
+            state.notice = None;
+            update(
+                &mut state,
+                Message::Start(StartMessage::EngineDownloaded {
+                    request,
+                    result: Err(EngineDownloadError::Cancelled),
+                }),
+            );
+            assert!(state.notice.is_none());
+        }
     }
 }

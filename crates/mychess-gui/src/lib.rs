@@ -17,7 +17,9 @@ mod fonts;
 pub mod host;
 pub mod i18n;
 pub mod keymap;
+mod photo;
 mod platform;
+mod player_photos;
 pub mod shell;
 #[cfg(test)]
 mod test_support;
@@ -52,6 +54,9 @@ pub fn run(
         .as_ref()
         .and_then(|loaded| app_api::saved_window_size(&loaded.prefs))
         .map_or(platform::DEFAULT_WINDOW_SIZE, |(w, h)| Size::new(w, h));
+    let maximized = preloaded
+        .as_ref()
+        .is_some_and(|loaded| app_api::saved_window_maximized(&loaded.prefs));
     let mut app = iced::application(
         move || Shell::boot_with(prefs_path.clone(), preloaded.clone(), launch.clone()),
         Shell::update,
@@ -61,7 +66,7 @@ pub fn run(
     .theme(Shell::theme)
     .subscription(Shell::subscription)
     .default_font(fonts::NOTO_SANS)
-    .window(platform::window_settings(size));
+    .window(platform::window_settings(size, maximized));
     for font in fonts::font_data() {
         app = app.font(font);
     }

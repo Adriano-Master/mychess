@@ -88,6 +88,17 @@ impl ManualIndex {
             .map_or(&[], |c| c.headings.as_slice())
     }
 
+    /// The slug of the `n`-th (zero-based) `##` heading of a chapter, in
+    /// document order; deeper headings do not count.
+    #[must_use]
+    pub fn section_slug(&self, chapter: usize, n: usize) -> Option<&str> {
+        self.headings(chapter)
+            .iter()
+            .filter(|h| h.level == 2)
+            .nth(n)
+            .map(|h| h.slug.as_str())
+    }
+
     /// Whether the chapter has a heading with this slug.
     #[must_use]
     pub fn has_anchor(&self, chapter: usize, anchor: &str) -> bool {

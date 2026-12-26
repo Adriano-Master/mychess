@@ -70,8 +70,11 @@ entram no binário com `include_bytes!`/`include_str!`.
    camadas estáticas (casas, coordenadas) das dinâmicas (peças, setas, peça
    arrastada). Limpe o cache só quando a camada muda.
 10. Imagens: prefira `svg`. Para bitmaps, use `image-without-codecs` mais o
-    crate `image` só com `png`. A feature `image` puxa todos os codecs,
-    inclusive AVIF, com compilação pesada.
+    crate `image` com apenas os codecs necessários: hoje `png`, `jpeg` e `gif`
+    (as fotos do `.spf` do Scid são GIF; decisão do dono em 2026-12-18, D4771).
+    A feature `image` completa puxa todos os codecs, inclusive AVIF, com
+    compilação pesada. Decodifique fora de `update` e `view`, com `Limits`
+    contra bomba de descompressão (D4775).
 
 ## Esqueleto de referência (0.14)
 ```rust

@@ -47,6 +47,10 @@ pub(crate) struct OnlineFlow {
     /// The watched game as last put in the editor: a change by the user
     /// stops the updates, so his notes are never overwritten (D3004).
     watch_shown: Option<Game>,
+    /// The tournament panel must be opened or focused (spec m8-13, D3965).
+    arena_show: bool,
+    /// The password of the tournament must be asked again (F4).
+    arena_ask_code: bool,
 }
 
 impl AppState {
@@ -88,6 +92,38 @@ impl AppState {
             || self.tournament_live()
             || self.training_playing()
             || self.fics.playing()
+    }
+
+    /// The Arena tournament being followed (spec m8-13).
+    pub fn arena(&self) -> &crate::online::ArenaState {
+        &self.online.arena
+    }
+
+    /// Whether the user is in an Arena tournament and may be paired at any
+    /// moment: a game against an engine, a tournament between engines, a
+    /// tactical game and the training modes are refused while this is true
+    /// (D3919). Pausing or leaving the tournament frees it.
+    pub fn arena_engaged(&self) -> bool {
+        self.online.arena_engaged()
+    }
+
+    /// Says that the tournament refuses the start and remembers why.
+    pub(crate) fn arena_busy_notice(&mut self) {
+        self.notice = Some(AppNotice::Online(OnlineNotice::Rejected(
+            crate::online::RejectReason::ArenaEngaged,
+        )));
+    }
+
+    /// Whether the tournament panel must be opened or focused; the
+    /// front-end takes the flag (D3965).
+    pub fn take_arena_show(&mut self) -> bool {
+        std::mem::take(&mut self.flow.online.arena_show)
+    }
+
+    /// Whether the password of the tournament must be asked again; the
+    /// front-end takes the flag (F4).
+    pub fn take_arena_ask_code(&mut self) -> bool {
+        std::mem::take(&mut self.flow.online.arena_ask_code)
     }
 
     pub(crate) fn online_message(&mut self, message: OnlineMessage, effects: &mut Vec<Effect>) {
@@ -160,6 +196,11 @@ impl AppState {
             }
             Out::WatchChanged => self.online_refresh_watch(effects),
             Out::WatchClosed => self.online_close_watch(),
+            // The panel and the password dialog are the front-end's
+            // business: it reads these through `arena_requests`
+            // (spec m8-13, D3965, D3966).
+            Out::ArenaShow => self.flow.online.arena_show = true,
+            Out::ArenaAskCode => self.flow.online.arena_ask_code = true,
         }
     }
 

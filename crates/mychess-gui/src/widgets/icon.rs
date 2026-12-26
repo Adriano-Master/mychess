@@ -232,6 +232,8 @@ pub enum Icon {
     StarOff,
     /// `book-open`: the manual.
     BookOpen,
+    /// `maximize`: full screen (spec M9-8).
+    Maximize,
 }
 
 impl Icon {
@@ -343,6 +345,7 @@ impl Icon {
         Icon::Star,
         Icon::StarOff,
         Icon::BookOpen,
+        Icon::Maximize,
     ];
 
     fn index(self) -> usize {

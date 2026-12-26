@@ -104,25 +104,26 @@ fn the_window_draws_in_the_light_and_in_the_dark_theme() {
 }
 
 #[test]
-fn portuguese_shows_no_notice_and_english_falls_back_with_one() {
+fn each_language_shows_its_own_manual_without_a_notice() {
+    // Both languages are translated since the M9-5d slice, so nothing falls
+    // back. The notice stays for the languages still to come, and its own
+    // mechanism is covered in `mychess-app` (`ManualIndex::build(.., true)`).
     let mut rig = Rig::pt();
     rig.open();
     assert!(!rig.shell.app.manual().is_fallback());
     assert!(!has_id(&rig, "manual-no-translation"));
-
-    let mut rig = Rig::en();
-    rig.open();
-    assert!(rig.shell.app.manual().is_fallback());
-    assert!(has_id(&rig, "manual-no-translation"));
-    let mut sim = rig.sim(1300.0, 900.0);
-    assert!(
-        sim.find("The manual is available only in Portuguese.")
-            .is_ok()
-    );
-    // The text itself is the Portuguese one.
     assert_eq!(
         rig.shell.app.manual().index().unwrap().title(4),
         Some("Buscas")
+    );
+
+    let mut rig = Rig::en();
+    rig.open();
+    assert!(!rig.shell.app.manual().is_fallback());
+    assert!(!has_id(&rig, "manual-no-translation"));
+    assert_eq!(
+        rig.shell.app.manual().index().unwrap().title(4),
+        Some("Searches")
     );
 }
 
@@ -130,8 +131,8 @@ fn portuguese_shows_no_notice_and_english_falls_back_with_one() {
 fn changing_the_language_with_the_manual_open_keeps_the_chapter_and_the_heading() {
     let mut rig = Rig::en();
     rig.open();
-    rig.link("03-bancos-de-dados.md#abrir-uma-base");
-    assert!(rig.shell.app.manual().is_fallback());
+    rig.link("03-bancos-de-dados.md#opening-a-database");
+    assert!(!rig.shell.app.manual().is_fallback());
     rig.shell.app.prefs.general.language = LanguagePref::PtBr;
     rig.msg(Message::Ui(UiMessage::SystemTheme(iced::theme::Mode::Dark)));
     assert_eq!(
@@ -144,6 +145,8 @@ fn changing_the_language_with_the_manual_open_keeps_the_chapter_and_the_heading(
         "the index follows the language"
     );
     assert_eq!(rig.chapter(), 3);
+    // The anchor of the section is another one in Portuguese: it is kept by
+    // its position among the headings of the chapter (spec M9-5, 4.7).
     assert_eq!(
         rig.shell.app.manual().place().anchor.as_deref(),
         Some("abrir-uma-base")

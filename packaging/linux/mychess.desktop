@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=MyChess
+GenericName=Chess database
+GenericName[pt_BR]=Banco de dados de xadrez
+Comment=Browse, search and analyse chess games and databases
+Comment[pt_BR]=Consulte, pesquise e analise partidas e bases de xadrez
+Exec=mychess %F
+TryExec=mychess
+Icon=mychess
+Terminal=false
+Categories=Game;BoardGame;
+Keywords=chess;database;pgn;epd;scid;engine;
+Keywords[pt_BR]=xadrez;base de dados;pgn;epd;scid;engine;
+MimeType=application/x-chess-scid4;application/vnd.chess-pgn;application/x-chess-pgn;application/x-chess-epd;
+StartupWMClass=mychess

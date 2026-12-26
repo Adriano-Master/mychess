@@ -23,6 +23,41 @@ const TABLEBASE_RATIO: f32 = 0.6;
 /// statistics, rating graph, piece tracker) when they open to the right.
 const TOOL_PANE_RATIO: f32 = 0.55;
 
+/// Where [`LayoutNode::move_to`] puts a tab, relative to its old group.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum DockSide {
+    /// Above the group.
+    Top,
+    /// Below the group.
+    Bottom,
+    /// To the left of the group.
+    Left,
+    /// To the right of the group.
+    Right,
+}
+
+impl DockSide {
+    /// Every side, in the order of the Scid menu.
+    pub const ALL: [DockSide; 4] = [
+        DockSide::Top,
+        DockSide::Bottom,
+        DockSide::Left,
+        DockSide::Right,
+    ];
+
+    fn axis(self) -> SplitAxis {
+        match self {
+            DockSide::Top | DockSide::Bottom => SplitAxis::Vertical,
+            DockSide::Left | DockSide::Right => SplitAxis::Horizontal,
+        }
+    }
+
+    /// Whether the moved tab is the first part of the split (left or top).
+    fn moved_first(self) -> bool {
+        matches!(self, DockSide::Top | DockSide::Left)
+    }
+}
+
 /// The panels that share the notation group (D1004).
 const NOTATION_FAMILY: [PaneKind; 3] = [PaneKind::Notation, PaneKind::Info, PaneKind::Comment];
 
@@ -96,30 +131,54 @@ impl LayoutNode {
     /// of it, ratio 0.50 (D1006). No effect when it is alone in its group.
     #[must_use]
     pub fn detach(&self, kind: PaneKind) -> LayoutNode {
-        match self.group_of(kind) {
-            Some((tabs, _)) if tabs.len() >= 2 => {}
-            _ => return self.clone(),
-        }
-        self.checked(self.detach_in(kind))
+        self.move_to(kind, DockSide::Right)
     }
 
-    fn detach_in(&self, kind: PaneKind) -> LayoutNode {
+    /// Whether [`move_to`](LayoutNode::move_to) and
+    /// [`detach`](LayoutNode::detach) apply to `kind`: it shares its group
+    /// with other tabs. The menu disables the four "move to" items when
+    /// this is false (Scid: `tcl/utils/win.tcl`, `ctx_menu`, 494-497).
+    pub fn can_move(&self, kind: PaneKind) -> bool {
+        matches!(self.group_of(kind), Some((tabs, _)) if tabs.len() >= 2)
+    }
+
+    /// Takes the tab `kind` out of its group into a new group of its own
+    /// placed on `side` of the old one, ratio 0.50 (spec M9-8 slice d; Scid:
+    /// `::docking::ctx_cmd`, `add_tbn`). The new group is the moved panel
+    /// alone and selected. No effect when [`can_move`](LayoutNode::can_move)
+    /// is false or the result would be deeper than allowed.
+    #[must_use]
+    pub fn move_to(&self, kind: PaneKind, side: DockSide) -> LayoutNode {
+        if !self.can_move(kind) {
+            return self.clone();
+        }
+        self.checked(self.move_in(kind, side))
+    }
+
+    fn move_in(&self, kind: PaneKind, side: DockSide) -> LayoutNode {
         match self {
             LayoutNode::Group { tabs, active } if tabs.contains(&kind) && tabs.len() >= 2 => {
                 let (rest, active) = remove_tab(tabs, *active, kind);
+                let rest = Box::new(LayoutNode::group(rest, active));
+                let moved = Box::new(LayoutNode::pane(kind));
+                let (a, b) = if side.moved_first() {
+                    (moved, rest)
+                } else {
+                    (rest, moved)
+                };
                 LayoutNode::Split {
-                    axis: SplitAxis::Horizontal,
+                    axis: side.axis(),
                     ratio: DETACH_RATIO,
-                    a: Box::new(LayoutNode::group(rest, active)),
-                    b: Box::new(LayoutNode::pane(kind)),
+                    a,
+                    b,
                 }
             }
             LayoutNode::Group { .. } => self.clone(),
             LayoutNode::Split { axis, ratio, a, b } => LayoutNode::Split {
                 axis: *axis,
                 ratio: *ratio,
-                a: Box::new(a.detach_in(kind)),
-                b: Box::new(b.detach_in(kind)),
+                a: Box::new(a.move_in(kind, side)),
+                b: Box::new(b.move_in(kind, side)),
             },
         }
     }
@@ -201,7 +260,10 @@ impl LayoutNode {
             | PaneKind::FilterStats
             | PaneKind::RatingGraph
             | PaneKind::PieceTracker
-            | PaneKind::Epd => self.wrapped(SplitAxis::Horizontal, TOOL_PANE_RATIO, kind),
+            | PaneKind::Epd
+            // The tournament panel holds tables, like the other tools
+            // (spec m8-13, D3965).
+            | PaneKind::Arena => self.wrapped(SplitAxis::Horizontal, TOOL_PANE_RATIO, kind),
         };
         self.checked(next)
     }
@@ -413,6 +475,85 @@ mod tests {
         for kind in [Tree, GameList, Analysis, PaneKind::Graph] {
             deep = deep.open(kind);
             assert!(deep.is_valid());
+        }
+    }
+
+    #[test]
+    fn move_to_places_the_tab_on_each_side_of_its_group() {
+        let base = default().select(Comment);
+        let group = |tabs: Vec<PaneKind>, active| LayoutNode::group(tabs, active);
+        let rest = || group(vec![Notation, Info], 1);
+        let moved = || LayoutNode::pane(Comment);
+        let wrap = |axis, a: LayoutNode, b: LayoutNode| LayoutNode::Split {
+            axis,
+            ratio: 0.5,
+            a: Box::new(a),
+            b: Box::new(b),
+        };
+        let cases = [
+            (DockSide::Top, wrap(SplitAxis::Vertical, moved(), rest())),
+            (DockSide::Bottom, wrap(SplitAxis::Vertical, rest(), moved())),
+            (DockSide::Left, wrap(SplitAxis::Horizontal, moved(), rest())),
+            (
+                DockSide::Right,
+                wrap(SplitAxis::Horizontal, rest(), moved()),
+            ),
+        ];
+        for (side, expected) in cases {
+            let layout = base.move_to(Comment, side);
+            assert!(layout.is_valid(), "{side:?}");
+            // The board keeps its place on the left of the whole arrangement.
+            let LayoutNode::Split { a, b, .. } = layout else {
+                panic!("split expected");
+            };
+            assert_eq!(*a, LayoutNode::pane(Board), "{side:?}");
+            assert_eq!(*b, expected, "{side:?}");
+        }
+    }
+
+    #[test]
+    fn detach_is_move_to_the_right() {
+        let base = default().select(Info);
+        assert_eq!(base.detach(Comment), base.move_to(Comment, DockSide::Right));
+    }
+
+    #[test]
+    fn move_to_is_disabled_for_a_lone_panel_and_the_board() {
+        let layout = default().select(Comment).detach(Comment);
+        assert!(!layout.can_move(Comment));
+        assert!(!layout.can_move(Board));
+        assert!(!layout.can_move(Tree));
+        assert!(layout.can_move(Notation));
+        for side in DockSide::ALL {
+            assert_eq!(layout.move_to(Comment, side), layout);
+            assert_eq!(layout.move_to(Board, side), layout);
+            assert_eq!(layout.move_to(Tree, side), layout);
+        }
+    }
+
+    #[test]
+    fn move_to_keeps_the_selection_of_the_old_group_and_stays_valid() {
+        let layout = default().select(Notation).move_to(Info, DockSide::Bottom);
+        assert!(layout.is_valid());
+        assert_eq!(tabs_of(&layout, Notation), (vec![Notation, Comment], 0));
+        assert_eq!(tabs_of(&layout, Info), (vec![Info], 0));
+        // Moving every tab away leaves each alone; the group stops being movable.
+        let spread = layout.move_to(Comment, DockSide::Left);
+        assert!(!spread.can_move(Notation));
+        assert_eq!(spread.panes().len(), 4);
+    }
+
+    #[test]
+    fn move_to_never_breaks_the_depth_limit() {
+        let mut layout = default();
+        for _ in 0..12 {
+            layout = layout.open(Tree).open(Analysis).open(GameList);
+            for kind in [Notation, Info, Comment] {
+                for side in DockSide::ALL {
+                    layout = layout.move_to(kind, side);
+                    assert!(layout.is_valid());
+                }
+            }
         }
     }
 }

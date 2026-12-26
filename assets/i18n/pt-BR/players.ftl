@@ -34,5 +34,6 @@ menu-view-player-strips = Faixas de jogador
 menu-view-player-strips-show = Mostrar as faixas
 menu-view-player-strips-compact = Faixas compactas
 menu-view-player-avatars = Avatares
+menu-view-player-photos = Fotos dos jogadores
 menu-view-player-ratings = Ratings
 menu-view-player-clocks = Relógios

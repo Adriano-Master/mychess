@@ -531,7 +531,7 @@ fn the_spelling_file_loads_once_after_the_preferences() {
     assert!(t.shell().ui.dialogs.player_tools.started);
     assert!(!t.app().spelling().is_loaded());
     let message = AppMessage::PreferencesLoaded(mychess_app::LoadedPreferences {
-        prefs: mychess_app::Preferences::default(),
+        prefs: Box::new(mychess_app::Preferences::default()),
         issues: Vec::new(),
     });
     t.rig.app_msg(message);
@@ -542,7 +542,7 @@ fn the_spelling_file_loads_once_after_the_preferences() {
     fresh.app.set_player_data_dir(Some(data));
     drop(fresh.update(Message::App(AppMessage::PreferencesLoaded(
         mychess_app::LoadedPreferences {
-            prefs: mychess_app::Preferences::default(),
+            prefs: Box::new(mychess_app::Preferences::default()),
             issues: Vec::new(),
         },
     ))));

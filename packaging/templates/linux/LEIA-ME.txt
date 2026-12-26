@@ -1,0 +1,48 @@
+MyChess 0.1.0-alpha (Linux)
+===========================
+
+MyChess e uma reimplementacao moderna, em Rust, do Scid vs PC 4.27 (banco de
+dados, analise e estudo de partidas de xadrez). Projeto:
+https://github.com/Adriano-Master/mychess
+
+FORMATOS DESTE PACOTE
+---------------------
+  .AppImage   executa direto:  chmod +x MyChess-*.AppImage && ./MyChess-*.AppImage
+  .deb        sudo apt install ./mychess_*.deb      (ou: sudo dpkg -i ...)
+  .tar.gz     extraia, rode ./mychess; ./desktop-integration.sh install
+              coloca o MyChess no menu de aplicativos (sem root).
+
+PRIMEIRA EXECUCAO
+-----------------
+O MyChess cria a pasta ~/MyChess (Engine, Databases, Books) e copia para ela uma
+base de exemplo (Databases/exemplo.si4) e um livro de aberturas
+(Books/exemplo.bin). Nada que voce ja tenha e sobrescrito, e desinstalar o
+programa nunca apaga ~/MyChess.
+
+ENGINE (STOCKFISH): BAIXADA SO SE VOCE PEDIR
+--------------------------------------------
+O pacote NAO traz engine (o Stockfish tem 103 MB por causa da rede neural). Na
+tela de boas-vindas ha o botao "Baixar o Stockfish": ele diz o tamanho (81 MB
+para baixar), a origem (github.com, release oficial sf_19) e a licenca (GPL v3)
+antes de qualquer coisa, e so baixa se voce apertar. O arquivo e conferido com
+um SHA-256 fixo no programa; se nao bater, e apagado e nao e executado.
+O programa funciona sem isso: voce pode apontar outra engine em
+Ferramentas > Engines. Se ja tem o Stockfish, ponha-o em ~/MyChess/Engine.
+
+MODO PORTATIL
+-------------
+Crie um arquivo vazio portable.flag ao lado do executavel (ou use
+--portable): preferencias, dados e a pasta MyChess ficam dentro da pasta do
+programa. Nao funciona no AppImage (somente leitura).
+
+AVISOS (ALFA)
+-------------
+- Versao ALFA: verificada por testes automatizados e poucos testes manuais.
+- Faca copia das suas bases antes de edita-las.
+- Relatos de problemas: https://github.com/Adriano-Master/mychess/issues
+
+LICENCAS
+--------
+GPL-3.0-or-later (arquivo LICENSE). Dependencias: LICENSES-THIRD-PARTY.txt.
+Sons (AGPL-3.0-or-later), bases de dados e outros creditos: CREDITS.md.
+Licencas das pecas, fontes e icones: LICENSES-ASSETS.md.

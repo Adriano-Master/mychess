@@ -529,10 +529,15 @@ fn an_engine_name_with_fluent_syntax_is_shown_verbatim() {
                 failure: failure_of(FailureKind::CannotStart, None, &[]),
             };
             let text = plain(&engine_notice_text(&i18n, &notice));
-            assert!(
-                text.starts_with(&format!("{}: ", plain(name))),
-                "{language:?} {name:?} -> {text:?}"
-            );
+            // The name comes first and verbatim; what separates it from the
+            // sentence is the language's business. French puts a no-break
+            // space before the colon, which is correct typography there.
+            let rest = text.strip_prefix(&plain(name));
+            let separated = rest.is_some_and(|rest| {
+                rest.trim_start_matches(|c: char| c.is_whitespace())
+                    .starts_with(':')
+            });
+            assert!(separated, "{language:?} {name:?} -> {text:?}");
         }
     }
 }

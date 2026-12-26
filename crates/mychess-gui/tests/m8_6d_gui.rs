@@ -63,7 +63,7 @@ fn english_shell() -> Shell {
     };
     drop(shell.update(Message::App(AppMessage::PreferencesLoaded(
         LoadedPreferences {
-            prefs,
+            prefs: Box::new(prefs),
             issues: Vec::new(),
         },
     ))));
@@ -184,7 +184,14 @@ fn the_tactics_panel_offers_the_exercise_from_its_problem() {
         .build()
         .unwrap();
     let mut queue: std::collections::VecDeque<Effect> = effects.into();
+    let mut steps = 0_usize;
     while let Some(effect) = queue.pop_front() {
+        steps += 1;
+        assert!(
+            steps <= 5_000,
+            "the queue did not settle after 5000 steps: `update` and its \
+             effects are in a cycle (last: {effect:?})"
+        );
         if matches!(effect, Effect::Tactics(_)) {
             let answer = runtime.block_on(mychess_app::perform(effect));
             queue.extend(update(&mut shell.app, answer));

@@ -111,22 +111,36 @@ impl AppState {
                 manual.go(chapter, anchor);
             }
             ManualMessage::Reindex(index) => {
-                manual.index = Some(index);
+                let old = manual.index.replace(index);
                 let query = std::mem::take(&mut manual.query);
                 manual.set_query(query);
                 // Entries of the trail that name a heading the new texts do
-                // not have lose the heading; chapters beyond the end go.
+                // not have keep the section by its position among the
+                // headings of the chapter: changing the language changes
+                // every anchor, and the manual keeps the chapter and the
+                // section (spec M9-5, 4.7). A heading with no counterpart
+                // loses the anchor; chapters beyond the end go.
                 let known = manual.index().map(|i| (i.len(), i.clone()));
                 if let Some((len, index)) = known {
                     for place in &mut manual.history {
                         place.chapter = place.chapter.min(len.saturating_sub(1));
-                        if place
-                            .anchor
-                            .as_deref()
-                            .is_some_and(|a| !index.has_anchor(place.chapter, a))
-                        {
-                            place.anchor = None;
+                        let Some(anchor) = place.anchor.as_deref() else {
+                            continue;
+                        };
+                        if index.has_anchor(place.chapter, anchor) {
+                            continue;
                         }
+                        place.anchor = old
+                            .as_ref()
+                            .and_then(|previous| {
+                                previous
+                                    .get()
+                                    .headings(place.chapter)
+                                    .iter()
+                                    .position(|h| h.slug == anchor)
+                            })
+                            .and_then(|at| index.headings(place.chapter).get(at))
+                            .map(|heading| heading.slug.clone());
                     }
                 }
                 manual.nav_serial += 1;

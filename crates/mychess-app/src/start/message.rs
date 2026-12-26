@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use super::folders::FolderReport;
 use super::launch::LaunchFile;
 use super::layout::{LayoutMode, LayoutWarning};
+use crate::engine_download::{DownloadControl, EngineDownloadError, InstalledEngine};
 use crate::error::RequestId;
 
 /// What `main` found out before the window opened.
@@ -37,6 +38,18 @@ pub enum StartMessage {
         /// What was done.
         report: Box<FolderReport>,
     },
+    /// "Download Stockfish": the user pressed the button of the welcome. This
+    /// is the only way a download starts.
+    DownloadEngine,
+    /// Stops the running download.
+    CancelEngineDownload,
+    /// The download ended ([`StartEffect::DownloadEngine`](super::StartEffect)).
+    EngineDownloaded {
+        /// The request.
+        request: RequestId,
+        /// The program, or why not.
+        result: Result<InstalledEngine, EngineDownloadError>,
+    },
     /// The welcome was closed (button, Enter or Esc): it will not come back,
     /// and the engines found in `Engine/` are added to the list.
     CloseWelcome,
@@ -64,6 +77,13 @@ pub enum StartNotice {
     NoHomeFolder,
     /// The `MyChess` folder (or one of its folders) could not be created.
     FolderProblem(PathBuf),
+    /// The example files (engine, database, book) could not be copied; the
+    /// path is the one that failed. The program works without them.
+    SeedProblem(PathBuf),
+    /// The engine was downloaded and installed at this path.
+    EngineInstalled(PathBuf),
+    /// The download of the engine failed; the program works without it.
+    EngineDownloadFailed,
 }
 
 impl StartNotice {
@@ -75,6 +95,9 @@ impl StartNotice {
             StartNotice::PortableUnavailable => "start-notice-portable-unavailable",
             StartNotice::NoHomeFolder => "start-notice-no-home",
             StartNotice::FolderProblem(_) => "start-notice-folder-problem",
+            StartNotice::SeedProblem(_) => "start-notice-seed-problem",
+            StartNotice::EngineInstalled(_) => "start-notice-engine-installed",
+            StartNotice::EngineDownloadFailed => "start-notice-engine-download-failed",
         }
     }
 
@@ -82,8 +105,13 @@ impl StartNotice {
     #[must_use]
     pub fn path(&self) -> Option<&Path> {
         match self {
-            StartNotice::PortableNotWritable(path) | StartNotice::FolderProblem(path) => Some(path),
-            StartNotice::PortableUnavailable | StartNotice::NoHomeFolder => None,
+            StartNotice::PortableNotWritable(path)
+            | StartNotice::FolderProblem(path)
+            | StartNotice::SeedProblem(path)
+            | StartNotice::EngineInstalled(path) => Some(path),
+            StartNotice::PortableUnavailable
+            | StartNotice::NoHomeFolder
+            | StartNotice::EngineDownloadFailed => None,
         }
     }
 }
@@ -112,11 +140,30 @@ pub struct WelcomeState {
     pub(crate) request: Option<RequestId>,
 }
 
+/// The engine download of the welcome.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EngineDownloadState {
+    pub(crate) request: RequestId,
+    /// Progress and cancellation of the running task.
+    pub control: DownloadControl,
+    /// `None` while it runs; then the program or the reason it failed.
+    pub result: Option<Result<InstalledEngine, EngineDownloadError>>,
+}
+
+impl EngineDownloadState {
+    /// Whether the task is still running.
+    #[must_use]
+    pub fn is_running(&self) -> bool {
+        self.result.is_none()
+    }
+}
+
 /// The state of the start-up flow.
 #[derive(Debug, Default)]
 pub struct StartState {
     pub(crate) pending: Option<StartInfo>,
     pub(crate) welcome: Option<WelcomeState>,
+    pub(crate) download: Option<EngineDownloadState>,
     pub(crate) tip: Option<u32>,
     pub(crate) queue: VecDeque<LaunchFile>,
 }
@@ -126,6 +173,12 @@ impl StartState {
     #[must_use]
     pub fn welcome(&self) -> Option<&WelcomeState> {
         self.welcome.as_ref()
+    }
+
+    /// The engine download of the welcome, once the user asked for it.
+    #[must_use]
+    pub fn engine_download(&self) -> Option<&EngineDownloadState> {
+        self.download.as_ref()
     }
 
     /// The tip being shown (an index below [`TIP_COUNT`](super::TIP_COUNT)).

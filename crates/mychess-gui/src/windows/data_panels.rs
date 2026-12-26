@@ -21,6 +21,23 @@ pub enum TrackerField {
     End,
 }
 
+/// Which tournament the grid shows (D4836): the database and the four values
+/// the header of the panel prints. Two computations of the same tournament
+/// (another sort, a column turned on) have the same identity.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CrossIdentity {
+    /// The database of the table.
+    pub slot: mychess_app::SlotId,
+    /// The Event of the tournament.
+    pub event: String,
+    /// The Site.
+    pub site: String,
+    /// The first date.
+    pub first: mychess_core::PartialDate,
+    /// The last date.
+    pub last: mychess_core::PartialDate,
+}
+
 /// What the panels keep on their own.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct DataPanelsUi {
@@ -62,6 +79,17 @@ pub struct DataPanelsUi {
     /// The height of the viewport of the grid, when it has been scrolled
     /// (`0.0`: not known yet).
     pub cross_view_h: f32,
+    /// Pixels the grid of the crosstable is scrolled to the right.
+    pub cross_scroll_x: f32,
+    /// The width of the viewport of the grid, when it has been scrolled
+    /// (`0.0`: not known yet).
+    pub cross_view_w: f32,
+    /// The tournament the fields above describe (D4836): when another one is
+    /// on screen, or the panel closes, they go back to their initial values.
+    pub cross_table: Option<CrossIdentity>,
+    /// The heights of the rows of the table on screen, calculated once for
+    /// it (D4834).
+    pub cross_layout: Option<std::sync::Arc<super::crosstable_panel::CrossLayout>>,
 }
 
 /// The id of the minimum field of the axis of a graph.
@@ -98,6 +126,24 @@ impl DataPanelsUi {
             GraphField::Max => AXIS_MAX_ID,
             GraphField::Step => AXIS_STEP_ID,
         }
+    }
+
+    /// Notes which tournament is on screen (`None`: none, or the panel is
+    /// closed). When it is not the one the visual state belongs to, the
+    /// scroll, the size of the viewport and the selected game go back to
+    /// their initial values (D4830, D4831) and this returns `true`. Called
+    /// from the update of the shell, never from `view`.
+    pub fn follow_table(&mut self, table: Option<CrossIdentity>) -> bool {
+        if self.cross_table == table {
+            return false;
+        }
+        self.cross_table = table;
+        self.cross_selected = None;
+        self.cross_scroll = 0.0;
+        self.cross_view_h = 0.0;
+        self.cross_scroll_x = 0.0;
+        self.cross_view_w = 0.0;
+        true
     }
 
     /// Drops the typed text of the fields that do not have the focus: what
@@ -168,13 +214,17 @@ pub enum DataPanelsMessage {
     /// An axis field of the graph on show was edited (the value goes to the
     /// application on Enter or when the field loses the focus).
     AxisEdit(FilterGraphKind, GraphField, String),
-    /// The grid of the crosstable was scrolled: pixels from the top and the
-    /// height of the viewport.
+    /// The grid of the crosstable was scrolled: pixels from the top and from
+    /// the left, and the size of the viewport.
     CrossScrolled {
         /// Pixels scrolled down.
         offset: f32,
         /// The height of the viewport.
         height: f32,
+        /// Pixels scrolled to the right.
+        offset_x: f32,
+        /// The width of the viewport.
+        width: f32,
     },
     /// Enter in an axis field: the typed value is applied.
     AxisSubmit(FilterGraphKind, GraphField),

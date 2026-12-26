@@ -178,8 +178,6 @@ pub struct PlayerToolsPrefs {
     /// An extra folder of photos; the data directory's `photos` is always
     /// searched.
     pub photos_dir: String,
-    /// Show the photos in the game information area (`gameInfo(photos)`).
-    pub show_photos: bool,
     /// The players looked up last, newest first (D3321).
     pub history: Vec<String>,
     /// The player finder.
@@ -198,7 +196,6 @@ impl Default for PlayerToolsPrefs {
             spelling_file: String::new(),
             load_at_start: true,
             photos_dir: String::new(),
-            show_photos: false,
             history: Vec::new(),
             finder: FinderPrefs::default(),
             tournaments: TournamentPrefs::default(),
@@ -394,7 +391,6 @@ pub(crate) fn read_player_tools(
         spelling_file: sec.text("spelling_file", &defaults.spelling_file, issues),
         load_at_start: sec.bool("load_at_start", defaults.load_at_start, issues),
         photos_dir: sec.text("photos_dir", &defaults.photos_dir, issues),
-        show_photos: sec.bool("show_photos", defaults.show_photos, issues),
         history: sec.list("history", issues),
         finder: FinderPrefs {
             games_min: finder.number("games_min", MAX_GAMES, df.games_min, issues),
@@ -448,7 +444,7 @@ mod tests {
     #[test]
     fn defaults_follow_the_spec() {
         let p = PlayerToolsPrefs::default();
-        assert!(p.load_at_start && !p.show_photos);
+        assert!(p.load_at_start);
         assert!(p.spelling_file.is_empty() && p.photos_dir.is_empty());
         assert_eq!((p.finder.games_min, p.finder.games_max), (1, 100_000));
         assert_eq!((p.finder.elo_min, p.finder.elo_max), (0, 4000));
@@ -468,7 +464,6 @@ mod tests {
             spelling_file: "/data/spelling.ssp".to_owned(),
             load_at_start: false,
             photos_dir: "/data/photos".to_owned(),
-            show_photos: true,
             history: vec!["Alfa, A".to_owned(), "Beta, B".to_owned()],
             finder: FinderPrefs {
                 games_min: 5,
@@ -518,13 +513,13 @@ mod tests {
     #[test]
     fn bad_values_fall_back_one_by_one() {
         let loaded = load_preferences(
-            "[player_tools]\nload_at_start = 3\nshow_photos = true\nhistory = \"x\"\n\
+            "[player_tools]\nload_at_start = 3\nphotos_dir = \"/p\"\nhistory = \"x\"\n\
              [player_tools.finder]\nsort = \"nonsense\"\ngames_min = 7\nelo_max = 99999\n\
              [player_tools.tournaments]\nstart = \"junk!\"\nmin_players = 0\n",
         );
         let p = &loaded.prefs.player_tools;
         assert!(p.load_at_start, "the default");
-        assert!(p.show_photos, "a good value next to a bad one");
+        assert_eq!(p.photos_dir, "/p", "a good value next to a bad one");
         assert!(p.history.is_empty());
         assert_eq!(p.finder.sort, PlayerSortKey::Name);
         assert_eq!(p.finder.games_min, 7);

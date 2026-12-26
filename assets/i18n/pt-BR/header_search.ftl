@@ -1,0 +1,171 @@
+# Janela de busca por cabeçalho, "Busca geral" (spec M3-10, fatia c). Os
+# rótulos das flags vêm de maint.ftl (D4752); aqui só estão as três
+# propriedades.
+
+menu-search-header = Geral...
+action-search-header = Buscar por informações do cabeçalho
+
+header-search-title = Busca geral
+header-search-players = Jogadores
+header-search-white = Brancas
+header-search-black = Pretas
+header-search-elo = Elo
+header-search-elo-diff = Diferença de Elo (Brancas - Pretas)
+header-search-ignore-colors = Ignorar cores
+header-search-titles-white = Título FIDE das brancas
+header-search-titles-black = Título FIDE das pretas
+header-search-titles-need-spelling = Carregue um arquivo de grafia para filtrar por título
+header-search-title-gm = GM
+header-search-title-im = IM
+header-search-title-fm = FM
+header-search-title-cm = CM
+header-search-title-wgm = WGM
+header-search-title-wim = WIM
+header-search-title-wfm = WFM
+header-search-title-none = Nenhum
+header-search-game = Partida
+header-search-event = Evento
+header-search-site = Local
+header-search-round = Rodada
+header-search-date = Data
+header-search-year-to-today = Ano até hoje
+header-search-bad-date = Uma data deve ser como 2024, 2024.05 ou 2024.05.17.
+header-search-bad-eco = Um código ECO deve ser como B12 ou B12a.
+header-search-out-of-range = Um número está fora do limite.
+header-search-not-a-number = Um campo não é um número.
+header-search-result-label = Resultado
+header-search-res-white = 1-0
+header-search-res-draw = Empate
+header-search-res-black = 0-1
+header-search-res-none = Nenhum
+header-search-length = Comprimento (meios-lances)
+header-search-eco = ECO
+header-search-eco-choose = Escolher...
+header-search-no-eco = Partidas sem ECO?
+header-search-end-side = Lado que tem o lance ao final
+header-search-end-white = Brancas
+header-search-end-black = Pretas
+header-search-game-end = Fim da partida
+header-search-end-any = Qualquer
+header-search-end-mate = Xeque-mate
+header-search-end-stalemate = Afogamento
+header-search-game-number = Número da partida
+header-search-numbers-all = Todas
+header-search-numbers-first = Primeiras
+header-search-numbers-last = Últimas
+header-search-comments = Encontrar partidas com
+header-search-pre-comment = Comentário inicial
+header-search-post-comment = Comentário final
+header-search-extra-tag = Tag extra
+header-search-pgn = O PGN contém
+header-search-ignore-case = Ignorar maiúsculas e minúsculas
+
+header-search-flags-show = Mostrar opções de flags
+header-search-flags-hide = Ocultar opções de flags
+header-search-flag-yes = Sim
+header-search-flag-no = Não
+header-search-flag-both = Ambos
+header-search-flag-start = Início não padrão
+header-search-flag-promotion = Promoção
+header-search-flag-under-promotion = Subpromoção
+
+header-search-op = Operação no filtro
+header-search-op-reset = Limpar filtro
+header-search-op-and = Restringir filtro (E)
+header-search-op-or = Adicionar ao filtro (OU)
+
+header-search-progress = { $done } / { $total } partidas
+header-search-result = { $matched } / { $total } ({ $seconds } s)
+header-search-result-empty = { $matched } / { $total } ({ $seconds } s): filtro vazio
+
+header-search-defaults = Padrões
+header-search-name = Nome para salvar
+header-search-save = Salvar
+header-search-load = Abrir...
+header-search-help = Ajuda
+header-search-help-tip = O manual integrado ainda não está disponível
+header-search-start = Buscar
+header-search-stop = Parar
+header-search-close = Fechar
+header-search-open-title = Abrir uma busca
+header-search-open-filter = Buscas (.toml, .sso)
+
+header-search-notice-invalid-form = Há campos inválidos; corrija-os para buscar.
+header-search-notice-no-database = Não há base de dados para buscar.
+header-search-notice-empty-database = A base não tem partidas.
+header-search-notice-stale = A base mudou durante a busca; o resultado foi descartado.
+header-search-notice-interrupted = Busca interrompida; o filtro ficou como estava.
+header-search-notice-unreadable = { $count } partidas não puderam ser lidas e não casaram.
+header-search-notice-failed = A busca falhou.
+header-search-notice-no-saved-folder = Não há pasta para as buscas salvas.
+header-search-notice-saved = Busca "{ $name }" salva.
+header-search-notice-invalid-saved-name = Esse nome não pode ser usado para uma busca salva.
+header-search-notice-saved-failed = Não foi possível salvar a busca.
+header-search-notice-opened = { $warnings ->
+    [0] Busca carregada.
+    [one] Busca carregada; uma instrução foi ignorada.
+   *[other] Busca carregada; { $warnings } instruções foram ignoradas.
+}
+header-search-notice-open-failed = Não foi possível ler o arquivo como uma busca.
+header-search-notice-unsupported-type = Esse arquivo de busca é de um tipo que esta versão não conhece.
+
+# Faixas da lista de "Escolher..." do ECO.
+header-search-eco-reti = Réti
+header-search-eco-english = Inglesa
+header-search-eco-d4-nf6-misc = 1.d4 Cf6, variantes diversas
+header-search-eco-trompowsky = Trompowsky
+header-search-eco-budapest = Gambito Budapeste
+header-search-eco-old-indian = Índia Antiga
+header-search-eco-benko-gambit = Gambito Benko
+header-search-eco-modern-benoni = Benoni Moderna
+header-search-eco-dutch = Holandesa
+header-search-eco-e4 = 1.e4 (todas)
+header-search-eco-scandinavian = Escandinava
+header-search-eco-alekhine = Alekhine
+header-search-eco-pirc = Pirc e Moderna
+header-search-eco-caro-kann = Caro-Kann
+header-search-eco-caro-kann-advance = Caro-Kann, Avanço
+header-search-eco-sicilian = Siciliana
+header-search-eco-sicilian-alapin = Siciliana, Alapin
+header-search-eco-sicilian-closed = Siciliana, Fechada
+header-search-eco-sicilian-nc6 = Siciliana, ...Cc6
+header-search-eco-sicilian-e6 = Siciliana, ...e6
+header-search-eco-sicilian-rauzer = Siciliana, Rauzer
+header-search-eco-sicilian-dragon = Siciliana, Dragão
+header-search-eco-sicilian-scheveningen = Siciliana, Scheveningen
+header-search-eco-sicilian-najdorf = Siciliana, Najdorf
+header-search-eco-french = Francesa
+header-search-eco-french-advance = Francesa, Avanço
+header-search-eco-french-tarrasch = Francesa, Tarrasch
+header-search-eco-french-winawer = Francesa, Winawer
+header-search-eco-open-game = Jogos abertos (1.e4 e5)
+header-search-eco-vienna = Viena
+header-search-eco-kings-gambit = Gambito do Rei
+header-search-eco-russian-game = Defesa Russa
+header-search-eco-open-game-nc6 = 1.e4 e5 2.Cf3 Cc6
+header-search-eco-italian-two-knights = Italiana e Dois Cavalos
+header-search-eco-spanish = Espanhola (Ruy Lopez)
+header-search-eco-spanish-exchange = Espanhola, Troca
+header-search-eco-spanish-open = Espanhola, Aberta
+header-search-eco-spanish-closed = Espanhola, Fechada
+header-search-eco-queens-pawn = 1.d4 (todas)
+header-search-eco-slav = Eslava
+header-search-eco-qga = Gambito da Dama Aceito
+header-search-eco-qgd = Gambito da Dama Recusado
+header-search-eco-qgd-exchange = GDR, Troca
+header-search-eco-semi-slav = Semieslava
+header-search-eco-qgd-bg5 = GDR, Bg5
+header-search-eco-qgd-orthodox = GDR, Ortodoxa
+header-search-eco-grunfeld = Grünfeld
+header-search-eco-grunfeld-exchange = Grünfeld, Troca
+header-search-eco-grunfeld-russian = Grünfeld, Russa
+header-search-eco-catalan = Catalã
+header-search-eco-catalan-open = Catalã, Aberta
+header-search-eco-catalan-closed = Catalã, Fechada
+header-search-eco-queens-indian = Índia da Dama
+header-search-eco-nimzo-indian = Nimzo-Índia
+header-search-eco-nimzo-indian-classical = Nimzo-Índia, Clássica
+header-search-eco-nimzo-indian-rubinstein = Nimzo-Índia, Rubinstein
+header-search-eco-kings-indian = Índia do Rei
+header-search-eco-kings-indian-samisch = Índia do Rei, Sämisch
+header-search-eco-kings-indian-main-line = Índia do Rei, linha principal

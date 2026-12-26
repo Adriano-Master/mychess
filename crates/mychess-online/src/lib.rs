@@ -26,8 +26,10 @@
 //! TLS: `rustls` with the `ring` provider (installed on first use), chosen
 //! over `aws-lc-rs` because the latter carries the OpenSSL license (spec P2).
 
+pub mod arena_setup;
 pub mod backoff;
 pub mod client;
+pub mod download;
 pub mod error;
 pub mod fics;
 pub mod gate;
@@ -40,9 +42,15 @@ pub mod testing;
 pub mod time_control;
 pub mod token;
 
+pub use arena_setup::{
+    ARENA_ACCOUNT_AGES, ARENA_CLOCK_SECS, ARENA_DURATIONS, ARENA_INCREMENTS, ARENA_MAX_RATINGS,
+    ARENA_MIN_RATINGS, ARENA_RATED_GAMES, ARENA_WAITS, ArenaSetup, ArenaStart, ArenaVariant,
+    ClockMinutes, EntryCode, JoinParams, SetupIssue,
+};
 pub use client::{AccountInfo, Client, ClientConfig, GameAction, parse_game_ref};
 pub use error::{Error, Result};
 pub use gate::{GateConfig, Priority, RequestGate};
+pub use models::{ArenaId, ArenaRef, JoinRefusal, parse_arena_ref};
 pub use streams::{
     ChallengeHandle, EventStream, GameStream, SeekHandle, SeekOutcome, StreamConfig, StreamHandle,
     StreamMessage, WatchStream,

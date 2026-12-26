@@ -313,8 +313,15 @@ impl AppState {
             counts: ui.counts,
             loading: ui.load.as_ref().map(|l| l.run.control.progress()),
             photos: ui.photo_counts,
-            show_photos: self.prefs.player_tools.show_photos,
+            show_photos: self.prefs.players.show_photos,
         }
+    }
+
+    /// The progress of the read of the spelling file the user asked for
+    /// (cheap: nothing is cloned); `None` when idle or at the silent
+    /// start-up load.
+    pub fn spelling_load_progress(&self) -> Option<(u64, u64)> {
+        self.spelling.load_progress()
     }
 
     fn rebuild_check_rows(&mut self) {

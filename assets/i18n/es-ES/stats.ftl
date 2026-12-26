@@ -1,0 +1,72 @@
+# Statistics and graphs of the filter, rating graph (spec M6-4, D3392, M6-4d).
+# Scid: tcl/windows/stats.tcl, tcl/tools/graphs.tcl.
+action-toggle-stats-pane = Mostrar u ocultar el panel de estadísticas
+action-toggle-rating-pane = Mostrar u ocultar el panel del gráfico de Elo
+menu-stats = Estadísticas
+menu-stats-stats = Estadísticas
+menu-stats-graph-relative = Gráfico relativo del filtro
+menu-stats-graph-absolute = Gráfico absoluto del filtro
+menu-stats-rating-graph = Elo de los jugadores
+pane-filter-stats = Estadísticas
+pane-close-filter-stats = Cerrar el panel de estadísticas
+pane-rating-graph = Gráfico de Elo
+pane-close-rating-graph = Cerrar el panel del gráfico de Elo
+
+stats-label-all = Todas las partidas
+stats-label-both = Ambos con Elo { $n }+
+stats-label-years = { $from } - { $to }
+stats-label-years-open = { $from } -
+stats-label-since = Desde { $year }.01.01
+stats-col-criterion = Criterio
+stats-col-games = Partidas
+stats-col-white = 1-0
+stats-col-draw = =-=
+stats-col-black = 0-1
+stats-col-score = Puntuación
+stats-skipped = { $n } entradas del índice no se han podido leer y no se han contado.
+stats-opt-both = Ambos con Elo:
+stats-opt-years = Años:
+stats-defaults = Por defecto
+stats-tab-table = Tabla
+stats-tab-relative = Gráfico relativo
+stats-tab-absolute = Gráfico absoluto
+stats-refresh = Actualizar
+stats-stop = Parar
+stats-options = Opciones
+stats-no-base = No hay ninguna base de datos abierta.
+stats-computing = Calculando...
+stats-filter-count = Filtro: { $n } / { $m }
+stats-kind-decade = Década
+stats-kind-year = Año
+stats-kind-rating = Elo
+stats-kind-moves = Jugadas
+stats-axis-min = Desde
+stats-axis-max = Hasta
+stats-axis-step = Paso
+stats-estimate = Estimar
+stats-show-dots = Mostrar puntos
+graph-title-relative = Frecuencia por cada 1000 partidas del intervalo
+graph-title-absolute = Frecuencia de partidas
+
+charts-notice-stats-failed = No se han podido calcular las estadísticas.
+charts-notice-graph-failed = No se ha podido calcular el gráfico.
+charts-notice-rating-failed = No se ha podido calcular el gráfico de Elo.
+charts-notice-cancelled = Interrumpido. Pulse Actualizar para calcular de nuevo.
+charts-notice-too-many-players = En el gráfico de Elo caben 9 jugadores como máximo.
+charts-notice-no-players = Añada un jugador para ver el gráfico de Elo.
+
+rating-no-players = Ningún jugador. Añada uno abajo.
+rating-add-placeholder = Nombre del jugador
+rating-add = Añadir
+rating-game-players = Jugadores de la partida
+rating-clear = Limpiar
+rating-refresh = Actualizar
+rating-stop = Parar
+rating-options = Opciones
+rating-start-year = Primer año:
+rating-start-elo = Elo mínimo:
+rating-only-filter = Solo las partidas del filtro
+rating-show-dots = Mostrar puntos
+rating-no-base = No hay ninguna base de datos abierta.
+rating-empty = Ninguno de estos jugadores tiene partidas con Elo en la base de datos.
+rating-skipped = { $n } entradas del índice no se han podido leer y no se han contado.

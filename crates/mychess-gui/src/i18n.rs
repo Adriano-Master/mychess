@@ -1,4 +1,5 @@
-//! Localization with Fluent: en-US (fallback) and pt-BR.
+//! Localization with Fluent: en-US (fallback) plus the languages of the
+//! table in `mychess_app::Language`.
 //!
 //! The bundles live in a stack: the active language first, en-US last. A key
 //! missing everywhere yields the key itself and one warning per key; it never
@@ -13,73 +14,21 @@ use unic_langid::LanguageIdentifier;
 
 use crate::assets;
 
-/// A language the interface is translated to.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
-pub enum Language {
-    /// English (United States), the fallback.
-    #[default]
-    EnUs,
-    /// Portuguese (Brazil).
-    PtBr,
-}
+pub use mychess_app::{Language, LanguagePref, language_from_locale};
 
-impl Language {
-    /// Every language.
-    pub const ALL: [Language; 2] = [Language::EnUs, Language::PtBr];
-
-    /// The BCP 47 tag.
-    pub fn tag(self) -> &'static str {
-        match self {
-            Language::EnUs => "en-US",
-            Language::PtBr => "pt-BR",
-        }
-    }
-
-    fn identifier(self) -> LanguageIdentifier {
-        // The tags above are valid constants; the default is only a guard.
-        self.tag().parse().unwrap_or_default()
+/// The Fluent key of the `Language` menu entry of `pref`: the native name
+/// from the language table, or "System".
+pub fn language_menu_key(pref: LanguagePref) -> &'static str {
+    match pref.language() {
+        None => "menu-view-language-system",
+        Some(language) => language.menu_key(),
     }
 }
 
-/// The language preference (a setting may follow the system).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
-pub enum LanguagePref {
-    /// Follow the operating system.
-    #[default]
-    System,
-    /// English.
-    EnUs,
-    /// Portuguese.
-    PtBr,
-}
-
-impl LanguagePref {
-    /// The language to use, asking the system when needed.
-    pub fn resolve(self) -> Language {
-        match self {
-            LanguagePref::EnUs => Language::EnUs,
-            LanguagePref::PtBr => Language::PtBr,
-            LanguagePref::System => language_from_locale(sys_locale::get_locale().as_deref()),
-        }
-    }
-}
-
-/// Maps a system locale (`pt_BR.UTF-8`, `pt-PT`, `en-GB`...) to a language:
-/// any Portuguese variant is pt-BR, everything else en-US.
-pub fn language_from_locale(locale: Option<&str>) -> Language {
-    let Some(raw) = locale else {
-        return Language::EnUs;
-    };
-    // Strip the POSIX encoding and modifier (`pt_BR.UTF-8@euro`).
-    let cleaned = raw
-        .split(['.', '@'])
-        .next()
-        .unwrap_or_default()
-        .replace('_', "-");
-    match cleaned.parse::<LanguageIdentifier>() {
-        Ok(id) if id.language.as_str() == "pt" => Language::PtBr,
-        _ => Language::EnUs,
-    }
+fn identifier(language: Language) -> LanguageIdentifier {
+    // The table tags are valid constants (a unit test checks); the default is
+    // only a guard.
+    language.tag().parse().unwrap_or_default()
 }
 
 type Bundle = FluentBundle<FluentResource>;
@@ -106,7 +55,7 @@ impl Default for I18n {
 }
 
 fn build_bundle(language: Language) -> Bundle {
-    let mut bundle = FluentBundle::new_concurrent(vec![language.identifier()]);
+    let mut bundle = FluentBundle::new_concurrent(vec![identifier(language)]);
     bundle.set_use_isolating(false);
     for &(name, source) in assets::ftl_sources(language) {
         match FluentResource::try_new(source.to_owned()) {
@@ -149,9 +98,10 @@ impl I18n {
     /// `text` (a number written with a point) with the decimal separator of
     /// the active language: a comma in Portuguese.
     pub fn decimal(&self, text: &str) -> String {
-        match self.language {
-            Language::EnUs => text.to_owned(),
-            Language::PtBr => text.replace('.', ","),
+        if self.language.decimal_comma() {
+            text.replace('.', ",")
+        } else {
+            text.to_owned()
         }
     }
 
@@ -237,27 +187,41 @@ mod tests {
     }
 
     #[test]
-    fn locale_detection_maps_portuguese_variants_to_pt_br() {
-        for locale in ["pt_BR.UTF-8", "pt-PT", "pt", "pt_BR@euro", "PT-br"] {
-            assert_eq!(
-                language_from_locale(Some(locale)),
-                Language::PtBr,
-                "{locale}"
-            );
-        }
-        for locale in ["en-GB", "de_DE.UTF-8", "C", "", "!!!"] {
-            assert_eq!(
-                language_from_locale(Some(locale)),
-                Language::EnUs,
-                "{locale}"
-            );
-        }
-        assert_eq!(language_from_locale(None), Language::EnUs);
-    }
-
-    #[test]
     fn explicit_preferences_ignore_the_system() {
         assert_eq!(LanguagePref::PtBr.resolve(), Language::PtBr);
         assert_eq!(LanguagePref::EnUs.resolve(), Language::EnUs);
+    }
+
+    #[test]
+    fn every_table_tag_is_a_valid_language_identifier() {
+        for language in Language::ALL {
+            assert!(
+                language.tag().parse::<LanguageIdentifier>().is_ok(),
+                "{}",
+                language.tag()
+            );
+        }
+    }
+
+    #[test]
+    fn menu_entries_show_each_language_written_in_itself() {
+        for language in Language::ALL {
+            for viewer in Language::ALL {
+                let i18n = I18n::new(viewer);
+                assert_eq!(
+                    i18n.tr(language.menu_key()),
+                    language.native_name(),
+                    "{} seen from {}",
+                    language.tag(),
+                    viewer.tag()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn decimal_separator_follows_the_table() {
+        assert_eq!(I18n::new(Language::EnUs).decimal("1.5"), "1.5");
+        assert_eq!(I18n::new(Language::PtBr).decimal("1.5"), "1,5");
     }
 }

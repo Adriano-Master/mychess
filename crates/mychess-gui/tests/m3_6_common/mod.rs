@@ -63,7 +63,7 @@ pub fn rig_in(dir: &Path, initial: Option<&str>) -> Rig {
     prefs.general.language = mychess_app::LanguagePref::EnUs;
     prefs.general.theme = mychess_app::ThemePref::Light;
     rig.app_msg(AppMessage::PreferencesLoaded(LoadedPreferences {
-        prefs,
+        prefs: Box::new(prefs),
         issues: Vec::new(),
     }));
     let loaded = initial.map_or_else(Default::default, parse_bookmarks);

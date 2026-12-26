@@ -19,8 +19,9 @@ use std::time::{Duration, Instant};
 
 use mychess_app::SlotId;
 use mychess_app::online::{
-    ConnectRequest, Link, OnlineColor, OnlineCommand, OnlineEvents, OnlineHub, OnlineMessage,
-    OnlinePhase, OnlineState, PlayingState, SeekRequest, StoreChoice, TokenSource,
+    ArenaCommand, ArenaMessage, ArenaTimer, ConnectRequest, Link, OnlineColor, OnlineCommand,
+    OnlineEvents, OnlineHub, OnlineMessage, OnlinePhase, OnlineState, PlayingState, SeekRequest,
+    StoreChoice, TokenSource,
 };
 use mychess_app::{AppNotice, AppState, Effect, Message, perform, update};
 use mychess_core::{Color, Role, Square};
@@ -29,6 +30,8 @@ use mychess_online::{ClientConfig, MemoryStore};
 
 /// The id of the game of the fake server.
 pub const ID: &str = "abcd1234";
+/// The id of the Arena tournament of the fake server (spec m8-13).
+pub const ARENA: &str = "AbCdEfGh";
 /// A token that must never show up anywhere but in the `Authorization`
 /// header.
 pub const SECRET: &str = "tok_SECRET_9f3a";
@@ -75,6 +78,8 @@ pub struct Rig {
     /// `Debug` of every message given to `update` and every effect it
     /// returned.
     pub log: Vec<String>,
+    /// Every tournament timer that was armed, in order (spec m8-13, D3962).
+    pub timers: Vec<(ArenaTimer, u64)>,
 }
 
 pub fn hub_with(store: Arc<MemoryStore>) -> OnlineHub {
@@ -147,6 +152,7 @@ impl Rig {
             store,
             seen: Vec::new(),
             log: Vec::new(),
+            timers: Vec::new(),
         }
     }
 
@@ -182,13 +188,31 @@ impl Rig {
 
     pub async fn run(&mut self, effects: Vec<Effect>) {
         let mut queue: VecDeque<Effect> = effects.into();
+        let mut steps = 0_usize;
         while let Some(effect) = queue.pop_front() {
+            steps += 1;
+            assert!(
+                steps <= 5_000,
+                "the queue did not settle after 5000 steps: `update` and its \
+                 effects are in a cycle (last: {effect:?})"
+            );
             if effect.runs_on_host() {
                 continue;
             }
             self.seen.push(effect.clone());
-            // The timers of the marker and of the retries (D1365, D1366)
-            // are driven by hand.
+            // The timers of the marker, of the retries (D1365, D1366) and
+            // of the tournament (D3962) are driven by hand.
+            if let Effect::Online {
+                command:
+                    OnlineCommand::Arena(ArenaCommand::Timer {
+                        kind, generation, ..
+                    }),
+                ..
+            } = &effect
+            {
+                self.timers.push((*kind, *generation));
+                continue;
+            }
             if matches!(
                 effect,
                 Effect::Online {
@@ -504,4 +528,135 @@ pub fn challenge_event(
         lower = challenger.to_lowercase(),
         show = show,
     )
+}
+
+// ---------------------------------------------------------------------------
+// Arena tournaments (spec m8-13, phase b)
+// ---------------------------------------------------------------------------
+
+/// A `GET /api/tournament/{id}` body. `extra` is pasted before the closing
+/// brace, so a test adds `me`, `duels` or whatever it needs.
+pub fn arena_json(status: u32, clock: (u32, u32), extra: &str) -> String {
+    let (limit, increment) = clock;
+    let state = match status {
+        10 => r#""status":10,"secondsToStart":300"#,
+        30 => r#""status":30,"isFinished":true"#,
+        _ => r#""status":20,"secondsToFinish":1800"#,
+    };
+    format!(
+        concat!(
+            r#"{{"id":"{id}","fullName":"Friends Rapid Arena","createdBy":"organizer","#,
+            r#""startsAt":"2026-10-29T21:25:00Z","minutes":60,"#,
+            r#""clock":{{"limit":{limit},"increment":{increment}}},"variant":"standard","#,
+            r#""perf":{{"key":"rapid","name":"Rapid"}},"nbPlayers":12,"rated":false,"#,
+            r#""berserkable":true,"noStreak":false,"private":false,{state},"#,
+            r#""standing":{{"page":1,"players":[{{"name":"ana","rank":1,"rating":1810,"score":4}},"#,
+            r#"{{"name":"Bob","rank":2,"rating":1500,"score":3}}]}},"#,
+            r#""verdicts":{{"accepted":true,"list":[{{"condition":"Rated >= 1500","verdict":"ok"}}]}}"#,
+            r#"{extra}}}"#
+        ),
+        id = ARENA,
+        limit = limit,
+        increment = increment,
+        state = state,
+        extra = extra
+    )
+}
+
+/// `me` of a player who joined and is not paused.
+pub const ME_IN: &str = r#","me":{"rank":2,"withdraw":false},"myUsername":"Bob""#;
+/// `me` of a player the server shows as paused.
+pub const ME_PAUSED: &str =
+    r#","me":{"rank":2,"withdraw":true,"pauseDelay":12},"myUsername":"Bob""#;
+
+impl Rig {
+    /// Scripts the tournament routes with `body` for `GET` and 200 for the
+    /// writes.
+    pub fn arena_routes(&self, body: &str) {
+        self.fake.script_arena_info(ARENA, body);
+        self.fake.script_arena_join_ok(ARENA);
+        self.fake.fallback(
+            "POST",
+            &format!("/api/tournament/{ARENA}/terminate"),
+            Response::json(200, r#"{"ok":true}"#),
+        );
+        self.fake.fallback(
+            "POST",
+            &format!("/api/board/game/{ID}/berserk"),
+            Response::json(200, r#"{"ok":true}"#),
+        );
+    }
+
+    pub async fn arena(&mut self, message: ArenaMessage) {
+        self.online(OnlineMessage::Arena(message)).await;
+    }
+
+    /// Follows the tournament by its bare id and waits for the first answer.
+    pub async fn arena_open(&mut self) {
+        self.arena(ArenaMessage::Open {
+            text: ARENA.to_owned(),
+            at: Instant::now(),
+        })
+        .await;
+    }
+
+    /// Tells the machine that the panel is in the layout, as the front-end
+    /// does once `take_arena_show` is taken. Without it the tournament is
+    /// not polled while the user is not entered (D3930).
+    pub async fn arena_panel(&mut self, open: bool) {
+        self.arena(ArenaMessage::PanelVisible {
+            open,
+            at: Instant::now(),
+        })
+        .await;
+    }
+
+    /// Fires the newest timer of `kind` that was armed; panics when none was.
+    pub async fn fire_timer(&mut self, kind: ArenaTimer) {
+        let Some(&(_, generation)) = self.timers.iter().rev().find(|(k, _)| *k == kind) else {
+            panic!("no {kind:?} timer was armed: {:?}", self.timers)
+        };
+        self.arena(ArenaMessage::Timer {
+            kind,
+            generation,
+            at: Instant::now(),
+        })
+        .await;
+    }
+
+    /// How many times `path` was asked for with `GET`.
+    pub fn gets(&self, path: &str) -> usize {
+        self.fake.requests_for("GET", path).len()
+    }
+
+    pub fn arena_gets(&self) -> usize {
+        self.gets(&format!("/api/tournament/{ARENA}"))
+    }
+
+    pub fn arena_joins(&self) -> usize {
+        self.posts(&format!("/api/tournament/{ARENA}/join"))
+    }
+
+    pub fn arena_withdraws(&self) -> usize {
+        self.posts(&format!("/api/tournament/{ARENA}/withdraw"))
+    }
+
+    /// The bodies of the `join` requests, in order.
+    pub fn join_bodies(&self) -> Vec<String> {
+        self.fake
+            .requests_for("POST", &format!("/api/tournament/{ARENA}/join"))
+            .into_iter()
+            .map(|r| r.body.clone())
+            .collect()
+    }
+
+    /// A `gameStart` of a tournament game on the event stream.
+    pub fn arena_game_start(&self, board_compatible: bool) {
+        self.event_stream
+            .line(&mychess_online::testing::arena::game_start_line(
+                ID,
+                ARENA,
+                board_compatible,
+            ));
+    }
 }

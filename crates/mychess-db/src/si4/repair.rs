@@ -342,6 +342,7 @@ fn repair_inner(
                     *slot = maps.lookup(kind, id);
                 }
                 patch_name_ids(&mut entry, mapped);
+                normalize_result(&mut entry);
                 out.write_all(&entry).map_err(io_error(tmp))?;
                 Ok(true)
             })?;
@@ -383,6 +384,21 @@ fn repair_inner(
 }
 
 /// The five name IDs of an entry: White, Black, Event, Site, Round.
+/// Brings a result above 3 back to "unknown" (`*`): it lives in the top four
+/// bits of byte 21 (Scid: `src/index.h`, `IndexEntry::GetResult`, which reads
+/// `VarCounts >> 12`).
+///
+/// Opening a database reads such a result as unknown, but reading the game
+/// rejects it (D262), so an entry copied as it was would never open again.
+/// The repair writes a valid file, the way an invalid name ID becomes `?`.
+fn normalize_result(entry: &mut [u8]) {
+    if let Some(byte) = entry.get_mut(21)
+        && *byte >> 4 > 3
+    {
+        *byte &= 0x0F;
+    }
+}
+
 fn name_ids(entry: &IndexEntry) -> [(NameKind, u32); 5] {
     [
         (FIELD_KINDS[0], entry.white_id),

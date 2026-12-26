@@ -1,0 +1,11 @@
+bookmarks-title = Signets
+bookmarks-empty = Aucun signet pour l'instant
+bookmarks-title-placeholder = Titre de l'entrée sélectionnée
+bookmarks-up = Monter
+bookmarks-down = Descendre
+bookmarks-indent = Augmenter le retrait
+bookmarks-outdent = Diminuer le retrait
+bookmarks-new-folder = Nouveau dossier
+bookmarks-add = Ajouter
+bookmarks-delete = Supprimer
+bookmarks-go = Aller à

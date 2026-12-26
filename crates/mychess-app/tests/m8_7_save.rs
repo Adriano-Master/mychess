@@ -115,7 +115,7 @@ fn a_game_that_ends_while_the_file_is_read_waits_and_survives_the_load() {
     let effects = update(
         &mut state,
         Message::PreferencesLoaded(LoadedPreferences {
-            prefs: file,
+            prefs: Box::new(file),
             issues: Vec::new(),
         }),
     );
@@ -172,7 +172,7 @@ fn a_play_change_while_the_file_is_read_keeps_the_score_and_the_elo_of_the_file(
     update(
         &mut state,
         Message::PreferencesLoaded(LoadedPreferences {
-            prefs: file,
+            prefs: Box::new(file),
             issues: Vec::new(),
         }),
     );

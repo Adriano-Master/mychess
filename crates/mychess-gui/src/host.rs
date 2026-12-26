@@ -528,6 +528,50 @@ impl SsoFileDialog {
     }
 }
 
+/// The file dialog of "Open..." in the header search window: a saved search
+/// (`.toml`) or a `.sso` file of the Scid (spec M3-10, D4723).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SearchFileDialog {
+    /// The window title.
+    pub title: String,
+    /// File type filters: translated name and extensions (`*` is any file).
+    pub filters: Vec<(String, Vec<&'static str>)>,
+    /// The folder the dialog starts in (the saved searches), if known.
+    pub directory: Option<PathBuf>,
+}
+
+impl SearchFileDialog {
+    /// The dialog, with the texts of `i18n`.
+    pub fn new(i18n: &I18n, directory: Option<PathBuf>) -> SearchFileDialog {
+        SearchFileDialog {
+            title: i18n.tr("header-search-open-title"),
+            filters: vec![
+                (
+                    i18n.tr("header-search-open-filter"),
+                    vec!["toml", "TOML", "sso", "SSO"],
+                ),
+                (i18n.tr("file-filter-all"), vec!["*"]),
+            ],
+            directory,
+        }
+    }
+
+    /// Shows the dialog and waits for the answer (`None`: cancelled).
+    pub async fn run(self) -> Option<PathBuf> {
+        let mut dialog = rfd::AsyncFileDialog::new().set_title(self.title.as_str());
+        for (name, extensions) in &self.filters {
+            dialog = dialog.add_filter(name.as_str(), extensions);
+        }
+        if let Some(directory) = &self.directory {
+            dialog = dialog.set_directory(directory);
+        }
+        dialog
+            .pick_file()
+            .await
+            .map(|handle| handle.path().to_path_buf())
+    }
+}
+
 /// The file dialog of the patterns the user imports and exports (spec
 /// M6-2d). The application has no `PickKind` for `.toml` files, so the
 /// window asks for the file itself, as it does for the `.sso` import.

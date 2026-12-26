@@ -8,8 +8,8 @@ use mychess_core::PartialDate;
 use mychess_db::progress::CancelToken;
 use mychess_db::{
     Crosstable, CrosstableError, CrosstableLabels, CrosstableNotice as DbNotice, CrosstableOptions,
-    TournamentReference, load_games_cancellable, render_html, render_latex, render_text,
-    select_tournament,
+    PlayerBioProvider, TournamentReference, load_games_cancellable, render_html, render_latex,
+    render_text, select_tournament,
 };
 
 use super::prefs::{CrossFlag, CrossFormat, CrossSort};
@@ -326,6 +326,13 @@ pub enum CrosstableMessage {
     SetLabels(Box<CrossLabels>),
     /// The click on a result: loads that game of the table's database.
     LoadGame(u32),
+    /// "Browse": lists that game of the table's database in the browser. A
+    /// number that is not a game of the table on screen opens nothing and
+    /// shows [`CrosstableNotice::Stale`] (D4831).
+    BrowseGame(u32),
+    /// "Merge": merges that game of the table's database into the game of
+    /// the editor. Validated like [`CrosstableMessage::BrowseGame`] (D4831).
+    MergeGame(u32),
     /// "Set filter": the filter of the table's database holds the games of
     /// the round (`None`: all of them).
     SetFilter(Option<u32>),
@@ -384,6 +391,8 @@ pub enum CrosstableEffect {
         source: SharedSource,
         /// What to compute.
         spec: Box<CrosstableSpec>,
+        /// The spelling file, for the title, country and age of the players.
+        spelling: Option<crate::spelling_ui::SharedSpelling>,
         /// Progress and cancellation.
         control: OpenControl,
     },
@@ -437,6 +446,7 @@ fn render(table: &Crosstable, labels: &CrossLabels, format: ExportFormat) -> Str
 pub(crate) fn run_compute(
     source: SharedSource,
     spec: &CrosstableSpec,
+    spelling: Option<&crate::spelling_ui::SharedSpelling>,
     control: &OpenControl,
 ) -> Result<CrosstableDone, CrosstableFailure> {
     let db = LockingSource::new(source);
@@ -468,8 +478,10 @@ pub(crate) fn run_compute(
     )
     .map_err(fail)?;
     let games = load_games_cancellable(&db, &selection, &cancel).map_err(fail)?;
+    let bio = spelling
+        .map(|set| set.checker(mychess_db::si4::NameKind::Player) as &dyn PlayerBioProvider);
     let table =
-        Crosstable::from_games_cancellable(&games, &spec.options, None, &cancel).map_err(fail)?;
+        Crosstable::from_games_cancellable(&games, &spec.options, bio, &cancel).map_err(fail)?;
     let list = games.games.iter().map(|g| (g.number, g.round)).collect();
     Ok(CrosstableDone {
         table: Arc::new(table),
@@ -485,13 +497,15 @@ pub(crate) async fn perform(effect: CrosstableEffect) -> Message {
             request,
             source,
             spec,
+            spelling,
             control,
         } => {
             let work_control = control.clone();
-            let result =
-                tokio::task::spawn_blocking(move || run_compute(source, &spec, &work_control))
-                    .await
-                    .unwrap_or(Err(CrosstableFailure::Internal));
+            let result = tokio::task::spawn_blocking(move || {
+                run_compute(source, &spec, spelling.as_ref(), &work_control)
+            })
+            .await
+            .unwrap_or(Err(CrosstableFailure::Internal));
             let result = match result {
                 Ok(_) if control.is_cancelled() => Err(CrosstableFailure::Cancelled),
                 other => other,

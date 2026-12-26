@@ -46,6 +46,7 @@ pub mod crosstable;
 pub mod eboard;
 mod eco_ui;
 mod effect;
+pub mod engine_download;
 pub mod engines;
 pub mod epd_window;
 mod error;
@@ -60,8 +61,10 @@ mod fsutil;
 mod game_info;
 mod games_export;
 pub mod graphs;
+mod header_search;
 mod host;
 mod import;
+mod language;
 pub mod maintenance;
 pub mod manual;
 mod material;
@@ -78,10 +81,12 @@ pub mod pattern_search;
 pub mod piece_tracker;
 mod play;
 mod player_info_ui;
+mod player_photos;
 pub mod player_report;
 mod player_strip;
 mod prefs;
 pub mod report;
+pub mod seed;
 mod session;
 mod setup;
 mod shared;
@@ -170,9 +175,10 @@ pub use export_docs::{
     CSV_COLUMNS, ConfirmKind, ConfirmNeeded, CsvHeaders, CsvPrefs, CsvSeparator,
     DEFAULT_LIST_FORMAT, EpdPrefs, ExportAssets, ExportConfirmView, ExportDocsJob,
     ExportDocsMessage, ExportDocsUi, ExportDocsView, ExportEdit, ExportFormat, ExportImageView,
-    ExportPrefs, ExportProblem, HtmlPrefs, ImageFailure, ImageFormat, ImageJob, ImageOutcome,
-    ImagePrefs, ImageStepView, LatexPrefs, MAX_DIAGRAM_PX, MAX_LIST_FORMAT_CHARS, MAX_PER_FILE,
-    MAX_TEMPLATE_BYTES, TemplateKind, ViewerPrefs, csv_column_key,
+    ExportPrefs, ExportProblem, ExportTemplateView, HtmlPrefs, ImageFailure, ImageFormat, ImageJob,
+    ImageOutcome, ImagePrefs, ImageStepView, LIST_PREVIEW_LINES, LatexPrefs, MAX_DIAGRAM_PX,
+    MAX_LIST_FORMAT_CHARS, MAX_PER_FILE, MAX_TEMPLATE_BYTES, TemplateFormat, TemplateKind,
+    ViewerPrefs, csv_column_key,
 };
 pub use file_import::{
     FileImportJob, FileImportMessage, FileImportNotice, FileImportOutcome, FileImportReport,
@@ -206,11 +212,19 @@ pub use games_export::{
     GamesExportMessage, GamesExportNotice, GamesExportOutcome, GamesExportReport,
     GamesExportResult, GamesExportStepView, GamesExportUi, GamesExportView, MAX_SKIPPED_LINES,
 };
+pub use header_search::{
+    EcoPreset, FieldError, FieldErrorKind, FlagChoice, FlagGroup, FlagView, GAME_NUMBER_SIZES,
+    GameEndChoice, GameNumberPreset, HeaderDone, HeaderFailure, HeaderField, HeaderFlag,
+    HeaderResult, HeaderSavedCommand, HeaderSavedFailure, HeaderSavedOutcome, HeaderSearchMessage,
+    HeaderSearchNotice, HeaderSearchUi, HeaderSearchView, HeaderSide, HeaderSummary, HeaderTitle,
+    SuggestionView, eco_presets,
+};
 pub use host::{PickKind, PickSpec};
 pub use import::{
     ImportDialog, ImportIssue, ImportMessage, ImportMode, ImportNotice, ImportReport, ScanLimit,
     pgn_message_key,
 };
+pub use language::{Language, language_from_locale};
 pub use material::{
     Material, MaterialMode, PieceCounts, advantage, captured_along, difference, material,
 };
@@ -251,19 +265,22 @@ pub use player_info_ui::{
     PlayerInfoEffect, PlayerInfoMessage, PlayerInfoNotice, PlayerInfoUi, PlayerInfoView,
     PlayerPhoto, SplitView, TallyView,
 };
+pub use player_photos::PhotoLoader;
 pub use player_strip::{
     MAX_STRIP_NAME_CHARS, PlayerStripView, PlayerStrips, RatingView, build_player_strips,
 };
 pub use prefs::{
     AUTOPLAY_DELAY_RANGE_MS, AccentPref, AnalysisPrefs, BoardPrefs, CoordinatesPref,
-    DEFAULT_COLUMNS, EditingPrefs, EncodingPref, FilesPrefs, GameInfoPrefs, GameListPrefs, General,
-    LanguagePref, LayoutNode, LoadedPreferences, MAX_ANIMATION_MS, MAX_INFO_INTERVAL_MS,
+    DEFAULT_COLUMNS, DockSide, EditingPrefs, EncodingPref, FilesPrefs, GameInfoPrefs,
+    GameListPrefs, General, LAYOUT_SLOTS, LanguagePref, LayoutNode, LayoutNotice, LayoutPrefs,
+    LayoutRestore, LayoutSlot, LoadedPreferences, MAX_ANIMATION_MS, MAX_INFO_INTERVAL_MS,
     MAX_LAYOUT_DEPTH, MAX_LOG_LINES, MAX_OPENING_LINES, MAX_PLAYER_NAME_CHARS, MAX_PV_PLY,
-    MAX_WINDOW_SIZE, MIN_INFO_INTERVAL_MS, MIN_WINDOW_HEIGHT, MIN_WINDOW_WIDTH, MenuStylePref,
-    NagStyle, PGN_WIDTH_RANGE, PREFERENCES_VERSION, PaneKind, PgnExportPrefs, PlayBookPref,
-    PlayColorPref, PlayModePref, PlayPrefs, PlayStartPref, Playback, PlayersPrefs, PrefChange,
-    Preferences, PrefsIssue, PrefsMessage, SplitAxis, ThemePref, WindowGeometry, WindowPrefs,
-    load_preferences, preferences_path, render_preferences,
+    MAX_SLOT_NAME_CHARS, MAX_WINDOW_SIZE, MIN_INFO_INTERVAL_MS, MIN_WINDOW_HEIGHT,
+    MIN_WINDOW_WIDTH, MenuStylePref, NagStyle, PGN_WIDTH_RANGE, PREFERENCES_VERSION, PaneKind,
+    PgnExportPrefs, PlayBookPref, PlayColorPref, PlayModePref, PlayPrefs, PlayStartPref, Playback,
+    PlayersPrefs, PrefChange, Preferences, PrefsIssue, PrefsMessage, SlotLabel, SlotWindow,
+    SplitAxis, ThemePref, WindowGeometry, WindowPrefs, load_preferences, preferences_path,
+    render_preferences,
 };
 pub use session::{
     Autoplay, Candidate, EditSettings, EngineLineToAdd, GameMessage, GameSession,

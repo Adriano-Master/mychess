@@ -9,6 +9,7 @@
 //! | `merge` | `scmerge`: several databases into a new one |
 //! | `info`, `names`, `describe`, `sort`, `compact` | `scidt -i/-c/-n`, `-p/-e/-s/-r`, `-d`, `-S/-R`, `-C/-N` |
 //! | `export` | the games of a database as PGN |
+//! | `book` | a Polyglot opening book from the games of a database |
 //!
 //! The work is done by `mychess-db`; this crate parses the arguments, shows
 //! progress and turns results into text and exit codes. [`run`] takes the
@@ -22,6 +23,7 @@
 //! Dependency rule: `mychess-core`, `mychess-pgn` and `mychess-db` only.
 
 mod args;
+mod book;
 mod compact;
 mod export;
 mod import;
@@ -111,6 +113,7 @@ where
         Command::Sort(a) => sort::run(&mut ctx, a),
         Command::Compact(a) => compact::run(&mut ctx, a),
         Command::Export(a) => export::run(&mut ctx, a),
+        Command::Book(a) => book::run(&mut ctx, a),
     };
     match result {
         Ok(code) => code,

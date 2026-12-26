@@ -592,7 +592,7 @@ fn a_saved_layout_with_the_panel_opens_it_at_startup_and_a_resize_is_remembered(
     prefs.layout = Some(with_games());
     let mut rig = Rig::new();
     rig.app_msg(AppMessage::PreferencesLoaded(LoadedPreferences {
-        prefs,
+        prefs: Box::new(prefs),
         issues: Vec::new(),
     }));
     assert!(rig.shell.ui.is_open(PaneKind::GameList));

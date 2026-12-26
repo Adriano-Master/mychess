@@ -43,7 +43,19 @@ use crate::{
 pub const CLIENT_ID: &str = "mychess";
 
 /// The scopes asked for (the same as the personal token of D1305).
-pub const SCOPES: [&str; 3] = ["board:play", "challenge:read", "challenge:write"];
+pub const SCOPES_BASE: [&str; 3] = ["board:play", "challenge:read", "challenge:write"];
+
+/// [`SCOPES_BASE`] plus `tournament:write`, to join and create Arena
+/// tournaments (spec m8-13, D3901).
+pub const SCOPES_ARENA: [&str; 4] = [
+    "board:play",
+    "challenge:read",
+    "challenge:write",
+    "tournament:write",
+];
+
+/// The base scopes (kept under its first name).
+pub const SCOPES: [&str; 3] = SCOPES_BASE;
 
 /// How long the browser has to complete the login.
 pub const DEFAULT_WAIT: Duration = Duration::from_secs(300);
@@ -152,6 +164,21 @@ pub fn authorize_url(
     code_challenge: &str,
     state: &str,
 ) -> Result<String> {
+    authorize_url_with_scopes(base_url, redirect_uri, code_challenge, state, &SCOPES_BASE)
+}
+
+/// [`authorize_url`] asking for the given scopes (for example
+/// [`SCOPES_ARENA`]).
+///
+/// # Errors
+/// [`Error::InsecureUrl`] when `base_url` is not `https` (or loopback `http`).
+pub fn authorize_url_with_scopes(
+    base_url: &str,
+    redirect_uri: &str,
+    code_challenge: &str,
+    state: &str,
+    scopes: &[&str],
+) -> Result<String> {
     let mut url = validate_base(base_url)?;
     url.path_segments_mut()
         .map_err(|()| Error::InsecureUrl)?
@@ -161,7 +188,7 @@ pub fn authorize_url(
         .append_pair("response_type", "code")
         .append_pair("client_id", CLIENT_ID)
         .append_pair("redirect_uri", redirect_uri)
-        .append_pair("scope", &SCOPES.join(" "))
+        .append_pair("scope", &scopes.join(" "))
         .append_pair("code_challenge_method", "S256")
         .append_pair("code_challenge", code_challenge)
         .append_pair("state", state);
@@ -400,15 +427,25 @@ pub struct OAuthFlow {
     pkce: Pkce,
     state: String,
     base_url: String,
+    scopes: Vec<String>,
 }
 
 impl OAuthFlow {
-    /// Binds the callback port and draws the secrets.
+    /// Binds the callback port and draws the secrets, asking for
+    /// [`SCOPES_BASE`].
     ///
     /// # Errors
     /// [`Error::InsecureUrl`] for a bad `base_url`; [`Error::Network`] if the
     /// port cannot be bound; [`Error::OAuth`] if the random source fails.
     pub async fn start(base_url: &str) -> Result<Self> {
+        Self::start_with_scopes(base_url, &SCOPES_BASE).await
+    }
+
+    /// [`OAuthFlow::start`] asking for the given scopes (D3901).
+    ///
+    /// # Errors
+    /// See [`OAuthFlow::start`].
+    pub async fn start_with_scopes(base_url: &str, scopes: &[&str]) -> Result<Self> {
         validate_base(base_url)?;
         let server = CallbackServer::bind().await?;
         Ok(Self {
@@ -416,6 +453,7 @@ impl OAuthFlow {
             pkce: Pkce::generate()?,
             state: random_text(16)?,
             base_url: base_url.to_owned(),
+            scopes: scopes.iter().map(|s| (*s).to_owned()).collect(),
         })
     }
 
@@ -424,11 +462,13 @@ impl OAuthFlow {
     /// # Errors
     /// See [`authorize_url`].
     pub fn authorize_url(&self) -> Result<String> {
-        authorize_url(
+        let scopes: Vec<&str> = self.scopes.iter().map(String::as_str).collect();
+        authorize_url_with_scopes(
             &self.base_url,
             &self.server.redirect_uri(),
             self.pkce.challenge(),
             &self.state,
+            &scopes,
         )
     }
 

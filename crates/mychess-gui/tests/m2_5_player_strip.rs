@@ -63,6 +63,7 @@ fn context<'a>(
         countdown: true,
         clock_chars: 5,
         pieces,
+        photos: None,
         i18n,
     }
 }
@@ -308,6 +309,7 @@ impl Column {
             coords,
             orientation,
             pieces: &self.pieces,
+            photos: None,
             i18n: &self.i18n,
         }
         .layout(size)

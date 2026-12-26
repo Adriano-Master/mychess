@@ -198,7 +198,14 @@ async fn the_whole_exercise_runs_against_the_fake_engine() {
     );
     // Run the first stage (the engine thinks while the user "calculates").
     let mut ran = 0;
+    let mut steps = 0_usize;
     while let Some(effect) = queue.pop_front() {
+        steps += 1;
+        assert!(
+            steps <= 5_000,
+            "the queue did not settle after 5000 steps: `update` and its \
+             effects are in a cycle (last: {effect:?})"
+        );
         if matches!(effect, Effect::Calvar(CalvarEffect::AnalyzeRoot { .. })) {
             ran += 1;
         }
@@ -219,7 +226,14 @@ async fn the_whole_exercise_runs_against_the_fake_engine() {
         send(&mut state, &mut queue, CalvarMessage::EndLine(a));
     }
     send(&mut state, &mut queue, CalvarMessage::Done);
+    let mut steps = 0_usize;
     while let Some(effect) = queue.pop_front() {
+        steps += 1;
+        assert!(
+            steps <= 5_000,
+            "the queue did not settle after 5000 steps: `update` and its \
+             effects are in a cycle (last: {effect:?})"
+        );
         let answer = perform(effect).await;
         queue.extend(update(&mut state, answer));
     }

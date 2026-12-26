@@ -59,7 +59,14 @@ impl Rig {
     async fn pump(&mut self, effects: Vec<Effect>, hold_find: bool) -> Vec<Effect> {
         let mut held = Vec::new();
         let mut queue: VecDeque<Effect> = effects.into();
+        let mut steps = 0_usize;
         while let Some(effect) = queue.pop_front() {
+            steps += 1;
+            assert!(
+                steps <= 5_000,
+                "the queue did not settle after 5000 steps: `update` and its \
+                 effects are in a cycle (last: {effect:?})"
+            );
             if !matches!(effect, Effect::Tactics(_)) {
                 continue;
             }
@@ -571,7 +578,14 @@ async fn the_exit_waits_for_the_score_that_is_being_written() {
     let mut queue = VecDeque::from([save]);
     let mut exited = false;
     let mut rounds = 0;
+    let mut steps = 0_usize;
     while let Some(effect) = queue.pop_front() {
+        steps += 1;
+        assert!(
+            steps <= 5_000,
+            "the queue did not settle after 5000 steps: `update` and its \
+             effects are in a cycle (last: {effect:?})"
+        );
         rounds += 1;
         assert!(rounds < 6, "the writes do not settle");
         assert!(!exited, "the exit came before the last write");

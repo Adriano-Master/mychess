@@ -1,0 +1,12 @@
+appearance-title = Apparence
+appearance-tab-theme = Thème
+appearance-tab-board = Échiquier
+appearance-tab-pieces = Pièces
+appearance-tab-players = Joueurs
+appearance-tab-changed = Modifié, pas encore appliqué
+appearance-section-mode = Mode
+appearance-apply = Appliquer
+appearance-footer-hint = Les choix ne prennent effet qu'après avoir appuyé sur Appliquer.
+appearance-sample-white = Joueur des Blancs
+appearance-sample-black = Joueur des Noirs
+appearance-strips-hidden = Les bandeaux des joueurs sont masqués.

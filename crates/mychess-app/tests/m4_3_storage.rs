@@ -471,7 +471,7 @@ fn analysis_preferences_round_trip_and_wild_values_are_clamped_not_fatal() {
     );
     // The rest of the preferences survives a bad `[analysis]`.
     let mixed = load_preferences("[analysis]\n= =\n");
-    assert_eq!(mixed.prefs, Preferences::default());
+    assert_eq!(*mixed.prefs, Preferences::default());
     assert!(!mixed.issues.is_empty());
 }
 

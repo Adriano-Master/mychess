@@ -32,6 +32,21 @@ fn layout_written_to_a_file_is_read_back() {
 }
 
 #[test]
+fn the_arena_pane_is_written_as_lichess_arena_and_read_back() {
+    let layout = default_layout().open(Arena);
+    assert!(layout.is_valid());
+    assert!(layout.panes().contains(&Arena));
+    let text = render_preferences(&Preferences {
+        layout: Some(layout.clone()),
+        ..Preferences::default()
+    });
+    assert!(text.contains("\"lichess-arena\""), "{text}");
+    let loaded = load_preferences(&text);
+    assert_eq!(loaded.prefs.layout, Some(layout));
+    assert!(loaded.issues.is_empty(), "{:?}", loaded.issues);
+}
+
+#[test]
 fn a_v1_file_is_migrated_and_saved_as_v2() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("preferences.toml");
@@ -59,7 +74,7 @@ fn the_layout_sits_beside_other_sections_without_disturbing_them() {
     prefs.layout = Some(h(0.4, pane(Board), grp(&[Comment, Tree], 1)));
     fs::write(&path, render_preferences(&prefs)).unwrap();
     let loaded = load_preferences(&fs::read_to_string(&path).unwrap());
-    assert_eq!(loaded.prefs, prefs);
+    assert_eq!(*loaded.prefs, prefs);
 }
 
 #[test]

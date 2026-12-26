@@ -9,6 +9,7 @@ use std::path::Path;
 use mychess_app::calvar::{CalvarMessage, CalvarStore, LoadedStore, PositionSource, read_moves};
 use mychess_app::{Message as AppMessage, update};
 use mychess_core::Position;
+use mychess_gui::i18n::Language;
 use mychess_gui::windows::calvar_dialog::{CalvarEdit, CalvarUiMessage};
 use mychess_gui::{Message, Shell};
 
@@ -27,8 +28,8 @@ fn ftl(language: &str) -> BTreeMap<String, String> {
 }
 
 #[test]
-fn the_example_of_the_field_of_moves_is_accepted_by_the_program_in_both_languages() {
-    for language in ["en-US", "pt-BR"] {
+fn the_example_of_the_field_of_moves_is_accepted_by_the_program_in_every_language() {
+    for language in Language::ALL.map(Language::tag) {
         let texts = ftl(language);
         let placeholder = &texts["calvar-entry-placeholder"];
         let example = placeholder.rsplit_once(": ").expect("an example").1;
@@ -38,13 +39,33 @@ fn the_example_of_the_field_of_moves_is_accepted_by_the_program_in_both_language
     }
 }
 
+/// How each language says "English", for the tip below. A language of the
+/// table with no entry here fails the test on purpose: the reader has to be
+/// told that the letters are not the ones of their own language.
+fn word_for_english(language: Language) -> Option<&'static str> {
+    match language {
+        Language::EnUs => None,
+        Language::PtBr => Some("inglês"),
+        Language::EsEs => Some("inglés"),
+        Language::FrFr => Some("anglais"),
+    }
+}
+
 #[test]
 fn the_tip_of_the_field_says_the_piece_letters_are_in_english() {
-    for language in ["en-US", "pt-BR"] {
-        let tip = &ftl(language)["calvar-entry-tip"];
-        assert!(tip.contains("N, B, R, Q, K"), "{language}: {tip}");
+    for language in Language::ALL {
+        let tip = &ftl(language.tag())["calvar-entry-tip"];
+        assert!(tip.contains("N, B, R, Q, K"), "{}: {tip}", language.tag());
+        // Outside English the letters are foreign (`R` is Rook, not Rey), so
+        // the tip has to say whose they are.
+        if let Some(word) = word_for_english(language) {
+            assert!(
+                tip.contains(word),
+                "{} does not say {word}: {tip}",
+                language.tag()
+            );
+        }
     }
-    assert!(ftl("pt-BR")["calvar-entry-tip"].contains("inglês"));
 }
 
 #[test]

@@ -25,7 +25,14 @@ fn adjusted_after_e4(dir: &std::path::Path) -> (Rig, SlotId) {
 /// Runs the effects and the ones their answers produce.
 fn settle(rig: &mut Rig, effects: Vec<Effect>) {
     let mut queue: VecDeque<Effect> = effects.into();
+    let mut steps = 0_usize;
     while let Some(effect) = queue.pop_front() {
+        steps += 1;
+        assert!(
+            steps <= 5_000,
+            "the queue did not settle after 5000 steps: `update` and its \
+             effects are in a cycle (last: {effect:?})"
+        );
         if effect.runs_on_host() {
             continue;
         }

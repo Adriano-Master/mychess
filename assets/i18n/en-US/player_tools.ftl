@@ -184,6 +184,7 @@ spell-found = { $count ->
 }
 spell-ticked = { $ticked } of { $total } ticked
 spell-scanning = Looking for corrections
+spell-reading = Reading the spelling file
 spell-writing = Writing the corrections
 spell-empty = No corrections were found.
 spell-partial = The scan was stopped: the list is partial.

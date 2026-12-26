@@ -332,6 +332,11 @@ impl AppState {
             self.play_busy();
             return false;
         }
+        // A pairing of the Arena would end the mode (spec m8-13, D3919).
+        if self.arena_engaged() {
+            self.arena_busy_notice();
+            return false;
+        }
         if self.annotation_running() {
             self.notice = Some(AppNotice::Annotate(crate::annotate::AnnotateNotice::Busy));
             return false;

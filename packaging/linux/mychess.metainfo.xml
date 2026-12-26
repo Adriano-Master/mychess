@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>mychess</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>MyChess</name>
+  <summary>Chess database and analysis program</summary>
+  <summary xml:lang="pt-BR">Banco de dados e análise de xadrez</summary>
+  <description>
+    <p>MyChess is a modern reimplementation of Scid vs PC: it opens and edits databases in the SI4 format, reads and writes PGN and EPD, searches games, shows opening trees and statistics, and analyses positions with UCI and XBoard engines.</p>
+  </description>
+  <description xml:lang="pt-BR">
+    <p>O MyChess é uma reimplementação moderna do Scid vs PC: abre e edita bases no formato SI4, lê e grava PGN e EPD, pesquisa partidas, mostra árvores de aberturas e estatísticas e analisa posições com engines UCI e XBoard.</p>
+  </description>
+  <launchable type="desktop-id">mychess.desktop</launchable>
+  <url type="homepage">https://github.com/Adriano-Master/mychess</url>
+  <url type="bugtracker">https://github.com/Adriano-Master/mychess/issues</url>
+  <provides>
+    <binary>mychess</binary>
+    <mediatype>application/x-chess-scid4</mediatype>
+    <mediatype>application/vnd.chess-pgn</mediatype>
+    <mediatype>application/x-chess-epd</mediatype>
+  </provides>
+  <categories>
+    <category>Game</category>
+    <category>BoardGame</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0-alpha" date="2026-10-29"/>
+  </releases>
+</component>

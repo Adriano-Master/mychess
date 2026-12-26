@@ -36,7 +36,14 @@ fn enter() -> Message {
 
 fn settle(app: &mut AppState, effects: Vec<Effect>) {
     let mut queue: VecDeque<Effect> = effects.into();
+    let mut steps = 0_usize;
     while let Some(effect) = queue.pop_front() {
+        steps += 1;
+        assert!(
+            steps <= 5_000,
+            "the queue did not settle after 5000 steps: `update` and its \
+             effects are in a cycle (last: {effect:?})"
+        );
         let Effect::OpeningTrainer(OpeningEffect::Build { request, job }) = effect else {
             continue;
         };

@@ -9,14 +9,13 @@ use mychess_app::Message as AppMessage;
 use mychess_app::charts::{ChartsMessage, FilterGraphKind, GraphField};
 use mychess_app::crosstable::CrosstableMessage;
 use mychess_app::piece_tracker::PieceTrackerMessage;
-use mychess_app::{BasesMessage, BrowseMessage};
 
 use super::{Message, Shell};
 use crate::host::CrosstableSaveDialog;
 use crate::windows::crosstable_panel;
 use crate::windows::data_panels::{
-    CROSS_COLOR_ID, DataPanelsMessage, DataPanelsUi, TRACKER_END_ID, TRACKER_START_ID,
-    TrackerField, digits,
+    CROSS_COLOR_ID, CrossIdentity, DataPanelsMessage, DataPanelsUi, TRACKER_END_ID,
+    TRACKER_START_ID, TrackerField, digits,
 };
 use crate::windows::layout::PaneKind;
 use crate::windows::panel_kit::{current_year, parse_hex};
@@ -36,17 +35,11 @@ impl Shell {
                 self.ui.dialogs.panels.cross_selected = game;
                 Task::none()
             }
-            DataPanelsMessage::BrowseGame(number) => {
-                let Some(slot) = self.app.crosstable_slot() else {
-                    return Task::none();
-                };
-                self.dispatch(AppMessage::Bases(BasesMessage::Browse(
-                    BrowseMessage::Open {
-                        slot,
-                        numbers: vec![number],
-                    },
-                )))
-            }
+            // The application checks the game is one of the table on screen
+            // and lists it from that table's database (D4831).
+            DataPanelsMessage::BrowseGame(number) => self.dispatch(AppMessage::Crosstable(
+                CrosstableMessage::BrowseGame(number),
+            )),
             DataPanelsMessage::PickExport(_) if self.ui.dialogs.panels.export_pending => {
                 Task::none()
             }
@@ -111,18 +104,18 @@ impl Shell {
                 }
                 Task::none()
             }
-            DataPanelsMessage::CrossScrolled { offset, height } => {
+            DataPanelsMessage::CrossScrolled {
+                offset,
+                height,
+                offset_x,
+                width,
+            } => {
                 let ui = &mut self.ui.dialogs.panels;
-                ui.cross_scroll = if offset.is_finite() {
-                    offset.max(0.0)
-                } else {
-                    0.0
-                };
-                ui.cross_view_h = if height.is_finite() {
-                    height.max(0.0)
-                } else {
-                    0.0
-                };
+                let clean = |v: f32| if v.is_finite() { v.max(0.0) } else { 0.0 };
+                ui.cross_scroll = clean(offset);
+                ui.cross_view_h = clean(height);
+                ui.cross_scroll_x = clean(offset_x);
+                ui.cross_view_w = clean(width);
                 Task::none()
             }
             DataPanelsMessage::AxisSubmit(kind, field) => self.apply_axis_text(kind, field),
@@ -251,6 +244,59 @@ impl Shell {
         Task::batch(tasks)
     }
 
+    /// Resets the visual state of the grid when another table is on screen
+    /// and keeps the heights of its rows (D4830, D4831, D4834). It runs after
+    /// every update, which is where the state may change: `view` must not.
+    fn follow_crosstable(&mut self) -> Task<Message> {
+        let table = self
+            .app
+            .crosstable()
+            .is_open()
+            .then(|| self.app.crosstable_table_view())
+            .flatten();
+        let on_screen = table
+            .as_ref()
+            .zip(self.app.crosstable_slot())
+            .map(|(t, slot)| CrossIdentity {
+                slot,
+                event: t.event.clone(),
+                site: t.site.clone(),
+                first: t.first_date,
+                last: t.last_date,
+            });
+        let changed = self.ui.dialogs.panels.follow_table(on_screen);
+        // The rows are taller while the thumbnails of the photos are drawn
+        // (spec M9-9, F2), so the layout follows that preference too.
+        let photos = self.app.show_player_photos();
+        let ui = &mut self.ui.dialogs.panels;
+        match table {
+            Some(table) => {
+                if !ui
+                    .cross_layout
+                    .as_ref()
+                    .is_some_and(|l| l.is_of(&table, photos))
+                {
+                    ui.cross_layout = Some(std::sync::Arc::new(
+                        crosstable_panel::CrossLayout::new(&table, photos),
+                    ));
+                }
+            }
+            None => ui.cross_layout = None,
+        }
+        if changed {
+            // The scrollable keeps its own offset: take it back to the top.
+            iced::widget::operation::snap_to(
+                crosstable_panel::CROSS_SCROLL_ID,
+                iced::widget::scrollable::RelativeOffset {
+                    x: Some(0.0),
+                    y: Some(0.0),
+                },
+            )
+        } else {
+            Task::none()
+        }
+    }
+
     /// Tells the application which of the four panels are open, which starts
     /// or stops their computations (D3430), sends the translated words of
     /// the table (D3413) and the current year (D3415).
@@ -267,6 +313,7 @@ impl Shell {
             };
             tasks.push(self.dispatch(AppMessage::Crosstable(message)));
         }
+        tasks.push(self.follow_crosstable());
         let language = self.i18n.language();
         if open && self.ui.dialogs.panels.labels_language != Some(language) {
             self.ui.dialogs.panels.labels_language = Some(language);

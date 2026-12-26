@@ -271,6 +271,10 @@ fn dialog_text(language: Language, scope: CopyScope, count: u32) -> String {
     // The dialog is a real element: find the text through the simulator.
     let element = mychess_gui::windows::dialogs::view(&rig.shell).expect("the box");
     let mut sim = Simulator::with_size(Settings::default(), SIZE, element);
+    // The wildcard below covers one language today and every language added
+    // later, which is what this test wants: it spells sentences out, so it
+    // cannot grow by itself.
+    #[allow(clippy::match_wildcard_for_single_variants)]
     let candidates: Vec<String> = match language {
         Language::EnUs => vec![
             "Copy one game from a.pgn to b.si4?".into(),
@@ -284,6 +288,11 @@ fn dialog_text(language: Language, scope: CopyScope, count: u32) -> String {
             "Copiar a partida selecionada de a.pgn para b.si4?".into(),
             "Copiar as 12 partidas selecionadas de a.pgn para b.si4?".into(),
         ],
+        // This test spells the expected sentence out, so it covers the two
+        // languages it was written for. That every other language has the
+        // same keys, arguments and plural branches is checked by
+        // `m2_4_i18n`, language by language.
+        other => panic!("{other:?} has no expected sentences in this test"),
     };
     candidates
         .into_iter()

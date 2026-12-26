@@ -36,6 +36,8 @@ pub enum Command {
     Compact(CompactArgs),
     /// Write the games of a database to a PGN file.
     Export(ExportArgs),
+    /// Build a Polyglot opening book (`.bin`) from the games of a database.
+    Book(BookArgs),
 }
 
 /// Arguments of `import`.
@@ -179,4 +181,22 @@ pub struct ExportArgs {
     pub base: PathBuf,
     /// The PGN file (`.pgn` is added if missing).
     pub pgn: PathBuf,
+}
+
+/// Arguments of `book`.
+#[derive(Debug, Args)]
+pub struct BookArgs {
+    /// Overwrite an existing book.
+    #[arg(short, long)]
+    pub force: bool,
+    /// Use only the first PLY plies of each game.
+    #[arg(long, value_name = "PLY", default_value_t = 16)]
+    pub max_ply: u32,
+    /// Drop the moves seen in fewer than N games.
+    #[arg(long, value_name = "N", default_value_t = 3)]
+    pub min_games: u32,
+    /// The database.
+    pub base: PathBuf,
+    /// The book to write (`.bin`).
+    pub book: PathBuf,
 }

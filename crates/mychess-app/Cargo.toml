@@ -22,6 +22,8 @@ mychess-tablebase.workspace = true
 # Electronic boards (Novag serial, DGT input engine): M8-10, ADR 0014.
 mychess-eboard.workspace = true
 serde.workspace = true
+# The system locale for the `System` language preference (M9-10).
+sys-locale.workspace = true
 toml.workspace = true
 directories.workspace = true
 # Atomic writes of PGN files and preferences (temporary file in the target

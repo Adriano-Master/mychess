@@ -27,6 +27,7 @@
 | `icons/lucide/sliders-horizontal.svg` | Lucide Icons and Contributors | ISC | <https://github.com/lucide-icons/lucide/blob/1.61.0/icons/sliders-horizontal.svg> (tag `1.61.0`, copiado sem alteração); baixado em 2026-10-21 |
 | `icons/lucide/copy.svg` | Lucide Icons and Contributors | ISC | <https://github.com/lucide-icons/lucide/blob/1.61.0/icons/copy.svg> (tag `1.61.0`, copiado sem alteração); baixado em 2026-10-21 |
 | `icons/lucide/save.svg` | Lucide Icons and Contributors | ISC | <https://github.com/lucide-icons/lucide/blob/1.61.0/icons/save.svg> (tag `1.61.0`, copiado sem alteração); baixado em 2026-10-21 |
+| `icons/lucide/maximize.svg` | Lucide Icons and Contributors | ISC | <https://github.com/lucide-icons/lucide/blob/1.61.0/icons/maximize.svg> (tag `1.61.0`, copiado sem alteração); baixado em 2026-12-24 |
 | `icons/lucide/user-round.svg` | Lucide Icons and Contributors | ISC | <https://github.com/lucide-icons/lucide/blob/1.61.0/icons/user-round.svg> (tag `1.61.0`, copiado sem alteração); baixado em 2026-10-21 |
 | `icons/lucide/grip-vertical.svg` | Lucide Icons and Contributors | ISC | <https://github.com/lucide-icons/lucide/blob/1.61.0/icons/grip-vertical.svg> (tag `1.61.0`, copiado sem alteração); baixado em 2026-10-21 |
 | `icons/lucide/search.svg` | Lucide Icons and Contributors / Cole Bemis (Feather) | ISC e MIT (derivado do Feather, Cole Bemis) | <https://github.com/lucide-icons/lucide/blob/1.61.0/icons/search.svg> (tag `1.61.0`, copiado sem alteração); baixado em 2026-10-22 |
@@ -118,10 +119,12 @@
 | `icons/lucide/flag.svg` | Lucide Icons and Contributors | ISC | <https://github.com/lucide-icons/lucide/blob/1.61.0/icons/flag.svg> (tag `1.61.0`, copiado sem alteração); baixado em 2026-10-27 |
 | `icons/lucide/rotate-cw.svg` | Lucide Icons and Contributors | ISC | <https://github.com/lucide-icons/lucide/blob/1.61.0/icons/rotate-cw.svg> (tag `1.61.0`, copiado sem alteração); baixado em 2026-10-27 |
 | `i18n/**/*.ftl` | Projeto MyChess | GPL-3.0-or-later | escritos para o projeto (frases reescritas; só terminologia consagrada vem do Scid) |
+| `i18n/glossario-scid.tsv`, `i18n/GLOSSARIO.md` | Scid vs PC 4.27 e seus tradutores (creditados no cabeçalho de cada `tcl/lang/*.tcl`) | GPL-2.0-or-later | Extraídos das entradas `translate` de `reference/scid_vs_pc-4.27/tcl/lang/{english,spanish,francais,deutsch,italian,russian}.tcl`, com o encoding declarado em `langList.tcl` (spec M9-10, D4891). Só vocabulário, para consulta dos tradutores: não entram no binário |
 | `brand/candidatos/*.svg` | Criados para o MyChess (desenho original, sem partes de terceiros; as peças são formas geométricas simples) | GPL-3.0-or-later (a mesma do projeto) | Propostas de identidade visual de 2026-10-25; uma delas será escolhida como ícone do app |
 | `brand/refinados/*.svg` | Criados para o MyChess (desenho original, inclusive o novo cavalo em curvas de Bézier) | GPL-3.0-or-later (a mesma do projeto) | Refinamento do candidato 10 (2026-10-25); uma variação será escolhida como ícone do app |
 | `brand/modelos/*.svg` | Criados para o MyChess (desenho original: lente do candidato 1, tabuleiro do candidato 10 e quatro cavalos novos) | GPL-3.0-or-later (a mesma do projeto) | Quatro modelos de cavalo (2026-10-25); um será escolhido como ícone do app |
 | `brand/mychess.svg`, `brand/icon/mychess-*.png`, `brand/icon/mychess-128.rgba` | Criados para o MyChess (o candidato 04, `cavalo-e-barra`, escolhido como ícone provisório do app em 2026-10-25; os PNG e o RGBA são renderizações do SVG com `rsvg-convert`) | GPL-3.0-or-later (a mesma do projeto) | Desenho original do projeto |
+| `brand/icon/mychess.ico` | Derivado dos nossos `brand/icon/mychess-{16,32,48,64,128,256}.png` (os mesmos PNG dentro de um contêiner ICO, gerado por `packaging/make_ico.py`; sem alteração de imagem) | GPL-3.0-or-later (a mesma do projeto) | Ícone dos atalhos e dos tipos de arquivo no Windows (D4044) |
 
 ## Somas SHA-256 das fontes embutidas
 

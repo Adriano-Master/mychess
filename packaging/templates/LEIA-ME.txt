@@ -16,6 +16,18 @@ COMO EXECUTAR
    MyChess/Databases/ (Capablanca.si4, Carlsen.si4 ou o PGN
    SicilianNajdorf6Bg5.pgn).
 
+INTEGRACAO COM O DESKTOP (LINUX)
+--------------------------------
+Para MyChess aparecer no menu de aplicativos, com icone, e abrir arquivos
+.si4, .pgn e .epd pelo gerenciador de arquivos (sem precisar de root):
+     ./desktop-integration.sh install                 (ou: install --set-default)
+     ./desktop-integration.sh uninstall               (remove so o que instalou)
+"uninstall" nao desfaz o "--set-default": as linhas "...=mychess.desktop" ficam em
+~/.config/mimeapps.list (inofensivas; apague-as a mao se quiser).
+O atalho aponta para esta pasta: se mover a pasta, rode "install" de novo.
+No Windows (pacote .zip) nao ha associacao automatica: use "Abrir com" e
+escolha mychess.exe; o instalador (quando existir) oferece a associacao.
+
 MODO PORTATIL
 -------------
 O arquivo portable.flag, ao lado do executavel, liga o modo portatil: as

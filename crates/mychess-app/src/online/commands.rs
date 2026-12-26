@@ -154,6 +154,9 @@ pub enum OnlineCommand {
         base_url: String,
         /// Where the token will be kept once it works.
         store: StoreChoice,
+        /// Also ask for `tournament:write`, to join and create Arena
+        /// tournaments (spec m8-13, D3901).
+        arena_scope: bool,
     },
     /// Give up the login in the browser (closes the callback port).
     CancelOAuth,
@@ -177,6 +180,8 @@ pub enum OnlineCommand {
     },
     /// Close the stream of the watched game.
     CloseWatch,
+    /// Something about an Arena tournament (spec m8-13, D3961).
+    Arena(super::arena::ArenaCommand),
     /// Wait, then say the grace period of the marker ended.
     Grace {
         /// The number of the timer.
@@ -356,6 +361,19 @@ impl OnlineHub {
         Ok(client)
     }
 
+    /// The connected client when there is one, otherwise the token-less one
+    /// for `base_url`: the reads of a tournament work signed out (D3904).
+    ///
+    /// # Errors
+    ///
+    /// [`OnlineError::InsecureUrl`] when `base_url` may not carry a token.
+    pub(crate) fn any_client(&self, base_url: &str) -> Result<Client, OnlineError> {
+        match self.client() {
+            Some(client) => Ok(client),
+            None => self.public_client(base_url),
+        }
+    }
+
     /// Takes the receiver of the events: the first call gets it.
     pub fn events(&self) -> Option<OnlineEvents> {
         lock(&self.inner.rx).take().map(|rx| OnlineEvents { rx })
@@ -383,7 +401,7 @@ impl OnlineHub {
         self.inner.tx.send(message).await.ok();
     }
 
-    fn client(&self) -> Option<Client> {
+    pub(crate) fn client(&self) -> Option<Client> {
         lock(&self.inner.client).clone()
     }
 
@@ -445,6 +463,7 @@ fn account_view(info: &mychess_online::AccountInfo) -> AccountView {
         title: account.title.clone().filter(|t| !t.is_empty()),
         ratings,
         can_challenge: info.can_challenge(),
+        can_tournament: info.can_tournament(),
     }
 }
 
@@ -563,6 +582,7 @@ fn game_action(kind: ActionKind) -> Option<GameAction<'static>> {
         ActionKind::TakebackNo => GameAction::Takeback(false),
         ActionKind::ClaimDraw => GameAction::ClaimDraw,
         ActionKind::ClaimVictory => GameAction::ClaimVictory,
+        ActionKind::Berserk => GameAction::Berserk,
         _ => return None,
     })
 }
@@ -628,15 +648,20 @@ pub(crate) async fn perform_online(command: OnlineCommand, hub: &OnlineHub) -> O
                     .await;
                     match client.open_event_stream() {
                         Ok(handle) => {
-                            let task = hub.forward(handle, epoch, StreamKind::Account);
+                            let task = hub.forward(handle, epoch, |message| {
+                                StreamKind::Account(Box::new(message))
+                            });
                             *lock(&hub.inner.client) = Some(client);
                             let mut tasks = lock(&hub.inner.tasks);
                             abort(&mut tasks.events);
                             tasks.events = task;
                         }
                         Err(error) => {
-                            hub.update(epoch, StreamKind::Account(StreamMessage::Failed(error)))
-                                .await;
+                            hub.update(
+                                epoch,
+                                StreamKind::Account(Box::new(StreamMessage::Failed(error))),
+                            )
+                            .await;
                         }
                     }
                 }
@@ -882,6 +907,7 @@ pub(crate) async fn perform_online(command: OnlineCommand, hub: &OnlineHub) -> O
             epoch,
             base_url,
             store,
+            arena_scope,
         } => {
             let Ok(runtime) = tokio::runtime::Handle::try_current() else {
                 hub.send(OnlineMessage::OAuthDone {
@@ -894,7 +920,7 @@ pub(crate) async fn perform_online(command: OnlineCommand, hub: &OnlineHub) -> O
             };
             let task_hub = hub.clone();
             let task = runtime.spawn(async move {
-                oauth_login(&task_hub, epoch, &base_url, store).await;
+                oauth_login(&task_hub, epoch, &base_url, store, arena_scope).await;
             });
             let mut tasks = lock(&hub.inner.tasks);
             abort(&mut tasks.oauth);
@@ -966,6 +992,9 @@ pub(crate) async fn perform_online(command: OnlineCommand, hub: &OnlineHub) -> O
             abort(&mut lock(&hub.inner.tasks).watch);
             OnlineMessage::Ack
         }
+        OnlineCommand::Arena(command) => {
+            OnlineMessage::Arena(super::arena::perform_arena(command, hub).await)
+        }
         OnlineCommand::Grace { generation, delay } => {
             tokio::time::sleep(delay).await;
             OnlineMessage::MarkerGrace(generation)
@@ -982,14 +1011,28 @@ pub(crate) async fn perform_online(command: OnlineCommand, hub: &OnlineHub) -> O
 }
 
 /// The login through the browser: authorization page, wait for the
-/// callback, code exchange (D3005). The token stays in the hub.
-async fn oauth_login(hub: &OnlineHub, epoch: u64, base_url: &str, store: StoreChoice) {
+/// callback, code exchange (D3005). The token stays in the hub. With
+/// `arena_scope` the page also asks for `tournament:write` (D3901).
+async fn oauth_login(
+    hub: &OnlineHub,
+    epoch: u64,
+    base_url: &str,
+    store: StoreChoice,
+    arena_scope: bool,
+) {
     let fail = |error: OnlineError| OnlineMessage::OAuthDone {
         epoch,
         result: Err(error),
         store,
     };
-    let flow = match OAuthFlow::start(base_url).await {
+    // The fourth scope is only asked for when the user wants tournaments
+    // (least privilege, D3901).
+    let scopes: &[&str] = if arena_scope {
+        &mychess_online::oauth::SCOPES_ARENA
+    } else {
+        &mychess_online::oauth::SCOPES_BASE
+    };
+    let flow = match OAuthFlow::start_with_scopes(base_url, scopes).await {
         Ok(flow) => flow,
         Err(e) => return hub.send(fail(OnlineError::from(&e))).await,
     };

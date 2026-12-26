@@ -47,6 +47,9 @@ pub(crate) struct CrossKey {
     /// [`BaseSlot::data_rev`](crate::bases::BaseSlot::data_rev): an edit
     /// that keeps the total still invalidates the table (D3428).
     pub(crate) data_rev: u64,
+    /// The fingerprint of the spelling file of the players (0: none): loading
+    /// or unloading a file changes the titles, countries and ages.
+    pub(crate) spelling: u64,
     pub(crate) spec: CrosstableSpec,
 }
 

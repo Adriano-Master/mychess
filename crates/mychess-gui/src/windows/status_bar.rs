@@ -144,6 +144,9 @@ fn delegated_notice_text(i18n: &I18n, notice: &AppNotice) -> Option<String> {
         AppNotice::AdvancedSearch(notice) => {
             crate::windows::advanced_search_text::notice_text(i18n, notice)
         }
+        AppNotice::HeaderSearch(notice) => {
+            crate::windows::header_search_text::notice_text(i18n, notice)
+        }
         AppNotice::PatternSearch(notice) => {
             crate::windows::pattern_search_text::notice_text(i18n, notice)
         }
@@ -244,6 +247,7 @@ pub fn app_notice_text(i18n: &I18n, notice: &AppNotice) -> String {
         AppNotice::PasteFen(PasteFenError::Invalid { excerpt, .. }) => {
             args.set("excerpt", excerpt.as_str());
         }
+        AppNotice::Layout(notice) => args.set("slot", i64::from(notice.slot())),
         _ => {}
     }
     i18n.tr_args(notice.message_key(), &args)

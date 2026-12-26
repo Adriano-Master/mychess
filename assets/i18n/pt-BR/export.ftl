@@ -31,6 +31,7 @@ export-epd-game-number = Incluir o número da partida (c0)
 export-list-format = Formato
 export-list-legend = w Brancas, b Pretas, W Elo das Brancas, B Elo das Pretas, m Lances, r Resultado, g Número, d Data, c País, e Evento, s Local, f Número no filtro, C Comentários, y Ano, n Rodada, F Material final, S Começa de uma posição, D Apagada, o ECO, O Abertura, V Variantes
 export-list-default = Padrão
+export-list-preview = Pré-visualização
 export-csv-header = Linha de cabeçalho
 export-csv-separator = Separador
 export-csv-separator-comma = Vírgula
@@ -40,6 +41,10 @@ export-template-title = Modelo do documento
 export-template-start = Texto no início do arquivo
 export-template-end = Texto no fim do arquivo
 export-template-reset = Restaurar padrão
+export-template-close = Fechar
+export-template-title-html = Texto do documento HTML
+export-template-title-latex = Texto do documento LaTeX
+export-template-too-long = O texto pode ter no máximo { $kib } KiB; a última alteração foi recusada.
 
 export-confirm-replace = { $count ->
     [one] O arquivo { $files } já existe. Substituí-lo?
@@ -101,6 +106,8 @@ export-csv-col-flags = Marcadores
 
 # Os diálogos (fatia c, M7-4c).
 menu-file-export-image = Exportar posição como imagem...
+menu-file-export-template-html = Texto do documento HTML...
+menu-file-export-template-latex = Texto do documento LaTeX...
 file-dialog-export-doc = Exportar partidas
 file-dialog-export-append = Acrescentar as partidas a um arquivo
 file-dialog-export-image = Salvar a imagem do tabuleiro

@@ -212,7 +212,14 @@ impl Sim {
     /// Processes the actions and everything they cause.
     pub fn run(&mut self, first: Vec<Action>) {
         let mut queue: VecDeque<Action> = first.into();
+        let mut steps = 0_usize;
         while let Some(action) = queue.pop_front() {
+            steps += 1;
+            assert!(
+                steps <= 5_000,
+                "the queue did not settle after 5000 steps: `update` and its \
+                 effects are in a cycle (last: {action:?})"
+            );
             let more = match action {
                 Action::Prepare {
                     lane,

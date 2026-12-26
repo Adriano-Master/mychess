@@ -15,7 +15,7 @@ use mychess_core::Color as Side;
 use super::annotate_dialog::choice;
 use super::graph::{move_label, report_curve};
 use super::panes;
-use crate::i18n::{I18n, Language};
+use crate::i18n::I18n;
 use crate::shell::{Message, Shell};
 use crate::theme::report_colors::{class_color, class_glyph};
 use crate::theme::{self, Tokens};
@@ -33,11 +33,7 @@ pub(crate) fn accuracy_text(i18n: &I18n, accuracy: Option<f32>) -> String {
     let Some(value) = accuracy else {
         return "-".to_owned();
     };
-    let text = format!("{value:.1}");
-    match i18n.language() {
-        Language::PtBr => text.replace('.', ","),
-        Language::EnUs => text,
-    }
+    i18n.decimal(&format!("{value:.1}"))
 }
 
 /// A duration as `m:ss`, or `h:mm:ss` from an hour on (the same in every
@@ -668,6 +664,7 @@ pub fn view(shell: &Shell) -> Element<'_, Message> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::i18n::Language;
 
     #[test]
     fn the_empty_panel_offers_to_generate_and_the_pane_toggles() {

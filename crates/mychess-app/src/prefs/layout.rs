@@ -6,6 +6,8 @@ use toml::{Table, Value};
 
 mod ops;
 
+pub use ops::DockSide;
+
 /// Deepest nesting of splits accepted.
 pub const MAX_LAYOUT_DEPTH: usize = 8;
 /// Smallest split ratio accepted.
@@ -58,6 +60,8 @@ pub enum PaneKind {
     PieceTracker,
     /// The EPD files: one tab per open file (spec M7-5c).
     Epd,
+    /// The Arena tournament of Lichess (spec m8-13, D3965).
+    Arena,
 }
 
 impl PaneKind {
@@ -80,6 +84,7 @@ impl PaneKind {
             PaneKind::RatingGraph => "rating-graph",
             PaneKind::PieceTracker => "piece-tracker",
             PaneKind::Epd => "epd",
+            PaneKind::Arena => "lichess-arena",
         }
     }
 
@@ -102,6 +107,7 @@ impl PaneKind {
             "rating-graph" => Some(PaneKind::RatingGraph),
             "piece-tracker" => Some(PaneKind::PieceTracker),
             "epd" => Some(PaneKind::Epd),
+            "lichess-arena" => Some(PaneKind::Arena),
             _ => None,
         }
     }

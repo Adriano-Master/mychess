@@ -160,6 +160,7 @@ fn comment_is_saved_as_comment_and_read_back() {
 #[case("analysis", Analysis)]
 #[case("graph", Graph)]
 #[case("tree", Tree)]
+#[case("lichess-arena", Arena)]
 fn every_old_and_new_pane_name_is_read(#[case] name: &str, #[case] kind: PaneKind) {
     if kind == Board {
         return;

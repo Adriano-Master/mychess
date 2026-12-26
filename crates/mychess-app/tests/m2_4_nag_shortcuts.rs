@@ -89,14 +89,19 @@ fn enter_sequences_do_not_fire_without_enter(#[case] keys: &str) {
 fn enter_does_not_complete_a_no_enter_sequence_prefix(#[case] keys: &str) {
     // `+/` is complete without Enter, so it fires; `+` and `-` only wait.
     let mut b = NagShortcutBuffer::new();
-    let step = typed(&mut b, Instant::now(), keys);
+    // One instant for the whole sequence: reading the clock twice let a
+    // loaded machine spend more than the timeout between the two reads, and
+    // the sequence expired before Enter (the suite must not depend on the
+    // real clock).
+    let t = Instant::now();
+    let step = typed(&mut b, t, keys);
     if keys == "+/" {
         assert_eq!(step, NagStep::Fired(nag(16)));
         return;
     }
     assert_eq!(step, NagStep::Pending);
     assert_eq!(
-        b.push(NagKey::Enter, Instant::now()),
+        b.push(NagKey::Enter, t),
         NagStep::Pass {
             chars: keys.to_owned(),
             enter: true

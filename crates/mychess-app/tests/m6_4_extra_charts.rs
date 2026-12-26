@@ -624,7 +624,7 @@ fn corrupt_preferences_for_the_charts_give_bounded_values_without_panic() {
         }
         // The panels run on whatever was read.
         let (mut rig, _slot, _dir) = sample();
-        rig.state.prefs = loaded.prefs;
+        rig.state.prefs = *loaded.prefs;
         rig.send(ChartsMessage::SetYear(2026));
         rig.send(ChartsMessage::OpenStats);
         rig.send(ChartsMessage::SelectTab(StatsTab::Absolute));

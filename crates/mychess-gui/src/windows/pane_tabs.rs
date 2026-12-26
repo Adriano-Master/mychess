@@ -13,6 +13,8 @@ use iced::widget::text::Wrapping;
 use iced::widget::{button, column, container, row, text, tooltip};
 use iced::{Alignment, Element, Length, Size};
 
+use mychess_app::DockSide;
+
 use crate::shell::{Message, Shell, UiMessage};
 use crate::theme::{self, ButtonLook};
 use crate::widgets::context_menu::{self, Entry};
@@ -51,8 +53,19 @@ pub fn label_key(kind: PaneKind) -> &'static str {
         PaneKind::RatingGraph => "pane-rating-graph",
         PaneKind::PieceTracker => "pane-piece-tracker",
         PaneKind::Epd => "pane-epd",
+        PaneKind::Arena => "pane-arena",
         // The board, and any panel a newer application may add.
         _ => "pane-board",
+    }
+}
+
+/// The Fluent key of the "move to" item of the tab menu for `side`.
+fn move_key(side: DockSide) -> &'static str {
+    match side {
+        DockSide::Top => "tab-move-top",
+        DockSide::Bottom => "tab-move-bottom",
+        DockSide::Left => "tab-move-left",
+        DockSide::Right => "tab-move-right",
     }
 }
 
@@ -75,6 +88,7 @@ pub fn tab_id(kind: PaneKind) -> &'static str {
         PaneKind::RatingGraph => "tab-rating-graph",
         PaneKind::PieceTracker => "tab-piece-tracker",
         PaneKind::Epd => "tab-epd",
+        PaneKind::Arena => "tab-arena",
         _ => "tab-board",
     }
 }
@@ -98,6 +112,7 @@ pub fn close_id(kind: PaneKind) -> &'static str {
         PaneKind::RatingGraph => "pane-close-rating-graph",
         PaneKind::PieceTracker => "pane-close-piece-tracker",
         PaneKind::Epd => "pane-close-epd",
+        PaneKind::Arena => "pane-close-arena",
         _ => "pane-close-board",
     }
 }
@@ -241,10 +256,18 @@ pub fn menu_overlay(shell: &Shell) -> Option<Element<'_, Message>> {
         .panes
         .iter()
         .any(|(_, group)| group.contains(menu.kind) && group.tabs.len() < 2);
-    let entries = vec![Entry::Item {
+    // Scid: tcl/utils/win.tcl, ctx_menu, 494-497: with one panel in the
+    // group every item is disabled.
+    let mut entries = vec![Entry::Item {
         label: shell.i18n.tr("tab-detach"),
         message: (!alone).then_some(Message::Ui(UiMessage::DetachTab(menu.kind))),
     }];
+    for side in DockSide::ALL {
+        entries.push(Entry::Item {
+            label: shell.i18n.tr(move_key(side)),
+            message: (!alone).then_some(Message::Ui(UiMessage::MoveTab(menu.kind, side))),
+        });
+    }
     let window = shell.ui.window_size.unwrap_or(Size::new(1280.0, 800.0));
     let size = context_menu::shown_size(context_menu::card_size(&entries, MENU_WIDTH), window);
     let at = context_menu::place(menu.position, size, window);

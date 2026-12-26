@@ -1,0 +1,11 @@
+bookmarks-title = Favoritos
+bookmarks-empty = Todavía no hay favoritos
+bookmarks-title-placeholder = Título de la entrada seleccionada
+bookmarks-up = Subir
+bookmarks-down = Bajar
+bookmarks-indent = Sangrar
+bookmarks-outdent = Reducir sangría
+bookmarks-new-folder = Nueva carpeta
+bookmarks-add = Añadir
+bookmarks-delete = Borrar
+bookmarks-go = Ir a

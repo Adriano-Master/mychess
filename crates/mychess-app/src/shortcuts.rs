@@ -73,6 +73,9 @@ pub enum Action {
     ImportPgnFile,
     /// Export games to a PGN file (spec M3-9, D2000); it has no default key.
     ExportGames,
+    /// Opens the header search window, "General Search" (spec M3-10,
+    /// D4700); no default key (`Ctrl+G` is "go to move").
+    SearchHeader,
     /// Opens the search by position (spec M6-1, D3249 item 7); no default
     /// key.
     SearchBoard,
@@ -231,6 +234,15 @@ pub enum Action {
     /// Plays the finished game again with the colours swapped (spec M8-12,
     /// D3101; the front-end's business).
     Rematch,
+    /// Opens the "Arena tournament" dialog of Lichess (spec m8-13, D3968;
+    /// the front-end's business). No default key.
+    OnlineArena,
+    /// Opens the "Create an Arena tournament" window (D3968). No default
+    /// key.
+    OnlineArenaCreate,
+    /// Berserks in the tournament game that is on (D3918). No default key:
+    /// an accidental press costs half the clock.
+    OnlineBerserk,
 }
 
 /// Name (the TOML key), Fluent key of every action except `OpenRecent`.
@@ -320,6 +332,7 @@ const BASE_NAMES: &[(Action, &str, &str)] = &[
         "action-import-pgn-file",
     ),
     (Action::ExportGames, "ExportGames", "action-export-games"),
+    (Action::SearchHeader, "SearchHeader", "action-search-header"),
     (Action::SearchBoard, "SearchBoard", "action-search-board"),
     (
         Action::SearchMaterial,
@@ -405,6 +418,17 @@ const BASE_NAMES: &[(Action, &str, &str)] = &[
     (Action::EboardDialog, "EboardDialog", "action-eboard-dialog"),
     (Action::ResignGame, "ResignGame", "action-resign-game"),
     (Action::Rematch, "Rematch", "action-rematch"),
+    (Action::OnlineArena, "OnlineArena", "action-online-arena"),
+    (
+        Action::OnlineArenaCreate,
+        "OnlineArenaCreate",
+        "action-online-arena-create",
+    ),
+    (
+        Action::OnlineBerserk,
+        "OnlineBerserk",
+        "action-online-berserk",
+    ),
     (Action::AddBookmark, "AddBookmark", "action-add-bookmark"),
     (
         Action::ManageBookmarks,

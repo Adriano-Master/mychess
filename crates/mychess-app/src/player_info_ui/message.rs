@@ -221,11 +221,21 @@ impl PlayerInfoNotice {
 }
 
 fn photo_of(job: &InfoJob) -> Option<PlayerPhoto> {
-    let checker = job
-        .set
-        .as_ref()
-        .map(|s| s.checker(mychess_db::si4::NameKind::Player));
-    let bytes: std::sync::Arc<[u8]> = match job.photos.lookup(&job.name, checker)? {
+    read_photo(&job.photos, job.set.as_ref(), &job.name)
+}
+
+/// Finds the photo of `name` in the library and reads its bytes (a loose
+/// file is read here, so this does I/O: call it off the UI thread). `None`
+/// when there is no photo, the file is not a regular file, it is above
+/// [`MAX_PHOTO_BYTES`] or it is not a GIF, PNG or JPEG. The name is matched
+/// as the player information window does, through the spelling file.
+pub(crate) fn read_photo(
+    photos: &SharedPhotos,
+    set: Option<&SharedSpelling>,
+    name: &str,
+) -> Option<PlayerPhoto> {
+    let checker = set.map(|s| s.checker(mychess_db::si4::NameKind::Player));
+    let bytes: std::sync::Arc<[u8]> = match photos.lookup(name, checker)? {
         PhotoSource::Bytes(bytes) => bytes.clone(),
         PhotoSource::File(path) => {
             // A device, a pipe or a directory named like a photo must not be

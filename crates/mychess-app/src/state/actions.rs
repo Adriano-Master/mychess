@@ -87,6 +87,7 @@ impl AppState {
                 Message::FileImport(crate::file_import::FileImportMessage::Open)
             }
             Action::ExportGames => Message::GamesExport(GamesExportMessage::Open),
+            Action::SearchHeader => Message::HeaderSearch(crate::HeaderSearchMessage::Open),
             Action::SearchBoard => Message::AdvancedSearch(AdvancedSearchMessage::Open(
                 crate::advanced_search::AdvancedKind::Position,
             )),

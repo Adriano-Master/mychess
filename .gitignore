@@ -57,3 +57,5 @@ desktop.ini
 
 # Estado local do Claude Code
 /.claude/scheduled_tasks.lock
+
+__pycache__/

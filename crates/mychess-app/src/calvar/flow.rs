@@ -160,7 +160,9 @@ impl AppState {
     /// Like [`AppState::calvar_blocked`] without the tactics training, which
     /// may hand its problem over (M8-6d, D2372).
     fn calvar_blocked_by_others(&self) -> bool {
-        self.play_live()
+        // An Arena pairing would end the exercise (spec m8-13, D3919).
+        self.arena_engaged()
+            || self.play_live()
             || self.tournament_live()
             || self.annotation_running()
             || self.training_playing()

@@ -9,6 +9,7 @@ mod analysis;
 mod change;
 mod game_list;
 mod layout;
+mod layouts;
 mod play;
 mod players;
 mod read;
@@ -25,12 +26,17 @@ use crate::files::RecentFiles;
 use crate::game_info::GameInfoOptions;
 use crate::notation::NotationOptions;
 
+pub use crate::language::LanguagePref;
 pub use analysis::{
     AnalysisPrefs, MAX_INFO_INTERVAL_MS, MAX_LOG_LINES, MAX_PV_PLY, MIN_INFO_INTERVAL_MS,
 };
 pub use change::{PrefChange, PrefsMessage};
 pub use game_list::{DEFAULT_COLUMNS, GameListPrefs};
-pub use layout::{LayoutNode, MAX_LAYOUT_DEPTH, PaneKind, SplitAxis};
+pub use layout::{DockSide, LayoutNode, MAX_LAYOUT_DEPTH, PaneKind, SplitAxis};
+pub use layouts::{
+    LAYOUT_SLOTS, LayoutNotice, LayoutPrefs, LayoutRestore, LayoutSlot, MAX_SLOT_NAME_CHARS,
+    SlotLabel, SlotWindow,
+};
 pub use play::{
     MAX_OPENING_LINES, MAX_PLAYER_NAME_CHARS, PlayBookPref, PlayColorPref, PlayModePref, PlayPrefs,
     PlayStartPref,
@@ -76,18 +82,6 @@ macro_rules! text_enum {
             }
         }
     };
-}
-
-text_enum! {
-    /// Interface language.
-    LanguagePref {
-        /// Follow the system.
-        System => "system",
-        /// English (United States).
-        EnUs => "en-US",
-        /// Portuguese (Brazil).
-        PtBr => "pt-BR",
-    }
 }
 
 text_enum! {
@@ -520,6 +514,16 @@ pub struct Preferences {
     /// Arrangement of the panels, if the user changed it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub layout: Option<LayoutNode>,
+    /// The five saved arrangements and the start-up option (spec M9-8), in
+    /// `[layouts]`; written only when they differ from the factory ones.
+    /// (Boxed so that `Message::PreferencesLoaded` stays small.)
+    #[serde(skip_serializing_if = "layouts_are_factory")]
+    pub layouts: Box<LayoutPrefs>,
+}
+
+#[allow(clippy::borrowed_box)] // the signature `skip_serializing_if` needs
+fn layouts_are_factory(layouts: &Box<LayoutPrefs>) -> bool {
+    layouts.is_default()
 }
 
 impl Default for Preferences {
@@ -570,6 +574,7 @@ impl Default for Preferences {
             game_list: Box::default(),
             shortcuts: BTreeMap::new(),
             layout: None,
+            layouts: Box::default(),
         }
     }
 }
@@ -625,7 +630,13 @@ impl PrefsIssue {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct LoadedPreferences {
     /// The preferences (defaults for whatever could not be read).
-    pub prefs: Preferences,
+    ///
+    /// Boxed for the same reason as the fields of [`Preferences`] itself: it
+    /// travels in `Message::PreferencesLoaded`, and an `enum` is as big as its
+    /// largest variant, so without the box **every** message of the
+    /// application would carry 504 bytes instead of 176. Field access reads
+    /// through the box, so `loaded.prefs.board` keeps working.
+    pub prefs: Box<Preferences>,
     /// What went wrong, if anything.
     pub issues: Vec<PrefsIssue>,
 }
@@ -688,15 +699,31 @@ mod tests {
     #[test]
     fn empty_text_gives_defaults_without_issues() {
         let loaded = load_preferences("");
-        assert_eq!(loaded.prefs, Preferences::default());
+        assert_eq!(*loaded.prefs, Preferences::default());
         assert!(loaded.issues.is_empty());
+    }
+
+    #[test]
+    fn language_is_stored_as_its_tag_and_an_unknown_tag_only_resets_it() {
+        let text = render_preferences(&Preferences {
+            general: General {
+                language: LanguagePref::PtBr,
+                ..General::default()
+            },
+            ..Preferences::default()
+        });
+        assert!(text.contains("language = \"pt-BR\""), "{text}");
+
+        let loaded = load_preferences("[general]\nlanguage = \"xx-YY\"\ntheme = \"dark\"\n");
+        assert_eq!(loaded.prefs.general.language, LanguagePref::System);
+        assert_eq!(loaded.prefs.general.theme, ThemePref::Dark);
     }
 
     #[test]
     fn defaults_round_trip() {
         let prefs = Preferences::default();
         let loaded = load_preferences(&render_preferences(&prefs));
-        assert_eq!(loaded.prefs, prefs);
+        assert_eq!(*loaded.prefs, prefs);
         assert!(loaded.issues.is_empty(), "{:?}", loaded.issues);
     }
 
@@ -763,7 +790,7 @@ mod tests {
         prefs.layout = Some(LayoutNode::default_layout());
         let text = render_preferences(&prefs);
         let loaded = load_preferences(&text);
-        assert_eq!(loaded.prefs, prefs, "{text}");
+        assert_eq!(*loaded.prefs, prefs, "{text}");
         assert!(loaded.issues.is_empty(), "{:?}", loaded.issues);
     }
 

@@ -56,6 +56,8 @@ pub struct BoardColumn<'a> {
     pub orientation: Orientation,
     /// The selected piece set (for the captured pieces).
     pub pieces: &'a PieceSet,
+    /// The photos of players, when they are shown (spec M9-9, F1).
+    pub photos: Option<crate::player_photos::PhotoLookup<'a>>,
     /// Texts.
     pub i18n: &'a I18n,
 }
@@ -276,6 +278,7 @@ impl<'a> BoardColumn<'a> {
             countdown: self.countdown,
             clock_chars: clock_chars([&self.strips.white, &self.strips.black]),
             pieces: self.pieces,
+            photos: self.photos,
             i18n: self.i18n,
         };
         let strip = player_strip::view(

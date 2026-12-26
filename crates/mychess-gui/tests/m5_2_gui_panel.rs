@@ -225,7 +225,7 @@ fn a_saved_layout_with_the_tree_restores_the_pane_and_starts_the_search() {
     let mut prefs: Preferences = rig.app().prefs.clone();
     prefs.layout = Some(wanted);
     rig.app_msg(AppMessage::PreferencesLoaded(LoadedPreferences {
-        prefs,
+        prefs: Box::new(prefs),
         issues: Vec::new(),
     }));
     assert!(

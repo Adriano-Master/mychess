@@ -214,7 +214,14 @@ fn turning_adjust_off_and_on_while_the_state_is_out_leaves_a_consistent_filter()
     assert!(effects.is_empty(), "waits for the one in flight");
     let answer = rig.run_job(flight.remove(0));
     let mut queue: std::collections::VecDeque<Effect> = rig.raw(answer).into();
+    let mut steps = 0_usize;
     while let Some(effect) = queue.pop_front() {
+        steps += 1;
+        assert!(
+            steps <= 5_000,
+            "the queue did not settle after 5000 steps: `update` and its \
+             effects are in a cycle (last: {effect:?})"
+        );
         let answer = rig.perform(effect);
         queue.extend(rig.raw(answer));
     }
@@ -243,7 +250,14 @@ fn a_running_list_job_defers_the_adjusted_search_until_it_ends() {
     assert_eq!(rig.started(), started);
     // The job ends; the search with adjust follows.
     let mut queue: std::collections::VecDeque<Effect> = job.into();
+    let mut steps = 0_usize;
     while let Some(effect) = queue.pop_front() {
+        steps += 1;
+        assert!(
+            steps <= 5_000,
+            "the queue did not settle after 5000 steps: `update` and its \
+             effects are in a cycle (last: {effect:?})"
+        );
         let answer = rig.perform(effect);
         queue.extend(rig.raw(answer));
     }

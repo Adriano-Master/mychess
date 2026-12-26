@@ -179,7 +179,10 @@ fn m2_3_missing_arguments_do_not_panic() {
 #[case(Some("en_US.UTF-8"), Language::EnUs)]
 #[case(Some("en-GB"), Language::EnUs)]
 #[case(Some("de_DE.UTF-8"), Language::EnUs)]
-#[case(Some("es"), Language::EnUs)]
+#[case(Some("es"), Language::EsEs)]
+#[case(Some("es_ES.UTF-8"), Language::EsEs)]
+#[case(Some("es_AR"), Language::EsEs)]
+#[case(Some("ES-mx"), Language::EsEs)]
 #[case(Some("C"), Language::EnUs)]
 #[case(Some("C.UTF-8"), Language::EnUs)]
 #[case(Some("POSIX"), Language::EnUs)]
@@ -188,7 +191,7 @@ fn m2_3_missing_arguments_do_not_panic() {
 #[case(Some("ptolemaic"), Language::EnUs)]
 #[case(Some("🙂"), Language::EnUs)]
 #[case(None, Language::EnUs)]
-fn m2_3_system_locale_maps_portuguese_to_pt_br_and_the_rest_to_en_us(
+fn m2_3_system_locale_maps_a_language_subtag_to_its_language_and_the_rest_to_en_us(
     #[case] locale: Option<&str>,
     #[case] expected: Language,
 ) {

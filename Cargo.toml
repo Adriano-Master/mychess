@@ -82,7 +82,11 @@ zeroize = "1.9.1"
 keyring = { version = "4.2.0", default-features = false }
 
 # Interface gráfica (somente mychess-gui)
-iced = { version = "0.14.0", features = ["canvas", "svg", "tokio", "advanced", "markdown", "selector"] }
+iced = { version = "0.14.0", features = ["canvas", "svg", "tokio", "advanced", "markdown", "selector", "image-without-codecs"] }
+# Decodificador das fotos de jogador do .spf (somente mychess-gui; spec m6-3 M6-3e, D4770/D4771).
+# MIT OR Apache-2.0, Rust puro. So os tres codecs das fotos do Scid (GIF em base64 no .spf, PNG e
+# JPEG soltos); nenhum codec pesado (AVIF, TIFF, WebP, EXR). As features unificam com as do iced.
+image = { version = "0.25", default-features = false, features = ["gif", "png", "jpeg"] }
 iced_aw = { version = "0.14.1", default-features = false }
 rfd = "0.17.2"
 # Saida de audio (somente mychess-gui, feature `audio`; spec m8-11, ADR 0013). So `cpal`

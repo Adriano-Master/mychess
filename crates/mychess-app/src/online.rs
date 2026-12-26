@@ -8,6 +8,8 @@
 //! [`Effect::Online`](crate::Effect::Online) effects through
 //! [`perform`](crate::perform).
 
+pub mod arena;
+
 mod assist;
 mod browser;
 mod commands;
@@ -21,19 +23,31 @@ mod state;
 mod state_tests;
 mod watch;
 
+pub use arena::{
+    ArenaActivity, ArenaActivityView, ArenaCode, ArenaCommand, ArenaCtx, ArenaDraft, ArenaField,
+    ArenaFormIssue, ArenaHeader, ArenaMessage, ArenaNotice, ArenaPhase, ArenaRefusal, ArenaReply,
+    ArenaStage, ArenaState, ArenaTimer, ArenaView, ArenaWarning, CreatedArena, DraftPreview,
+    DraftStart, DuelRow, MyStanding, ResultRow, StandingRow, format_utc_minute, parse_utc_minute,
+};
+// The lists of values the server takes, for the choices of the creation
+// window: the interface never invents a number (D3940).
 pub use assist::{Family, MARKER_FILE, family_of, marker_path, read_marker};
 pub(crate) use browser::{open_path, open_url};
 pub(crate) use commands::perform_online;
 pub use commands::{OnlineCommand, OnlineEvents, OnlineHub};
-pub(crate) use game_builder::last_node;
 pub use game_builder::{
     EndKind, OnlineGame, Outcome as OnlineOutcome, PlayerInfo, SITE_PREFIX, StartError, SyncError,
     clk_comment,
 };
+pub(crate) use game_builder::{last_node, utc_parts};
 pub use message::{
     AccountView, ActionKind, ChallengeRequest, ConnectRequest, MarkerInfo, OnlineColor,
     OnlineError, OnlineMessage, OnlineNotice, OnlineVariant, RejectReason, RetryKind, SeekRequest,
     StoreChoice, TokenSource,
+};
+pub use mychess_online::{
+    ARENA_ACCOUNT_AGES, ARENA_CLOCK_SECS, ARENA_DURATIONS, ARENA_INCREMENTS, ARENA_MAX_RATINGS,
+    ARENA_MIN_RATINGS, ARENA_RATED_GAMES, ARENA_WAITS,
 };
 pub use prefs::{
     DEFAULT_BASE_URL, OnlinePrefs, SaveTo, TokenStorePref, base_url_is_acceptable,

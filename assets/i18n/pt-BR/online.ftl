@@ -240,3 +240,14 @@ online-notice-watch-incomplete = Os lances anteriores a esta posição não est�
 online-notice-watch-steps-dropped = Os lances chegaram mais depressa do que o histórico pôde ser carregado e alguns foram ignorados.
 online-notice-browser-not-opened = Não foi possível abrir o navegador: copie o link da janela de login.
 online-notice-rematch-sent = Revanche proposta. Aguardando a resposta.
+
+# Torneios Arena (spec m8-13)
+action-online-arena = Abrir um torneio Arena do Lichess
+action-online-arena-create = Criar um torneio Arena do Lichess
+action-online-berserk = Berserk na partida do torneio
+online-notice-rejected-arena-engaged = Pause ou saia do torneio primeiro.
+online-notice-rejected-bad-arena-ref = Isto não é um link nem um id de torneio.
+online-notice-not-board-compatible = Esta partida não pode ser jogada pelo MyChess; continue no navegador.
+online-error-arena-forbidden = O Lichess não deixa esta conta entrar em torneios.
+online-error-not-the-creator = Só quem criou o torneio pode alterá-lo.
+online-error-form-rejected = O Lichess recusou o formulário.

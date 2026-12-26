@@ -1,0 +1,35 @@
+# Piece tracker (spec M6-4, D3392, M6-4d). Scid: tcl/tools/ptracker.tcl.
+action-toggle-piece-tracker-pane = Mostrar u ocultar el panel del rastreador de piezas
+menu-stats-piece-tracker = Rastreador de piezas
+pane-piece-tracker = Rastreador de piezas
+pane-close-piece-tracker = Cerrar el panel del rastreador de piezas
+
+ptracker-notice-failed = El rastreador no ha podido contar las partidas.
+ptracker-notice-not-a-piece = Esa casilla no tiene ninguna pieza en la posición inicial.
+ptracker-color-black = Negro
+ptracker-color-red = Rojo
+ptracker-color-yellow = Amarillo
+ptracker-color-cyan = Cian
+ptracker-color-blue = Azul
+ptracker-color-xblack = Negro (invertido)
+ptracker-color-xred = Rojo (invertido)
+ptracker-color-xyellow = Amarillo (invertido)
+ptracker-color-xcyan = Cian (invertido)
+ptracker-color-xblue = Azul (invertido)
+ptracker-pick-hint = Clic izquierdo: una pieza. Clic derecho: también sus hermanas. Doble clic: actualizar.
+ptracker-hover = { $square }: { $count } ({ $percent }%)  { $position }/64
+ptracker-stat = Estadística:
+ptracker-mode-games = % de partidas con una jugada a la casilla
+ptracker-mode-time = % de tiempo en cada casilla
+ptracker-moves = Jugadas:
+ptracker-moves-to = a
+ptracker-color = Color:
+ptracker-update = Actualizar
+ptracker-stop = Parar
+ptracker-no-base = No hay ninguna base de datos abierta.
+ptracker-nothing-yet = Pulse Actualizar para contar.
+ptracker-empty-filter = El filtro está vacío.
+ptracker-counted = { $used } de { $games } partidas seguidas.
+ptracker-skipped = { $n } partidas quedaron fuera (posición inicial propia, demasiado cortas o ilegibles).
+ptracker-interrupted = Interrumpido: los recuentos son parciales.
+ptracker-ranking = Casillas por recuento

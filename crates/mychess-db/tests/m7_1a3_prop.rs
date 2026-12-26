@@ -172,7 +172,8 @@ fn check_repair(base: &std::path::Path, drop_unreadable: bool) -> Result<(), Tes
             prop_assert_eq!(db.len(), report.games);
             if drop_unreadable {
                 for number in 1..=db.len().min(50) {
-                    prop_assert!(db.game(number).is_ok(), "game {number}");
+                    let read = db.game(number);
+                    prop_assert!(read.is_ok(), "game {number}: {:?}", read.err());
                 }
             }
             // A second run finds nothing to fix.

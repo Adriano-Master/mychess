@@ -259,7 +259,7 @@ fn shell() -> Shell {
     };
     drop(shell.update(Message::App(AppMessage::PreferencesLoaded(
         LoadedPreferences {
-            prefs,
+            prefs: Box::new(prefs),
             issues: Vec::new(),
         },
     ))));

@@ -13,7 +13,7 @@ use mychess_app::engines::{EngineRunState, RunId};
 use mychess_app::report::{ReportConfig, ReportMessage};
 use mychess_app::{AppState, Message as AppMessage};
 
-use crate::i18n::{I18n, Language};
+use crate::i18n::I18n;
 use crate::shell::Message;
 use crate::theme;
 use crate::widgets::modal::{Card, modal};
@@ -33,11 +33,7 @@ fn send(message: ReportMessage) -> Message {
 
 /// A number with one decimal and the separator of the language (D2194).
 fn decimal_text(i18n: &I18n, value: f64) -> String {
-    let text = format!("{value:.1}");
-    match i18n.language() {
-        Language::PtBr => text.replace('.', ","),
-        Language::EnUs => text,
-    }
+    i18n.decimal(&format!("{value:.1}"))
 }
 
 /// The seconds per search shown with one decimal.
@@ -262,6 +258,7 @@ pub fn view<'a>(app: &'a AppState, i18n: &I18n) -> Option<Element<'a, Message>> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::i18n::Language;
 
     #[test]
     fn the_time_steps_by_tenths_below_a_second_and_by_seconds_above() {

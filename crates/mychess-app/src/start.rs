@@ -29,6 +29,7 @@ mod tips;
 pub use dirs::{AppDirs, config_dir, data_dir, install_app_dirs};
 pub use effect::StartEffect;
 pub(crate) use effect::perform;
+pub(crate) use folders::child_dir;
 pub use folders::{
     FolderProblem, FolderReport, SUBFOLDERS, engine_folder, find_bundled_engines,
     prepare_user_folder,
@@ -38,6 +39,8 @@ pub use layout::{
     HOME_ENV, LayoutInputs, LayoutMode, LayoutWarning, PORTABLE_FLAG, ROOT_FOLDER, UserLayout,
     detect_inputs, is_writable_dir, resolve_layout,
 };
-pub use message::{StartInfo, StartMessage, StartNotice, StartState, WelcomeState};
+pub use message::{
+    EngineDownloadState, StartInfo, StartMessage, StartNotice, StartState, WelcomeState,
+};
 pub use prefs::StartPrefs;
 pub use tips::{TIP_COUNT, tip_key};

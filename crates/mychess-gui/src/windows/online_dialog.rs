@@ -15,11 +15,13 @@ use crate::i18n::I18n;
 use crate::shell::Message;
 use crate::theme;
 use crate::widgets::modal::{Card, modal};
+use crate::windows::arena_ui::ArenaUiMessage;
 use crate::windows::online_text;
 use crate::windows::online_ui::{
     ONLINE_MINUTES_ID, ONLINE_TOKEN_ID, ONLINE_USER_ID, ONLINE_WATCH_ID, OnlineConfirm, OnlineUi,
     OnlineUiMessage, PRESETS, Secret, TimeForm,
 };
+use crate::windows::panel_kit;
 
 /// Id of the connection window.
 pub const ONLINE_CONNECT_BOX_ID: &str = "online-connect-box";
@@ -92,6 +94,14 @@ pub fn connect<'a>(app: &AppState, ui: &'a OnlineUi, i18n: &I18n) -> Element<'a,
             .style(button::primary)
             .on_press_maybe((!connecting).then_some(send(OnlineUiMessage::OAuthLogin))),
         muted(i18n.tr("online-oauth-hint")),
+        // The fourth scope, for joining and creating Arena tournaments
+        // (spec m8-13, D3901): it changes the browser login and the link.
+        panel_kit::check(
+            i18n.tr("arena-scope-checkbox"),
+            app.prefs.online.arena_tournament_scope,
+            (!connecting).then_some(|on: bool| Message::Arena(ArenaUiMessage::ScopeBox(on))),
+        ),
+        muted(i18n.tr("arena-scope-help")),
         text(i18n.tr("online-connect-steps")).size(13),
         button(text(i18n.tr("online-connect-copy-link")).size(13))
             .style(button::secondary)

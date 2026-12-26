@@ -17,9 +17,9 @@ use mychess_app::DiscardPrompt;
 use mychess_app::engines::EngineMessage;
 use mychess_app::{
     AccentPref, AnalysisMessage, AnnotateMessage, AppState, BasesMessage, CoordinatesPref,
-    DiscardChoice, GameMessage, LanguagePref as AppLanguage, LoadedPreferences, MenuStylePref,
-    Message as AppMessage, ModeMessage, Nav, Notice, OverwritePrompt, PlayOptions, PrefChange,
-    PrefsIssue, PrefsMessage, ThemePref, WindowGeometry,
+    DiscardChoice, GameMessage, LoadedPreferences, MenuStylePref, Message as AppMessage,
+    ModeMessage, Nav, Notice, OverwritePrompt, PlayOptions, PrefChange, PrefsIssue, PrefsMessage,
+    ThemePref, WindowGeometry,
 };
 pub(crate) use mychess_app::{
     MaterialMode, PlayerStripView, PlayerStrips, PlayersPrefs, RatingView,
@@ -173,11 +173,7 @@ pub(crate) fn ribbon_collapsed(app: &AppState) -> bool {
 
 /// The language preference.
 pub(crate) fn language_pref(app: &AppState) -> LanguagePref {
-    match app.prefs.general.language {
-        AppLanguage::EnUs => LanguagePref::EnUs,
-        AppLanguage::PtBr => LanguagePref::PtBr,
-        _ => LanguagePref::System,
-    }
+    app.prefs.general.language
 }
 
 /// The saved window size (logical pixels), if both sides are known.
@@ -187,6 +183,13 @@ pub(crate) fn saved_window_size(prefs: &mychess_app::Preferences) -> Option<(f32
     // Window sizes are small integers; `f32` holds them exactly.
     #[allow(clippy::cast_precision_loss)]
     Some((w as f32, h as f32))
+}
+
+/// Whether the window was maximised when the program last closed (spec M9-8,
+/// D4852): the saved state is reapplied to the new window, so closing
+/// maximised reopens maximised.
+pub(crate) fn saved_window_maximized(prefs: &mychess_app::Preferences) -> bool {
+    prefs.window.maximized
 }
 
 /// Where the preferences file lives, `None` without a configuration
@@ -249,11 +252,7 @@ pub(crate) fn set_ribbon_collapsed(collapsed: bool) -> AppMessage {
 }
 
 pub(crate) fn set_language(pref: LanguagePref) -> AppMessage {
-    set(PrefChange::Language(match pref {
-        LanguagePref::System => AppLanguage::System,
-        LanguagePref::EnUs => AppLanguage::EnUs,
-        LanguagePref::PtBr => AppLanguage::PtBr,
-    }))
+    set(PrefChange::Language(pref))
 }
 
 /// The preference change that selects the piece set.
@@ -422,13 +421,42 @@ pub(crate) fn set_layout(layout: Option<LayoutNode>) -> AppMessage {
     set(PrefChange::Layout(layout))
 }
 
-pub(crate) fn window_geometry(width: u32, height: u32) -> AppMessage {
+/// Saves the arrangement into a layout slot (spec M9-8).
+pub(crate) fn save_layout_slot(
+    slot: u8,
+    panes: LayoutNode,
+    window: Option<mychess_app::SlotWindow>,
+) -> AppMessage {
+    set(PrefChange::SaveLayoutSlot {
+        slot,
+        panes,
+        window,
+    })
+}
+
+/// Empties a layout slot (spec M9-8, slice c).
+pub(crate) fn clear_layout_slot(slot: u8) -> AppMessage {
+    set(PrefChange::ClearLayoutSlot(slot))
+}
+
+/// Renames a layout slot; an empty name goes back to the default label
+/// (spec M9-8, slice c).
+pub(crate) fn rename_layout_slot(slot: u8, name: String) -> AppMessage {
+    set(PrefChange::RenameLayoutSlot { slot, name })
+}
+
+/// "Load layout 1 at start-up" (spec M9-8).
+pub(crate) fn set_layout_auto_load(on: bool) -> AppMessage {
+    set(PrefChange::LayoutAutoLoad(on))
+}
+
+pub(crate) fn window_geometry(width: u32, height: u32, maximized: bool) -> AppMessage {
     AppMessage::WindowGeometryChanged(WindowGeometry {
         width,
         height,
         x: None,
         y: None,
-        maximized: false,
+        maximized,
     })
 }
 
@@ -1022,7 +1050,7 @@ mod tests {
     #[test]
     fn language_and_theme_round_trip_through_the_preferences() {
         let mut app = AppState::default();
-        for pref in [LanguagePref::System, LanguagePref::EnUs, LanguagePref::PtBr] {
+        for pref in LanguagePref::ALL {
             update(&mut app, set_language(pref));
             assert_eq!(language_pref(&app), pref);
         }
@@ -1073,12 +1101,12 @@ mod tests {
         )
         .expect("write");
         let loaded = peek_preferences(&path).expect("loaded");
-        assert_eq!(loaded.prefs.general.language, AppLanguage::PtBr);
+        assert_eq!(loaded.prefs.general.language, LanguagePref::PtBr);
         assert_eq!(loaded.prefs.general.theme, ThemePref::Dark);
         assert_eq!(saved_window_size(&loaded.prefs), Some((900.0, 600.0)));
         std::fs::write(&path, b"\xff\xfe not toml [[[").expect("write");
         let loaded = peek_preferences(&path).expect("defaults for garbage");
-        assert_eq!(loaded.prefs, mychess_app::Preferences::default());
+        assert_eq!(*loaded.prefs, mychess_app::Preferences::default());
         assert!(!loaded.issues.is_empty());
     }
 

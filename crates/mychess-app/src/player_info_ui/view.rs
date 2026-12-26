@@ -29,10 +29,9 @@ impl PhotoFormat {
     }
 }
 
-/// The photo of a player: the bytes of the image file. This build of the
-/// program does not decode images (the `image` feature of the toolkit is not
-/// enabled, D3464): the front-end keeps the bytes and shows no photo until
-/// it can.
+/// The photo of a player: the bytes of the image file. The application does
+/// not decode them: the front-end does (off the UI thread, spec M6-3e) and
+/// keeps the pixels as a drawing resource.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlayerPhoto {
     /// The image file.

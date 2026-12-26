@@ -15,18 +15,19 @@ use mychess_app::engines::{EngineMessage, Hotkey};
 use mychess_app::{
     Action, AnnotateMessage, AppState, BasesMessage, Binding, BookmarkNode, BookmarksMessage,
     Command, EcoMessage, ImportMessage, ListMessage, Message as AppMessage, Nav, NodeKind,
-    NotationLayout, SlotId, StripKind,
+    NotationLayout, SlotId, SlotLabel, StripKind,
 };
 
 use mychess_app::{ArrowPrefs, EVAL_SCALE_RANGE, EvalBarPrefs, MenuStylePref, SEQUENCE_LEN_RANGE};
 
 use crate::app_api::{self, ViewChange, ViewOptions};
-use crate::i18n::{I18n, LanguagePref};
+use crate::i18n::{I18n, LanguagePref, language_menu_key};
 use crate::keymap::{Platform, binding_label};
 use crate::shell::{Message, UiMessage, UiState};
 use crate::theme;
 use crate::widgets::icon::Icon;
 use crate::windows::appearance::AppearanceMessage;
+use crate::windows::arena_ui::ArenaUiMessage;
 use crate::windows::data_panels::DataPanelsMessage;
 use crate::windows::dialog_ui::DialogMessage;
 use crate::windows::layout::PaneKind;
@@ -49,6 +50,15 @@ pub enum Label {
     Numbered(&'static str, u8),
     /// Text that is not translated (a file name).
     Text(String),
+    /// A layout slot: its name, with "(empty)" when it holds nothing.
+    LayoutSlot {
+        /// The slot number, `1..=5`.
+        number: u8,
+        /// How the slot is named.
+        title: SlotTitle,
+        /// Whether the slot holds a layout.
+        filled: bool,
+    },
 }
 
 /// One entry of a menu.
@@ -274,6 +284,114 @@ fn submenu(key: &'static str, entries: Vec<MenuEntry>) -> MenuEntry {
         entries,
         icon: None,
     }
+}
+
+/// How a layout slot is named in the menus, kept until [`label_text`] can
+/// translate it (spec M9-8).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SlotTitle {
+    /// The user's own name for the slot.
+    Named(String),
+    /// The slot still holds a factory arrangement: the Fluent key of its name.
+    Factory(&'static str),
+    /// No name: "Layout N".
+    Numbered,
+}
+
+impl SlotTitle {
+    /// How the slot `number` (`1..=5`) of `app` is named.
+    fn of(app: &AppState, number: u8) -> Self {
+        match app.prefs.layouts.slot(number).map(|s| s.label(number)) {
+            Some(SlotLabel::Named(name)) => Self::Named(name.to_owned()),
+            Some(SlotLabel::Factory(key)) => Self::Factory(key),
+            Some(SlotLabel::Numbered) | None => Self::Numbered,
+        }
+    }
+
+    /// The name in the user's language.
+    fn text(&self, number: u8, i18n: &I18n) -> String {
+        match self {
+            Self::Named(name) => name.clone(),
+            Self::Factory(key) => i18n.tr(key),
+            Self::Numbered => {
+                let mut args = fluent_bundle::FluentArgs::new();
+                args.set("slot", i64::from(number));
+                i18n.tr_args("menu-view-layout-slot", &args)
+            }
+        }
+    }
+}
+
+/// How the layout slot `number` is called in the menus: the user's own name,
+/// the translated name of a factory arrangement, or "Layout N" (spec M9-8).
+pub fn layout_slot_label(app: &AppState, i18n: &I18n, number: u8) -> String {
+    SlotTitle::of(app, number).text(number, i18n)
+}
+
+/// The label of a slot in the "Save layout" and "Restore layout" submenus:
+/// the name, with "(empty)" when the slot holds nothing.
+fn slot_entry_text(number: u8, title: &SlotTitle, filled: bool, i18n: &I18n) -> String {
+    let name = title.text(number, i18n);
+    if filled {
+        name
+    } else {
+        let mut args = fluent_bundle::FluentArgs::new();
+        args.set("name", name.as_str());
+        i18n.tr_args("menu-view-layout-slot-empty", &args)
+    }
+}
+
+/// The two submenus of the slots and the start-up option (spec M9-8).
+fn layout_slot_entries(app: &AppState) -> Vec<MenuEntry> {
+    let slots = 1..=u8::try_from(mychess_app::LAYOUT_SLOTS).unwrap_or(5);
+    let entry = |n: u8, action: Option<Message>| MenuEntry::Item {
+        label: Label::LayoutSlot {
+            number: n,
+            title: SlotTitle::of(app, n),
+            filled: app.prefs.layouts.slot(n).is_some(),
+        },
+        shortcut: None,
+        action,
+        checked: None,
+        icon: None,
+    };
+    let save: Vec<MenuEntry> = slots
+        .clone()
+        .map(|n| entry(n, Some(crate::shell::layouts_glue::save(n))))
+        .collect();
+    let restore: Vec<MenuEntry> = slots
+        .clone()
+        .map(|n| {
+            // An empty slot has nothing to restore, so its item is dead
+            // (the Scid also does nothing, `win.tcl:867`).
+            let filled = app.prefs.layouts.slot(n).is_some();
+            entry(n, filled.then(|| crate::shell::layouts_glue::restore(n)))
+        })
+        .collect();
+    // Renaming or emptying an empty slot does nothing, so its item is dead
+    // (D4841 again, spec M9-8 slice c).
+    let on_filled = |n: u8, message: Message| {
+        let filled = app.prefs.layouts.slot(n).is_some();
+        entry(n, filled.then_some(message))
+    };
+    let rename: Vec<MenuEntry> = slots
+        .clone()
+        .map(|n| on_filled(n, Message::Dialog(DialogMessage::OpenLayoutRename(n))))
+        .collect();
+    let clear: Vec<MenuEntry> = slots
+        .map(|n| on_filled(n, crate::shell::layouts_glue::clear(n)))
+        .collect();
+    vec![
+        submenu("menu-view-save-layout", save),
+        submenu("menu-view-restore-layout", restore),
+        submenu("menu-view-rename-layout", rename),
+        submenu("menu-view-clear-layout", clear),
+        toggle(
+            "menu-view-layout-auto-load",
+            app.prefs.layouts.auto_load,
+            |on| Message::Ui(UiMessage::SetLayoutAutoLoad(on)),
+        ),
+    ]
 }
 
 /// The labels of the recent files, `n: name` (spec M3-6, D681). A file name
@@ -601,6 +719,21 @@ fn file_menu(app: &AppState) -> MenuSpec {
                 "menu-file-export-image",
                 Some(Message::App(AppMessage::ExportDocs(
                     mychess_app::ExportDocsMessage::OpenImage,
+                ))),
+            ),
+            // Spec M7-4d: the start and end text of the HTML / LaTeX file.
+            item(
+                "menu-file-export-template-html",
+                Some(Message::App(AppMessage::ExportDocs(
+                    mychess_app::ExportDocsMessage::OpenTemplate(mychess_app::TemplateFormat::Html),
+                ))),
+            ),
+            item(
+                "menu-file-export-template-latex",
+                Some(Message::App(AppMessage::ExportDocs(
+                    mychess_app::ExportDocsMessage::OpenTemplate(
+                        mychess_app::TemplateFormat::Latex,
+                    ),
                 ))),
             ),
             MenuEntry::Separator,
@@ -951,14 +1084,9 @@ fn view_menu(app: &AppState, ui: &UiState, options: ViewOptions) -> MenuSpec {
         icon: None,
     };
     let language = app_api::language_pref(app);
-    let languages = [
-        ("menu-view-language-system", LanguagePref::System),
-        ("menu-view-language-en-us", LanguagePref::EnUs),
-        ("menu-view-language-pt-br", LanguagePref::PtBr),
-    ]
-    .map(|(key, lang)| {
+    let languages = LanguagePref::ALL.map(|lang| {
         choice(
-            Label::Key(key),
+            Label::Key(language_menu_key(lang)),
             language == lang,
             Message::App(app_api::set_language(lang)),
         )
@@ -1036,72 +1164,85 @@ fn view_menu(app: &AppState, ui: &UiState, options: ViewOptions) -> MenuSpec {
         ]
         .into_iter()
         .chain(engine_overlay_entries(app))
-        .chain([
-            MenuEntry::Separator,
-            submenu(
-                "menu-view-panes",
-                vec![
-                    pane_toggle(
-                        "menu-view-pane-notation",
-                        PaneKind::Notation,
-                        ui.is_open(PaneKind::Notation),
-                    ),
-                    pane_toggle(
-                        "menu-view-pane-info",
-                        PaneKind::Info,
-                        ui.is_open(PaneKind::Info),
-                    ),
-                    pane_toggle(
-                        "menu-view-pane-comment",
-                        PaneKind::Comment,
-                        ui.is_open(PaneKind::Comment),
-                    ),
-                    pane_toggle(
-                        "menu-view-pane-analysis",
-                        PaneKind::Analysis,
-                        ui.is_open(PaneKind::Analysis),
-                    ),
-                    pane_toggle(
-                        "menu-view-pane-graph",
-                        PaneKind::Graph,
-                        ui.is_open(PaneKind::Graph),
-                    ),
-                    pane_toggle(
-                        "menu-view-pane-tree",
-                        PaneKind::Tree,
-                        ui.is_open(PaneKind::Tree),
-                    ),
-                    pane_toggle(
-                        "menu-view-pane-book",
-                        PaneKind::Book,
-                        ui.is_open(PaneKind::Book),
-                    ),
-                    MenuEntry::Item {
-                        label: Label::Key("menu-view-pane-games"),
-                        shortcut: app
-                            .shortcuts
-                            .bindings(Action::ToggleGameList)
-                            .first()
-                            .copied(),
-                        action: Some(Message::Ui(UiMessage::TogglePane(PaneKind::GameList))),
-                        checked: Some(ui.is_open(PaneKind::GameList)),
-                        icon: None,
-                    },
-                ],
-            ),
-            item(
-                "menu-view-reset-layout",
-                Some(Message::Ui(UiMessage::ResetLayout)),
-            ),
-            view_toggle(
-                "menu-view-status-bar",
-                options.show_status_bar,
-                ViewChange::StatusBar,
-            ),
-            MenuEntry::Separator,
-            submenu("menu-view-language", languages.into()),
-            submenu("menu-view-menu-style", menu_styles.into()),
-        ])
+        .chain(
+            [
+                MenuEntry::Separator,
+                submenu(
+                    "menu-view-panes",
+                    vec![
+                        pane_toggle(
+                            "menu-view-pane-notation",
+                            PaneKind::Notation,
+                            ui.is_open(PaneKind::Notation),
+                        ),
+                        pane_toggle(
+                            "menu-view-pane-info",
+                            PaneKind::Info,
+                            ui.is_open(PaneKind::Info),
+                        ),
+                        pane_toggle(
+                            "menu-view-pane-comment",
+                            PaneKind::Comment,
+                            ui.is_open(PaneKind::Comment),
+                        ),
+                        pane_toggle(
+                            "menu-view-pane-analysis",
+                            PaneKind::Analysis,
+                            ui.is_open(PaneKind::Analysis),
+                        ),
+                        pane_toggle(
+                            "menu-view-pane-graph",
+                            PaneKind::Graph,
+                            ui.is_open(PaneKind::Graph),
+                        ),
+                        pane_toggle(
+                            "menu-view-pane-tree",
+                            PaneKind::Tree,
+                            ui.is_open(PaneKind::Tree),
+                        ),
+                        pane_toggle(
+                            "menu-view-pane-book",
+                            PaneKind::Book,
+                            ui.is_open(PaneKind::Book),
+                        ),
+                        MenuEntry::Item {
+                            label: Label::Key("menu-view-pane-games"),
+                            shortcut: app
+                                .shortcuts
+                                .bindings(Action::ToggleGameList)
+                                .first()
+                                .copied(),
+                            action: Some(Message::Ui(UiMessage::TogglePane(PaneKind::GameList))),
+                            checked: Some(ui.is_open(PaneKind::GameList)),
+                            icon: None,
+                        },
+                    ],
+                ),
+                item(
+                    "menu-view-reset-layout",
+                    Some(Message::Ui(UiMessage::ResetLayout)),
+                ),
+            ]
+            .into_iter()
+            .chain(layout_slot_entries(app))
+            .chain([
+                view_toggle(
+                    "menu-view-status-bar",
+                    options.show_status_bar,
+                    ViewChange::StatusBar,
+                ),
+                keyed_toggle(
+                    app,
+                    "menu-view-full-screen",
+                    Action::FullScreen,
+                    ui.fullscreen,
+                    Message::Ui(UiMessage::Action(Action::FullScreen)),
+                ),
+                MenuEntry::Separator,
+                submenu("menu-view-language", languages.into()),
+                submenu("menu-view-menu-style", menu_styles.into()),
+            ]),
+        )
         .collect(),
     }
 }
@@ -1337,6 +1478,12 @@ fn search_menu(app: &AppState) -> MenuSpec {
         entries: vec![
             keyed(
                 app,
+                "menu-search-header",
+                Action::SearchHeader,
+                open(Action::SearchHeader),
+            ),
+            keyed(
+                app,
                 "menu-search-board",
                 Action::SearchBoard,
                 open(Action::SearchBoard),
@@ -1437,6 +1584,39 @@ fn play_menu(app: &AppState, ui: &UiState) -> MenuSpec {
     }
 }
 
+/// The Arena tournaments of Lichess, in the Lichess group under the
+/// challenges received (spec m8-13, D3968). None has a default shortcut.
+fn arena_menu_entries(app: &AppState, entries: &mut Vec<MenuEntry>) {
+    use mychess_app::online::{ArenaActivity, ArenaPhase, ArenaStage};
+    entries.push(keyed(
+        app,
+        "menu-online-arena",
+        Action::OnlineArena,
+        Message::Ui(UiMessage::Action(Action::OnlineArena)),
+    ));
+    entries.push(keyed(
+        app,
+        "menu-online-arena-create",
+        Action::OnlineArenaCreate,
+        Message::Ui(UiMessage::Action(Action::OnlineArenaCreate)),
+    ));
+    let arena = app.arena();
+    let started = arena
+        .view()
+        .is_some_and(|v| v.header.stage == ArenaStage::Running);
+    let leave = if app.online.phase.is_live() {
+        None
+    } else {
+        match &arena.phase {
+            ArenaPhase::Active(ArenaActivity::Registered) => Some(ArenaUiMessage::Leave),
+            ArenaPhase::Active(_) if started => Some(ArenaUiMessage::Pause),
+            ArenaPhase::Active(_) | ArenaPhase::Paused => Some(ArenaUiMessage::Leave),
+            _ => None,
+        }
+    };
+    entries.push(item("menu-online-arena-leave", leave.map(Message::Arena)));
+}
+
 /// Spec M8-3c: the online play on Lichess. The items follow the state of
 /// the session; the lock of the assistance is released from here when the
 /// connection is gone (D1332).
@@ -1493,6 +1673,7 @@ fn online_menu(app: &AppState) -> MenuSpec {
         checked: None,
         icon: None,
     });
+    arena_menu_entries(app, &mut entries);
     entries.push(item(
         "menu-online-watch",
         (matches!(phase, OnlinePhase::Disconnected | OnlinePhase::Idle) && !app.assist_locked())
@@ -1582,7 +1763,10 @@ fn icon_for(key: &str) -> Option<Icon> {
         "menu-file-save-as" | "menu-file-epd-save-as" => Icon::SaveAs,
         "menu-file-epd-recent-clear" => Icon::Trash,
         "menu-file-append" => Icon::AppendFile,
-        "menu-file-export-games" | "menu-file-export-image" => Icon::Upload,
+        "menu-file-export-games"
+        | "menu-file-export-image"
+        | "menu-file-export-template-html"
+        | "menu-file-export-template-latex" => Icon::Upload,
         "menu-file-quit" => Icon::Quit,
         // Edit.
         "menu-edit-undo" => Icon::Undo,
@@ -1623,6 +1807,7 @@ fn icon_for(key: &str) -> Option<Icon> {
         | "menu-search-pattern" => Icon::Target,
         // Search.
         "menu-search-material" => Icon::Material,
+        "menu-search-header" => Icon::Search,
         // Play.
         "menu-play-engine" | "menu-play-tactical" => Icon::Bot,
         "menu-play-tournament" | "menu-stats-find-tournaments" => Icon::Trophy,
@@ -1641,6 +1826,13 @@ fn icon_for(key: &str) -> Option<Icon> {
         "menu-options-evalbar-scale" | "analysis-arrow-seq-len" => Icon::Ruler,
         "menu-view-panes" | "menu-view-menu-style" => Icon::Panes,
         "menu-view-reset-layout" => Icon::ResetLayout,
+        // Layout slots and full screen (spec M9-8).
+        "menu-view-save-layout" => Icon::Save,
+        "menu-view-restore-layout" => Icon::Load,
+        "menu-view-rename-layout" => Icon::Manage,
+        "menu-view-clear-layout" => Icon::Eraser,
+        "menu-view-layout-auto-load" => Icon::Star,
+        "menu-view-full-screen" => Icon::Maximize,
         "menu-view-status-bar" => Icon::StatusBar,
         "menu-view-language" => Icon::Language,
         // Tools.
@@ -1683,6 +1875,8 @@ fn icon_for(key: &str) -> Option<Icon> {
         "menu-online-connect" | "menu-online-fics" | "menu-tools-eboard" => Icon::Connect,
         "menu-online-challenge" => Icon::Challenge,
         "menu-online-incoming" => Icon::Inbox,
+        "menu-online-arena" | "menu-online-arena-create" => Icon::Trophy,
+        "menu-online-arena-leave" => Icon::Disconnect,
         "menu-online-disconnect" | "menu-online-stop-watch" => Icon::Disconnect,
         "menu-online-watch" | "menu-stats-find-players" | "menu-stats-player-info" => Icon::Users,
         "menu-view-sounds" => Icon::Options,
@@ -1749,10 +1943,16 @@ fn menu_specs_without_icons(app: &AppState, ui: &UiState, options: ViewOptions) 
     ]
 }
 
-pub(crate) fn label_text(label: &Label, i18n: &I18n) -> String {
+/// The text of `label` in the user's language.
+pub fn label_text(label: &Label, i18n: &I18n) -> String {
     match label {
         Label::Key(key) => i18n.tr(key),
         Label::Text(text) => text.clone(),
+        Label::LayoutSlot {
+            number,
+            title,
+            filled,
+        } => slot_entry_text(*number, title, *filled, i18n),
         Label::Numbered(key, number) => {
             let mut args = fluent_bundle::FluentArgs::new();
             args.set("number", i64::from(*number));

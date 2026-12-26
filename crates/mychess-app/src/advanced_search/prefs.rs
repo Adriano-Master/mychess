@@ -200,6 +200,8 @@ pub struct AdvancedSearchPrefs {
     pub moves_check: CheckKind,
     /// "Look in variations" of the search by moves.
     pub moves_variations: bool,
+    /// Operation of the header search window (spec M3-10, D4714).
+    pub header_op: SearchOp,
 }
 
 impl Default for AdvancedSearchPrefs {
@@ -220,6 +222,7 @@ impl Default for AdvancedSearchPrefs {
             moves_side: SideKind::Both,
             moves_check: CheckKind::No,
             moves_variations: false,
+            header_op: SearchOp::Reset,
         }
     }
 }
@@ -252,6 +255,7 @@ struct Table {
     moves_side: &'static str,
     moves_check: &'static str,
     moves_variations: bool,
+    header_op: &'static str,
 }
 
 impl Serialize for AdvancedSearchPrefs {
@@ -272,6 +276,7 @@ impl Serialize for AdvancedSearchPrefs {
             moves_side: self.moves_side.name(),
             moves_check: self.moves_check.name(),
             moves_variations: self.moves_variations,
+            header_op: self.header_op.name(),
         }
         .serialize(serializer)
     }
@@ -324,6 +329,7 @@ mod tests {
                 moves_side: SideKind::Black,
                 moves_check: CheckKind::Mate,
                 moves_variations: true,
+                header_op: SearchOp::Or,
             },
             ..Preferences::default()
         };

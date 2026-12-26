@@ -21,8 +21,10 @@ pub(crate) fn window_icon() -> Option<window::Icon> {
     window::icon::from_rgba(ICON_RGBA.to_vec(), ICON_SIDE, ICON_SIDE).ok()
 }
 
-/// The window settings for the main window.
-pub(crate) fn window_settings(size: Size) -> window::Settings {
+/// The window settings for the main window. `maximized` comes from the
+/// `[window]` key of the preferences (spec M9-8, D4852); `size` is the size
+/// the window takes once it is restored from maximised.
+pub(crate) fn window_settings(size: Size, maximized: bool) -> window::Settings {
     // `mut` is only needed on Linux (application id); the other targets warn.
     #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
     let mut settings = window::Settings {
@@ -31,6 +33,7 @@ pub(crate) fn window_settings(size: Size) -> window::Settings {
             size.height.max(MIN_WINDOW_SIZE.height),
         ),
         min_size: Some(MIN_WINDOW_SIZE),
+        maximized,
         exit_on_close_request: false,
         icon: window_icon(),
         ..window::Settings::default()
@@ -60,7 +63,7 @@ mod tests {
             "the RGBA file must be {ICON_SIDE}x{ICON_SIDE} pixels of 4 bytes"
         );
         assert!(window_icon().is_some());
-        assert!(window_settings(DEFAULT_WINDOW_SIZE).icon.is_some());
+        assert!(window_settings(DEFAULT_WINDOW_SIZE, false).icon.is_some());
         // Rounded corners are transparent, the knight is opaque.
         assert_eq!(ICON_RGBA[3], 0, "top-left corner pixel");
         let opaque = ICON_RGBA
@@ -74,14 +77,24 @@ mod tests {
 
     #[test]
     fn size_is_never_below_the_minimum() {
-        let s = window_settings(Size::new(100.0, 100.0));
+        let s = window_settings(Size::new(100.0, 100.0), false);
         assert_eq!(s.size, MIN_WINDOW_SIZE);
         assert!(!s.exit_on_close_request);
     }
 
     #[test]
     fn saved_size_is_kept_when_large_enough() {
-        let s = window_settings(Size::new(1500.0, 900.0));
+        let s = window_settings(Size::new(1500.0, 900.0), false);
+        assert_eq!(s.size, Size::new(1500.0, 900.0));
+        assert!(!s.maximized);
+    }
+
+    #[test]
+    fn a_window_saved_maximized_opens_maximized() {
+        // Spec M9-8 D4852: `[window].maximized` is reapplied, and the saved
+        // size is still there for when the user restores the window.
+        let s = window_settings(Size::new(1500.0, 900.0), true);
+        assert!(s.maximized);
         assert_eq!(s.size, Size::new(1500.0, 900.0));
     }
 }

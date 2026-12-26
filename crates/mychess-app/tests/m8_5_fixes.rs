@@ -115,7 +115,14 @@ fn a_base_within_the_limit_is_not_reported_as_cut() {
 fn pump_holding_load(rig: &mut Rig, effects: Vec<Effect>) -> Vec<Effect> {
     let mut held = Vec::new();
     let mut queue: VecDeque<Effect> = effects.into();
+    let mut steps = 0_usize;
     while let Some(effect) = queue.pop_front() {
+        steps += 1;
+        assert!(
+            steps <= 5_000,
+            "the queue did not settle after 5000 steps: `update` and its \
+             effects are in a cycle (last: {effect:?})"
+        );
         match &effect {
             Effect::OpeningTrainer(OpeningEffect::LoadStore { .. }) => {
                 held.push(effect);

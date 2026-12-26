@@ -512,7 +512,7 @@ fn a_corrupt_preferences_text_gives_the_defaults_without_panic() {
         );
         // The panel opens on whatever was read.
         let mut rig = Rig::new();
-        rig.state.prefs = loaded.prefs;
+        rig.state.prefs = *loaded.prefs;
         rig.send(PieceTrackerMessage::Open);
         let _ = rig.state.piece_tracker_view();
     }

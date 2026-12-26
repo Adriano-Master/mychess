@@ -48,8 +48,11 @@ fn set(prefs: SoundPrefs) -> Message {
 
 fn language(i18n: &I18n) -> AnnounceLang {
     match i18n.language() {
-        Language::EnUs => AnnounceLang::EnUs,
         Language::PtBr => AnnounceLang::PtBr,
+        // The spoken announcement has words recorded for two languages only.
+        // Any other interface language is announced in English, as the
+        // interface texts themselves fall back to it.
+        _ => AnnounceLang::EnUs,
     }
 }
 

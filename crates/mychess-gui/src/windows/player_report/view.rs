@@ -2,8 +2,8 @@
 //! report window (spec M7-3c, M7-3/D4205-D4210).
 
 use fluent_bundle::FluentArgs;
-use iced::widget::{button, column, container, row, scrollable, space, text};
-use iced::{Alignment, Border, Element, Length, Theme};
+use iced::widget::{button, column, container, image, row, scrollable, space, text};
+use iced::{Alignment, Border, ContentFit, Element, Length, Theme};
 use mychess_app::opening_report::ReportSelector;
 use mychess_app::player_report::data::{EndTheme, PlayerReport, natural_name};
 use mychess_app::player_report::{
@@ -25,6 +25,11 @@ pub const MAX_THEORY_ROWS: usize = 100;
 
 /// Id of the scrollable body.
 pub const PREPORT_BODY_ID: &str = "preport-body";
+
+/// Width of the photo of the header, in logical pixels (spec M9-9, F3).
+const PHOTO_WIDTH: f32 = 120.0;
+/// Height of that photo (spec M9-9, F3).
+const PHOTO_HEIGHT: f32 = 150.0;
 
 fn link_style(theme: &Theme, status: button::Status) -> button::Style {
     let t = Tokens::of(theme);
@@ -233,12 +238,34 @@ pub(super) fn content<'a>(shell: &'a Shell, view: &PlayerReportView<'_>) -> Elem
         head.push(' ');
         head.push_str(&tr1(i18n, "preport-after", "moves", &report.stem.join(" ")));
     }
-    col = col.push(text(head).size(17).style(theme::accent_text));
-    col = col.push(muted(tr1(i18n, "preport-pov", "name", &name)));
+    let mut lines = column![
+        text(head).size(17).style(theme::accent_text),
+        muted(tr1(i18n, "preport-pov", "name", &name)),
+    ]
+    .spacing(6);
     let mut args = FluentArgs::new();
     args.set("games", i64::from(report.game_count()));
     args.set("database", view.database_name.unwrap_or_default());
-    col = col.push(text(i18n.tr_args("preport-ui-report-line", &args)).size(BODY_TEXT));
+    lines = lines.push(text(i18n.tr_args("preport-ui-report-line", &args)).size(BODY_TEXT));
+    // The photo of the player, as the information window shows it (spec
+    // M9-9, F3); the exported files do not change.
+    col = match shell
+        .player_photos()
+        .and_then(|photos| photos.handle(&report.name))
+    {
+        Some(handle) => col.push(
+            row![
+                image(handle.clone())
+                    .width(Length::Fixed(PHOTO_WIDTH))
+                    .height(Length::Fixed(PHOTO_HEIGHT))
+                    .content_fit(ContentFit::Contain),
+                lines,
+            ]
+            .spacing(12)
+            .align_y(Alignment::Start),
+        ),
+        None => col.push(lines),
+    };
     if report.core.interrupted {
         col = col.push(danger(i18n.tr("preport-partial")));
     }

@@ -27,6 +27,7 @@ start-notice-portable-not-writable = Portable mode is off: the folder next to th
 start-notice-portable-unavailable = Portable mode is off: the folder of the program is unknown.
 start-notice-no-home = The home folder is unknown: the MyChess folder was not created.
 start-notice-folder-problem = The MyChess folder could not be prepared: { $path }
+start-notice-seed-problem = The example files could not be copied ({ $path }). The program works without them.
 
 tip-1 = Press F1 at any time to open the manual at the chapter that matches what you are doing.
 tip-2 = Drag a game from the game list onto the tab of another database to copy it there.
@@ -38,3 +39,23 @@ tip-7 = Open the Opening tree panel from View > Panes to see how the games of yo
 tip-8 = Play > New Chess960 game starts from any of the 960 starting positions, numbered 0 to 959. Number 518 is the usual one.
 tip-9 = View > Theme opens a window where you choose the theme, the board, the pieces and the accent color, with a live preview.
 tip-10 = Ctrl+F (Cmd+F on macOS) turns the board around.
+
+start-download-offer = { $name } { $version } is not installed. You can download it now: { $archive } MB to download ({ $disk } MB on disk) from { $host }. { $name } is free software ({ $license }) by { $authors }. Nothing is downloaded unless you press the button, and the file is checked against a fixed SHA-256 before it is used. MyChess works without it and you can use any other engine.
+start-download-button = Download { $name }
+start-download-progress = Downloading { $name }: { $done } of { $total } MB
+start-download-progress-unknown = Downloading { $name }: { $done } MB
+start-download-verifying = Checking and installing { $name }...
+start-download-cancel = Cancel
+start-download-done = { $name } was installed and is being added to your engines.
+start-download-failed = The download did not work: { $reason } You can try again or add an engine yourself in Tools > Engines.
+
+engine-download-error-unsupported = No engine is offered for this system.
+engine-download-error-network = The connection failed or was interrupted.
+engine-download-error-status = The server refused the request.
+engine-download-error-cancelled = The download was cancelled.
+engine-download-error-mismatch = The file did not match the expected checksum, so it was deleted and not used.
+engine-download-error-corrupt = The downloaded file is damaged.
+engine-download-error-io = The file could not be saved in your MyChess folder.
+
+start-notice-engine-installed = Engine installed: { $path }
+start-notice-engine-download-failed = The engine could not be downloaded. The program works without it.

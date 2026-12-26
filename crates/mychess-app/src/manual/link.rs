@@ -1,7 +1,7 @@
 //! Links, anchors and the context of `F1` (spec M9-5, sections 4.3, 4.4
 //! and 4.6). Everything here is a pure function.
 
-use super::CHAPTER_FILES;
+use super::{CHAPTER_FILES, ManualIndex};
 
 /// The letter without its accent (the Latin letters of the manual and of
 /// the languages it may be translated to); other characters are unchanged.
@@ -139,6 +139,9 @@ pub enum HelpContext {
     Reports,
     /// The appearance window.
     Appearance,
+    /// The window layouts: the save, restore, rename and clear menus and
+    /// their dialogs (spec M9-8, D4870).
+    Layouts,
     /// Nothing recognized: the table of contents.
     Unknown,
 }
@@ -158,9 +161,40 @@ pub fn help_target(context: HelpContext) -> (usize, Option<&'static str>) {
         HelpContext::Training => 8,
         HelpContext::Players => 9,
         HelpContext::Reports => 10,
-        HelpContext::Appearance => 11,
+        HelpContext::Appearance | HelpContext::Layouts => 11,
     };
     (chapter, None)
+}
+
+/// The position of the section `F1` opens inside the chapter of the
+/// context: the zero-based order among the `##` headings, or `None` for
+/// the top of the chapter (D4870).
+///
+/// The section is named by position, never by anchor, because every anchor
+/// changes with the language (D4083). The manuals of all languages keep the
+/// same sections in the same order, which a test protects.
+#[must_use]
+pub fn help_section(context: HelpContext) -> Option<usize> {
+    match context {
+        HelpContext::Layouts => Some(LAYOUTS_SECTION),
+        _ => None,
+    }
+}
+
+/// The `##` section of "Panes and layout" in chapter 11 (zero-based).
+pub const LAYOUTS_SECTION: usize = 4;
+
+/// The place `F1` opens for a context, in the language of `index`: the
+/// chapter of [`help_target`] and the anchor of the [`help_section`] read
+/// from the index. A chapter without that many sections opens at its top.
+#[must_use]
+pub fn help_place(context: HelpContext, index: &ManualIndex) -> (usize, Option<String>) {
+    let (chapter, fixed) = help_target(context);
+    let anchor = match help_section(context) {
+        Some(position) => index.section_slug(chapter, position).map(str::to_owned),
+        None => fixed.map(str::to_owned),
+    };
+    (chapter, anchor)
 }
 
 #[cfg(test)]
@@ -271,9 +305,27 @@ mod tests {
             (C::Players, 9),
             (C::Reports, 10),
             (C::Appearance, 11),
+            (C::Layouts, 11),
         ];
         for (context, chapter) in table {
             assert_eq!(help_target(context).0, chapter, "{context:?}");
         }
+    }
+
+    #[test]
+    fn layouts_context_names_a_section_by_position() {
+        let text = "# T\n\n## One\n\n## Two\n\n### Sub\n\n## Two\n";
+        let index = ManualIndex::build(&[text; 12], false);
+        let (chapter, anchor) = help_place(HelpContext::Layouts, &index);
+        assert_eq!(chapter, 11);
+        // Fewer sections than the position: the top of the chapter.
+        assert_eq!(anchor, None);
+        assert_eq!(help_section(HelpContext::Board), None);
+        let long = "# T\n## A\n## B\n### x\n## C\n## D\n## E\n## F\n";
+        let index = ManualIndex::build(&[long; 12], false);
+        assert_eq!(
+            help_place(HelpContext::Layouts, &index).1.as_deref(),
+            Some("e")
+        );
     }
 }

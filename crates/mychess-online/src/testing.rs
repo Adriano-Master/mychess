@@ -15,6 +15,8 @@ use std::{
     time::Duration,
 };
 
+pub mod arena;
+
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::{
@@ -109,6 +111,25 @@ impl Response {
             body: Body::Fixed(body.as_bytes().to_vec()),
             head_delay: Duration::ZERO,
         }
+    }
+
+    /// A fixed reply with any content type (for example an NDJSON body that
+    /// ends without a newline).
+    #[must_use]
+    pub fn body(status: u16, content_type: &str, body: &[u8]) -> Self {
+        Self {
+            status,
+            headers: vec![("Content-Type".to_owned(), content_type.to_owned())],
+            body: Body::Fixed(body.to_vec()),
+            head_delay: Duration::ZERO,
+        }
+    }
+
+    /// A redirect (`303` for a tournament edit by someone who is not the
+    /// creator) with a `Location` header and an empty body.
+    #[must_use]
+    pub fn redirect(status: u16, location: &str) -> Self {
+        Self::status(status).header("Location", location)
     }
 
     /// A reply with an empty body (for example `429`).
@@ -387,6 +408,7 @@ fn reason(status: u16) -> &'static str {
     match status {
         200 => "OK",
         302 => "Found",
+        303 => "See Other",
         400 => "Bad Request",
         401 => "Unauthorized",
         403 => "Forbidden",

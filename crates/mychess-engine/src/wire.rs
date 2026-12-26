@@ -425,8 +425,22 @@ mod tests {
                 counter.fetch_add(line.len(), std::sync::atomic::Ordering::Relaxed);
             }
         });
-        tokio::time::sleep(Duration::from_millis(300)).await;
-        let bytes = written.load(std::sync::atomic::Ordering::Relaxed);
+        // Wait until the reader stops pulling (the queue is full) instead of
+        // sleeping for a fixed time: filling the queue takes 65 round trips
+        // through a 64 KiB pipe, and how long that takes is the machine's
+        // business, not the contract's. A slow or loaded machine reached only
+        // 94% of the queue in 300 ms and failed a test about memory bounds.
+        let mut bytes = 0;
+        let deadline = tokio::time::Instant::now() + Duration::from_secs(30);
+        loop {
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            let pulled = written.load(std::sync::atomic::Ordering::Relaxed);
+            let stalled = pulled == bytes;
+            bytes = pulled;
+            if stalled || tokio::time::Instant::now() >= deadline {
+                break;
+            }
+        }
         // Queue + the line in the reader's hand + the pipe buffer.
         let limit = (LINE_QUEUE + 4) * 64 * 1024;
         assert!(bytes <= limit, "{bytes} bytes pulled, limit {limit}");

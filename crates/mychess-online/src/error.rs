@@ -58,6 +58,14 @@ pub enum Error {
         /// The `error` field of the response (truncated), possibly empty.
         reason: String,
     },
+    /// HTTP 400 on a tournament form (create or edit): the fields the server
+    /// refused, as `(field, message)` pairs (spec F10, D3907). `global` is the
+    /// field name of messages that belong to no field.
+    #[error("the tournament form was rejected ({} fields)", fields.len())]
+    FormRejected {
+        /// Field name and the server's message, both cut.
+        fields: Vec<(String, String)>,
+    },
     /// HTTP 5xx.
     #[error("server error (HTTP {0})")]
     Server(u16),

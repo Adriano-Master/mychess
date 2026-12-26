@@ -12,13 +12,15 @@
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
 
 use fluent_bundle::FluentArgs;
-use iced::widget::{button, container, row, svg, text, tooltip};
-use iced::{Alignment, Color, Element, Length, Padding, Theme};
+use iced::widget::image::Handle;
+use iced::widget::{button, container, image, row, svg, text, tooltip};
+use iced::{Alignment, Color, ContentFit, Element, Length, Padding, Theme};
 use mychess_core::{Color as Side, Piece};
 
 use crate::app_api::{MaterialMode, PlayerStripView, PlayersPrefs, RatingView};
 use crate::fonts::NOTO_SANS_BOLD;
 use crate::i18n::I18n;
+use crate::player_photos::PhotoLookup;
 use crate::theme::{self, Tokens};
 use crate::widgets::board::geometry::StripMode;
 use crate::widgets::board::pieces::PieceSet;
@@ -230,6 +232,9 @@ pub struct StripContext<'a> {
     pub clock_chars: usize,
     /// The piece images (the selected set).
     pub pieces: &'a PieceSet,
+    /// The photos of players, when the preference shows them (spec M9-9,
+    /// F1): the photo of the player then takes the place of the avatar.
+    pub photos: Option<PhotoLookup<'a>>,
     /// Texts.
     pub i18n: &'a I18n,
 }
@@ -278,6 +283,45 @@ fn muted_style(theme: &Theme) -> text::Style {
     text::Style {
         color: Some(Tokens::of(theme).muted),
     }
+}
+
+/// The photo of the player in the avatar slot (spec M9-9, F1): the same
+/// 40x40 box and the same corners as the generic avatar.
+///
+/// Fitted inside the box (`Contain`), **not** cropped square as the spec
+/// asked (D4804). Cropping needs the drawing to be clipped to the widget,
+/// and in iced 0.14 nothing here does that: `container::clip` only narrows
+/// the viewport given to the child, which the image widget does not use for
+/// its own drawing, and both `ContentFit::Cover` and `Image::crop` hand the
+/// renderer a rectangle larger than the slot with the slot as its clip —
+/// which `iced_wgpu` honours but `iced_tiny_skia` (the fallback without a
+/// GPU, and the renderer of the tests) ignores, drawing the photo over the
+/// name. A square crop would have to be made on the pixels, in the decoder,
+/// and would cost a second picture per photo.
+fn photo_slot<'a, M: 'a>(handle: &Handle) -> Element<'a, M> {
+    // The radii do not change with the theme (as the fonts above).
+    let radius = Tokens::dark().radius.control;
+    container(
+        image(handle.clone())
+            .width(Length::Fixed(AVATAR))
+            .height(Length::Fixed(AVATAR))
+            .content_fit(ContentFit::Contain)
+            .border_radius(radius),
+    )
+    .width(Length::Fixed(AVATAR))
+    .height(Length::Fixed(AVATAR))
+    .style(move |theme: &Theme| {
+        let tokens = Tokens::of(theme);
+        container::Style {
+            border: iced::Border {
+                radius: tokens.radius.control.into(),
+                width: 1.0,
+                color: tokens.border,
+            },
+            ..container::Style::default()
+        }
+    })
+    .into()
 }
 
 fn avatar<'a, M: 'a>(side: Side) -> Element<'a, M> {
@@ -664,7 +708,16 @@ pub fn view<'a, M: Clone + 'a>(
         .width(Length::Fixed(ctx.width - 2.0 * PAD_X))
         .height(Length::Fixed(height));
     if plan.show_avatar {
-        strip = strip.push(avatar(view.color));
+        // The photo only ever replaces the avatar, so it needs its slot:
+        // with the avatars off there is no room for one (spec M9-9, F1).
+        let photo = ctx
+            .photos
+            .zip(view.name.as_deref())
+            .and_then(|(p, name)| p.handle(name));
+        strip = match photo {
+            Some(handle) => strip.push(photo_slot(handle)),
+            None => strip.push(avatar(view.color)),
+        };
     }
     let body: Element<'a, M> = if plan.full {
         let mut lines = iced::widget::column![first].spacing(2);

@@ -15,6 +15,11 @@ pub struct PlayersPrefs {
     pub show_strips: bool,
     /// Draw the generic avatar (full strips only).
     pub show_avatars: bool,
+    /// Draw the photo of the player in place of the avatar, in the
+    /// tournament table and in the player report (spec M9-9, F4; the Scid's
+    /// `gameInfo(photos)`, off by default as there). The player information
+    /// window shows its photo regardless (M6-3e).
+    pub show_photos: bool,
     /// Draw the rating of each player.
     pub show_ratings: bool,
     /// Draw the clocks (when the game has `[%clk]`).
@@ -30,6 +35,7 @@ impl Default for PlayersPrefs {
         PlayersPrefs {
             show_strips: true,
             show_avatars: true,
+            show_photos: false,
             show_ratings: true,
             show_clocks: true,
             compact_strips: false,
@@ -48,6 +54,7 @@ mod tests {
         let p = PlayersPrefs::default();
         assert!(p.show_strips && p.show_avatars && p.show_ratings && p.show_clocks);
         assert!(!p.compact_strips);
+        assert!(!p.show_photos, "as the Scid's gameInfo(photos)");
         assert_eq!(p.material, MaterialMode::Captured);
         assert_eq!(Preferences::default().players, p);
     }
@@ -70,6 +77,7 @@ mod tests {
                 players: PlayersPrefs {
                     show_strips: false,
                     show_avatars: false,
+                    show_photos: true,
                     show_ratings: false,
                     show_clocks: false,
                     compact_strips: true,

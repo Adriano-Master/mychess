@@ -27,6 +27,7 @@ start-notice-portable-not-writable = Modo portátil desligado: não é possível
 start-notice-portable-unavailable = Modo portátil desligado: a pasta do programa é desconhecida.
 start-notice-no-home = A pasta pessoal é desconhecida: a pasta MyChess não foi criada.
 start-notice-folder-problem = Não foi possível preparar a pasta MyChess: { $path }
+start-notice-seed-problem = Não foi possível copiar os arquivos de exemplo ({ $path }). O programa funciona sem eles.
 
 tip-1 = Aperte F1 a qualquer momento para abrir o manual no capítulo que corresponde ao que você está fazendo.
 tip-2 = Arraste uma partida da lista de partidas para a aba de outra base para copiá-la para lá.
@@ -38,3 +39,23 @@ tip-7 = Abra o painel Árvore de aberturas em Visualizar > Painéis para ver com
 tip-8 = Jogar > Nova partida Chess960 começa de qualquer uma das 960 posições iniciais, numeradas de 0 a 959. O número 518 é a posição usual.
 tip-9 = Visualizar > Tema abre uma janela para escolher o tema, o tabuleiro, as peças e a cor de realce, com prévia ao vivo.
 tip-10 = Ctrl+F (Cmd+F no macOS) vira o tabuleiro.
+
+start-download-offer = O { $name } { $version } não está instalado. Você pode baixá-lo agora: { $archive } MB para baixar ({ $disk } MB em disco) de { $host }. O { $name } é software livre ({ $license }) de { $authors }. Nada é baixado sem você apertar o botão, e o arquivo é conferido com um SHA-256 fixo antes de ser usado. O MyChess funciona sem ele e você pode usar qualquer outra engine.
+start-download-button = Baixar o { $name }
+start-download-progress = Baixando o { $name }: { $done } de { $total } MB
+start-download-progress-unknown = Baixando o { $name }: { $done } MB
+start-download-verifying = Conferindo e instalando o { $name }...
+start-download-cancel = Cancelar
+start-download-done = O { $name } foi instalado e está sendo adicionado às suas engines.
+start-download-failed = O download não funcionou: { $reason } Você pode tentar de novo ou adicionar uma engine em Ferramentas > Engines.
+
+engine-download-error-unsupported = Não há engine oferecida para este sistema.
+engine-download-error-network = A conexão falhou ou foi interrompida.
+engine-download-error-status = O servidor recusou o pedido.
+engine-download-error-cancelled = O download foi cancelado.
+engine-download-error-mismatch = O arquivo não bateu com a soma de verificação esperada; foi apagado e não foi usado.
+engine-download-error-corrupt = O arquivo baixado está danificado.
+engine-download-error-io = Não foi possível salvar o arquivo na sua pasta MyChess.
+
+start-notice-engine-installed = Engine instalada: { $path }
+start-notice-engine-download-failed = Não foi possível baixar a engine. O programa funciona sem ela.

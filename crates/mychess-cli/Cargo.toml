@@ -19,6 +19,8 @@ path = "src/main.rs"
 mychess-core.workspace = true
 mychess-pgn.workspace = true
 mychess-db.workspace = true
+# `book`: the Polyglot book builder (D4019).
+mychess-book.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 ctrlc.workspace = true

@@ -157,6 +157,7 @@ pub fn family_of(message: &Message) -> Option<Family> {
         | Message::ExportDocs(_)
         // Searching local databases is not help (spec M6-1, D3239).
         | Message::AdvancedSearch(_)
+        | Message::HeaderSearch(_)
         // The other messages of the search for patterns read databases and files.
         | Message::PatternSearch(_)
         // The crosstable, the statistics, the rating graph and the piece
@@ -354,6 +355,7 @@ fn action_family(action: Action) -> Option<Family> {
         | Action::ImportPgnFile
         | Action::ExportGames
         // Searching local databases is not help (spec M6-1, D3239).
+        | Action::SearchHeader
         | Action::SearchBoard
         | Action::SearchMaterial
         | Action::SearchMoves
@@ -402,6 +404,11 @@ fn action_family(action: Action) -> Option<Family> {
         // Not assistance: they are the game itself (M8-12).
         | Action::ResignGame
         | Action::Rematch
+        // Joining, creating or berserking in a tournament is not help
+        // (spec m8-13, D3975).
+        | Action::OnlineArena
+        | Action::OnlineArenaCreate
+        | Action::OnlineBerserk
         | Action::ToggleGameList
         | Action::ToggleAnalysisPane
         | Action::ListSelectAll

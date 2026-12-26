@@ -334,8 +334,8 @@ fn export_box<'a>(
             buttons.push(
                 button(text(i18n.tr("export-games-choose")))
                     .on_press_maybe(
-                        view.counts
-                            .available(view.draft.scope)
+                        (view.counts.available(view.draft.scope)
+                            && (docs.prefs.format != ExportFormat::List || docs.list_format_ok))
                             .then(|| send(GamesExportMessage::Choose)),
                     )
                     .into(),

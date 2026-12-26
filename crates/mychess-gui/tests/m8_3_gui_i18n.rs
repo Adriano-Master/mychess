@@ -10,11 +10,11 @@ use std::path::Path;
 use mychess_app::online::{OnlineError, OnlineNotice, RejectReason};
 use mychess_gui::i18n::{I18n, Language};
 
-fn keys(language: &str) -> BTreeSet<String> {
+fn keys_of(language: &str, file: &str) -> BTreeSet<String> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../assets/i18n")
         .join(language)
-        .join("online.ftl");
+        .join(file);
     std::fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("{}: {e}", path.display()))
         .lines()
@@ -22,6 +22,10 @@ fn keys(language: &str) -> BTreeSet<String> {
         .filter_map(|l| l.split_once(" = "))
         .map(|(k, _)| k.trim().to_owned())
         .collect()
+}
+
+fn keys(language: &str) -> BTreeSet<String> {
+    keys_of(language, "online.ftl")
 }
 
 #[test]
@@ -45,7 +49,11 @@ fn every_key_the_code_uses_exists() {
         "windows/online_ui.rs",
         "windows/menu_bar.rs",
     ];
-    let known = keys("en-US");
+    // The menu entries of the Arena tournaments are texts of their own
+    // feature, so they live in `arena.ftl` (spec m8-13, D3968); the menu is
+    // built in one place and asks for both files.
+    let mut known = keys("en-US");
+    known.extend(keys_of("en-US", "arena.ftl"));
     let mut missing = Vec::new();
     for file in files {
         let text = std::fs::read_to_string(src.join(file)).expect("source");

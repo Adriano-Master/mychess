@@ -22,7 +22,7 @@ pub use view::{
     TallyView,
 };
 
-pub(crate) use message::{DEBOUNCE_MS, parse_link, perform};
+pub(crate) use message::{DEBOUNCE_MS, parse_link, perform, read_photo};
 
 use crate::bases::{OpenControl, SharedSource, SlotId};
 use crate::error::RequestId;

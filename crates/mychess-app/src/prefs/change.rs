@@ -158,6 +158,30 @@ pub enum PrefChange {
     /// The arrangement of the panels (`None` restores the default).
     /// Saved with the next flush, not at once.
     Layout(Option<LayoutNode>),
+    /// Saves an arrangement in a slot (`1..=5`; spec M9-8), replacing what
+    /// was there but keeping the slot's name. The arrangement must be valid
+    /// and the window size is limited; otherwise nothing changes. The
+    /// front-end asks first when
+    /// [`LayoutPrefs::needs_confirmation`](super::LayoutPrefs::needs_confirmation).
+    SaveLayoutSlot {
+        /// The slot, `1..=5`.
+        slot: u8,
+        /// The arrangement, with the active tab of each group.
+        panes: LayoutNode,
+        /// The window size to bring back, if any.
+        window: Option<super::SlotWindow>,
+    },
+    /// Empties a slot.
+    ClearLayoutSlot(u8),
+    /// Renames a filled slot (cut to 40 characters; empty = default label).
+    RenameLayoutSlot {
+        /// The slot, `1..=5`.
+        slot: u8,
+        /// The new name.
+        name: String,
+    },
+    /// Whether slot 1 is restored when the program starts.
+    LayoutAutoLoad(bool),
 }
 
 impl PrefChange {
@@ -252,6 +276,14 @@ impl PrefChange {
             PrefChange::Tablebase(v) => *prefs.tablebase = v.sanitized(),
             PrefChange::Sound(v) => *prefs.sound = v.sanitized(),
             PrefChange::Layout(v) => prefs.layout = v.filter(LayoutNode::is_valid),
+            PrefChange::SaveLayoutSlot {
+                slot,
+                panes,
+                window,
+            } => prefs.layouts.save(slot, panes, window),
+            PrefChange::ClearLayoutSlot(slot) => prefs.layouts.clear(slot),
+            PrefChange::RenameLayoutSlot { slot, name } => prefs.layouts.rename(slot, &name),
+            PrefChange::LayoutAutoLoad(v) => prefs.layouts.auto_load = v,
         }
     }
 }

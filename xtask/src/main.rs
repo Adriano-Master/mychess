@@ -12,21 +12,43 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode, Stdio};
 
+mod i18n_import;
+
 type Result<T = ()> = std::result::Result<T, String>;
 
 const HELP: &str = "\
 Usage: cargo xtask <task>
 
 Tasks:
-  ci       Full quality gate: fmt-check, lint, arch, test, doc, deny
+  ci       Full quality gate: fmt-check, lint, arch, test, doc, deny, packaging
   fmt      Format the whole workspace
   lint     Clippy on all targets and features, warnings as errors
   arch     Check crate dependencies against the layering rules
   test     Unit, integration and doc tests (uses cargo-nextest when installed)
   doc      Build the documentation, warnings as errors
   deny     Licenses, security advisories, banned crates (needs cargo-deny)
+  packaging Tests of the packaging files (.desktop, MIME, NSIS ProgIDs, .ico); needs Python 3
+  seed [--base <stem>]
+           Build the seeds of the package (example database + opening book) in
+           packaging/work/seeds and print how to try them with `cargo run`.
+           Needs Python 3. The base defaults to $MYCHESS_SEED_BASE or
+           ~/chess base/Carlsen (never modified)
+  dist [linux|deb|appimage|linux-all]
+           Build the Linux packages into target/dist through
+           packaging/build-dist.sh (default: linux-all; needs bash, Python 3,
+           and appimagetool for the AppImage). The Stockfish engine is NOT in
+           the packages: the program downloads it on request. For packages to
+           hand out, pin the glibc: `LINUX_GLIBC=2.31 cargo xtask dist`
+           (needs Zig; see packaging/README.md), otherwise the binary needs
+           the glibc of this machine
   compat   Compatibility tests against reference/scid_vs_pc-4.27
   help     Show this message
+
+  i18n-import [--out <dir>]
+           Read the Scid vs PC language catalogs (tcl/lang/*.tcl), write one
+           `token -> text` table per locale and a coverage report against
+           assets/i18n/en-US. Needs reference/scid_vs_pc-4.27; writes nothing
+           there. Default output directory: target/i18n-import
 ";
 
 /// Internal (`mychess-*`) dependencies each crate may have, as normal or build
@@ -62,7 +84,7 @@ const ALLOWED_DEPS: &[(&str, &[&str])] = &[
     ("mychess-gui", &["mychess-app", "mychess-core"]),
     (
         "mychess-cli",
-        &["mychess-core", "mychess-pgn", "mychess-db"],
+        &["mychess-core", "mychess-pgn", "mychess-db", "mychess-book"],
     ),
 ];
 
@@ -70,7 +92,9 @@ const ALLOWED_DEPS: &[(&str, &[&str])] = &[
 const SCID_REFERENCE: &str = "reference/scid_vs_pc-4.27";
 
 fn main() -> ExitCode {
-    let task = env::args().nth(1).unwrap_or_else(|| "help".to_owned());
+    let args: Vec<String> = env::args().skip(1).collect();
+    let task = args.first().cloned().unwrap_or_else(|| "help".to_owned());
+    let rest = args.get(1..).unwrap_or_default();
     let result = Workspace::locate().and_then(|ws| match task.as_str() {
         "ci" => ci(&ws),
         "fmt" => ws.cargo(&["fmt", "--all"]),
@@ -79,7 +103,13 @@ fn main() -> ExitCode {
         "test" => test(&ws),
         "doc" => doc(&ws),
         "deny" => deny(&ws),
+        "packaging" => packaging(&ws),
         "compat" => compat(&ws),
+        "seed" => seed(&ws, rest),
+        "dist" => dist(&ws, rest),
+        "i18n-import" => {
+            i18n_import::parse_args(rest).and_then(|out| i18n_import::run(&ws.root, out.as_deref()))
+        }
         "help" | "-h" | "--help" => {
             print!("{HELP}");
             Ok(())
@@ -99,13 +129,14 @@ type Step = fn(&Workspace) -> Result;
 
 /// Runs every check, even after a failure, and reports all failing steps.
 fn ci(ws: &Workspace) -> Result {
-    let steps: [(&str, Step); 6] = [
+    let steps: [(&str, Step); 7] = [
         ("fmt", |ws| ws.cargo(&["fmt", "--all", "--check"])),
         ("lint", lint),
         ("arch", arch),
         ("test", test),
         ("doc", doc),
         ("deny", deny_if_installed),
+        ("packaging", packaging),
     ];
     let mut failed = Vec::new();
     for (name, step) in steps {
@@ -195,6 +226,116 @@ fn deny_if_installed(ws: &Workspace) -> Result {
         println!("\n(cargo-deny not installed: skipping license and advisory checks)");
         Ok(())
     }
+}
+
+/// Unit tests of the packaging files (`packaging/tests`, Python standard
+/// library only). Without Python it is skipped with a note on a developer
+/// machine, but fails on CI (`CI` set) or when `MYCHESS_REQUIRE_PYTHON=1`, so the
+/// remote gate cannot silently skip it. The summary of the run shows how many
+/// tests were skipped for lack of a tool (`OK (skipped=N)`).
+fn packaging(ws: &Workspace) -> Result {
+    for program in ["python3", "python"] {
+        let mut probe = Command::new(program);
+        probe
+            .arg("--version")
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        if probe.status().is_ok_and(|status| status.success()) {
+            let mut cmd = Command::new(program);
+            cmd.current_dir(&ws.root).args([
+                "-I",
+                "-m",
+                "unittest",
+                "discover",
+                "-s",
+                "packaging/tests",
+            ]);
+            return run(cmd);
+        }
+    }
+    let required = env::var_os("MYCHESS_REQUIRE_PYTHON").is_some_and(|v| v == "1")
+        || env::var_os("CI").is_some_and(|v| !v.is_empty());
+    if required {
+        return Err("Python 3 is required to run the packaging tests (CI or \
+                    MYCHESS_REQUIRE_PYTHON=1) but was not found"
+            .to_string());
+    }
+    println!("\n(Python not installed: skipping the packaging tests)");
+    Ok(())
+}
+
+/// `cargo xtask seed`: the seeds folder, the same one the packages carry.
+fn seed(ws: &Workspace, args: &[String]) -> Result {
+    let base = match args {
+        [] => None,
+        [flag, stem] if flag == "--base" => Some(PathBuf::from(stem)),
+        _ => return Err("usage: cargo xtask seed [--base <stem>]".to_string()),
+    };
+    let base = base
+        .or_else(|| env::var_os("MYCHESS_SEED_BASE").map(PathBuf::from))
+        .or_else(|| {
+            env::var_os("HOME")
+                .or_else(|| env::var_os("USERPROFILE"))
+                .map(|home| PathBuf::from(home).join("chess base").join("Carlsen"))
+        })
+        .ok_or("no base: pass --base <stem> (a database without extension)")?;
+    ws.cargo(&["build", "--release", "-p", "mychess-cli"])?;
+    let target = env::var_os("CARGO_TARGET_DIR").map_or_else(
+        || ws.root.join("target"),
+        |dir| ws.root.join(dir), // an absolute `dir` replaces the root
+    );
+    let cli = target
+        .join("release")
+        .join(format!("mychess-cli{}", env::consts::EXE_SUFFIX));
+    let out = ws.root.join("packaging").join("work").join("seeds");
+    let mut cmd = Command::new(python()?);
+    cmd.current_dir(&ws.root)
+        .arg("-I")
+        .arg(ws.root.join("packaging").join("make_seeds.py"))
+        .arg("--out")
+        .arg(&out)
+        .arg("--base")
+        .arg(&base)
+        .arg("--cli")
+        .arg(&cli);
+    run(cmd)?;
+    println!(
+        "\nTo try them with a build from source:\n  MYCHESS_SEEDS={} cargo run -p mychess-gui",
+        out.display()
+    );
+    Ok(())
+}
+
+/// `cargo xtask dist`: the Linux packages (the only ones for now).
+fn dist(ws: &Workspace, args: &[String]) -> Result {
+    let what = match args {
+        [] => "linux-all",
+        [one] if ["linux", "deb", "appimage", "linux-all"].contains(&one.as_str()) => one,
+        _ => return Err("usage: cargo xtask dist [linux|deb|appimage|linux-all]".to_string()),
+    };
+    if !cfg!(target_os = "linux") {
+        return Err("the packages are built on Linux only for now".to_string());
+    }
+    let mut cmd = Command::new("bash");
+    cmd.current_dir(&ws.root)
+        .arg(ws.root.join("packaging").join("build-dist.sh"))
+        .arg(what);
+    run(cmd)
+}
+
+/// The Python interpreter, `python3` or `python`.
+fn python() -> std::result::Result<&'static str, String> {
+    for program in ["python3", "python"] {
+        let mut probe = Command::new(program);
+        probe
+            .arg("--version")
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        if probe.status().is_ok_and(|status| status.success()) {
+            return Ok(program);
+        }
+    }
+    Err("Python 3 is required but was not found".to_string())
 }
 
 /// Compatibility tests read files from the Scid vs PC reference tree, which is

@@ -281,7 +281,7 @@ fn preferences_loaded_message_replaces_the_engine_view_and_refreshes_the_views()
     update(
         &mut state,
         Message::PreferencesLoaded(mychess_app::LoadedPreferences {
-            prefs,
+            prefs: Box::new(prefs),
             issues: Vec::new(),
         }),
     );

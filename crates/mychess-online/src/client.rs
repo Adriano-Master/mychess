@@ -16,6 +16,8 @@ use std::{
 
 use reqwest::{Method, RequestBuilder, Response, StatusCode, Url, redirect::Policy};
 
+mod arena;
+
 pub use crate::gate::{GateConfig, GatePermit, Priority, RequestGate};
 use crate::{
     error::{Error, Result},
@@ -107,6 +109,13 @@ impl AccountInfo {
         self.has("board:play")
     }
 
+    /// Whether the token can join and create tournaments (`tournament:write`;
+    /// unknown scopes count as yes).
+    #[must_use]
+    pub fn can_tournament(&self) -> bool {
+        self.has("tournament:write")
+    }
+
     /// Whether the token can send and answer challenges (`challenge:write`).
     #[must_use]
     pub fn can_challenge(&self) -> bool {
@@ -137,6 +146,9 @@ pub enum GameAction<'a> {
     ClaimVictory,
     /// Claim a draw over an absent opponent.
     ClaimDraw,
+    /// Berserk in a tournament game (spec m8-13, D3918); only in the first
+    /// two plies, and the server answers 400 `Cannot berserk` otherwise.
+    Berserk,
 }
 
 pub(crate) struct Inner {
@@ -170,7 +182,7 @@ static CRYPTO: Once = Once::new();
 
 /// Installs the `ring` provider for rustls (the workspace avoids `aws-lc-rs`,
 /// see the root `Cargo.toml`). An already installed provider is kept.
-fn install_crypto_provider() {
+pub(crate) fn install_crypto_provider() {
     CRYPTO.call_once(|| {
         rustls::crypto::ring::default_provider()
             .install_default()
@@ -315,6 +327,36 @@ fn retry_after(resp: &Response) -> Option<Duration> {
         .map(Duration::from_secs)
 }
 
+/// `ratelimit.seconds` of a 429 body (spec F3), at most one hour.
+fn ratelimit_seconds(body: &[u8]) -> Option<Duration> {
+    let value: serde_json::Value = serde_json::from_slice(body).ok()?;
+    let secs = value.get("ratelimit")?.get("seconds")?.as_u64()?;
+    Some(Duration::from_secs(secs.min(3600)))
+}
+
+/// The `(field, message)` pairs of a form error body
+/// `{"error": {"field": ["message"]}}` (spec F10); `None` when `error` is not
+/// an object or has no usable entry. At most 20 pairs, field cut to 40 and
+/// message to 200 characters.
+fn form_fields(body: &[u8]) -> Option<Vec<(String, String)>> {
+    let value: serde_json::Value = serde_json::from_slice(body).ok()?;
+    let object = value.get("error")?.as_object()?;
+    let fields: Vec<(String, String)> = object
+        .iter()
+        .filter_map(|(field, messages)| {
+            let message = match messages {
+                serde_json::Value::String(s) => s.as_str(),
+                serde_json::Value::Array(items) => items.iter().find_map(|m| m.as_str())?,
+                _ => return None,
+            };
+            let clip = |t: &str, n: usize| t.chars().filter(|c| !c.is_control()).take(n).collect();
+            Some((clip(field, 40), clip(message, 200)))
+        })
+        .take(20)
+        .collect();
+    (!fields.is_empty()).then_some(fields)
+}
+
 /// Extracts the `error` field of a JSON body, clipped.
 fn server_reason(body: &[u8]) -> String {
     #[derive(serde::Deserialize)]
@@ -414,6 +456,23 @@ impl Client {
         priority: Priority,
         max_body: usize,
     ) -> Result<Reply> {
+        self.call_inner(rb, priority, max_body, false).await
+    }
+
+    /// [`Client::call`] for the tournament forms: a 400 whose `error` is an
+    /// object becomes [`Error::FormRejected`] (spec F10).
+    async fn call_form(&self, rb: RequestBuilder, priority: Priority) -> Result<Reply> {
+        self.call_inner(rb, priority, self.inner.cfg_max_body, true)
+            .await
+    }
+
+    async fn call_inner(
+        &self,
+        rb: RequestBuilder,
+        priority: Priority,
+        max_body: usize,
+        form_errors: bool,
+    ) -> Result<Reply> {
         let _slot = self.inner.gate.acquire(priority).await?;
         let resp = rb
             .timeout(self.inner.cfg_request_timeout)
@@ -421,16 +480,31 @@ impl Client {
             .await
             .map_err(|e| map_reqwest(&e))?;
         let status = resp.status();
-        let ra = retry_after(&resp);
-        let block = self.inner.gate.record_status(status.as_u16(), ra);
+        let mut ra = retry_after(&resp);
         let scopes = resp
             .headers()
             .get("x-oauth-scopes")
             .and_then(|v| v.to_str().ok())
             .map(str::to_owned);
-        let body = read_body(resp, max_body).await?;
+        // The body is read before the status is recorded so that a 429 can
+        // take its wait from `ratelimit.seconds` when `Retry-After` is
+        // missing (spec F3).
+        let body = read_body(resp, max_body).await;
+        if status.as_u16() == 429
+            && ra.is_none()
+            && let Ok(b) = &body
+        {
+            ra = ratelimit_seconds(b);
+        }
+        let block = self.inner.gate.record_status(status.as_u16(), ra);
+        let body = body?;
         if status.is_success() {
             Ok(Reply { body, scopes })
+        } else if form_errors
+            && status.as_u16() == 400
+            && let Some(fields) = form_fields(&body)
+        {
+            Err(Error::FormRejected { fields })
         } else {
             Err(status_error(status, block, &body))
         }
@@ -560,6 +634,7 @@ impl Client {
             GameAction::ClaimDraw => {
                 url = self.url(&["api", "board", "game", game_id, "claim-draw"])?;
             }
+            GameAction::Berserk => url = self.url(&["api", "board", "game", game_id, "berserk"])?,
         }
         let mut attempt = 1;
         loop {

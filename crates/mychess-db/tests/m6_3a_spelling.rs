@@ -535,25 +535,44 @@ mod robustness {
     }
 }
 
-/// Compatibility with the real file of the Scid (not in the repository).
-/// Run with `MYCHESS_TEST_SSP=/path/spelling.ssp cargo test -p mychess-db
-/// --release -- --ignored compat_`.
+/// Compatibility with the real file of the Scid vs PC 4.27, read from
+/// `reference/` (it is not in the repository); `MYCHESS_TEST_SSP` points at
+/// another copy. Run with `cargo xtask compat`.
+///
+/// Also the contract the reading bar of the front-end rests on: the progress
+/// counts bytes of the text, never goes backwards, and ends at the total.
 #[test]
-#[ignore = "requires MYCHESS_TEST_SSP pointing to the spelling.ssp of Scid vs PC 4.27"]
+#[ignore = "requires reference/scid_vs_pc-4.27: run with `cargo xtask compat`"]
 fn compat_real_spelling_file() {
-    let Some(path) = std::env::var_os("MYCHESS_TEST_SSP") else {
-        eprintln!("MYCHESS_TEST_SSP is not set");
-        return;
+    let path = if let Some(path) = std::env::var_os("MYCHESS_TEST_SSP") {
+        std::path::PathBuf::from(path)
+    } else {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../reference/scid_vs_pc-4.27");
+        assert!(
+            dir.is_dir(),
+            "Scid vs PC reference not found at {} (see docs/referencia-scid.md)",
+            dir.display()
+        );
+        dir.join("spelling.ssp")
     };
+    let mut seen: Vec<(u64, u64)> = Vec::new();
     let started = std::time::Instant::now();
     let set = SpellingSet::read(
-        std::path::Path::new(&path),
+        &path,
         &ReadOptions::default(),
         &CancelToken::new(),
-        &mut NoProgress,
+        &mut |done: u64, total: u64| seen.push((done, total)),
     )
     .unwrap();
     let elapsed = started.elapsed();
+    let (last_done, last_total) = *seen.last().expect("the reading reports progress");
+    assert!(last_total > 0, "the total is known: {last_total}");
+    assert_eq!(last_done, last_total, "the reading ends at the total");
+    assert!(
+        seen.windows(2).all(|w| w[0].0 <= w[1].0),
+        "the progress never goes backwards"
+    );
     let r = set.report();
     assert!((474_800..474_900).contains(&r.players), "{}", r.players);
     assert_eq!((r.sites, r.events, r.rounds), (804, 11, 20));

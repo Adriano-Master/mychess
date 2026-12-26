@@ -10,7 +10,7 @@ use mychess_db::export::names::{stem_and_dir, volume_file_name};
 use mychess_db::export::viewer::ViewerAssets;
 use mychess_db::{
     CancelToken, CsvOptions, EpdExportOptions, ExportError, ExportItem, ExportSkipReason,
-    HtmlExportOptions, LatexExportOptions, ViewerOptions, export_epd, export_game_csv,
+    GameSource, HtmlExportOptions, LatexExportOptions, ViewerOptions, export_epd, export_game_csv,
     export_game_list, export_html, export_latex, viewer_volumes,
 };
 use mychess_pgn::export::{HtmlOptions, LatexOptions, NoDiagrams};
@@ -522,6 +522,32 @@ fn write_format(
         // PGN is the job of `export_run`.
         ExportFormat::Pgn => Err(ExportError::InvalidOptions("not an extra format")),
     }
+}
+
+/// The lines of the preview of the game list: the same function that writes
+/// the file (D3719) over the first `numbers`, one per game, numbered from 1
+/// in the list. A game that cannot be read gives no line.
+pub(crate) fn list_preview_lines(
+    source: &crate::bases::SharedSource,
+    numbers: &[u32],
+    format: &str,
+) -> Vec<String> {
+    let db = source.read();
+    let custom = mychess_db::export::game_list::custom_flag_chars(GameSource::header(&*db));
+    numbers
+        .iter()
+        .zip(1u32..)
+        .filter_map(|(&number, position)| {
+            let entry = GameSource::entry(&*db, number).ok()?;
+            Some(mychess_db::export::game_list::format_game_line(
+                &entry,
+                GameSource::names(&*db),
+                (number, position),
+                format,
+                custom,
+            ))
+        })
+        .collect()
 }
 
 #[cfg(test)]

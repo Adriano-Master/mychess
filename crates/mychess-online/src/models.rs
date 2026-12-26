@@ -9,6 +9,13 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Deserializer};
 
+mod arena;
+pub use arena::{
+    ArenaClock, ArenaId, ArenaInfo, ArenaList, ArenaListItem, ArenaRef, ArenaResult, ArenaResults,
+    ArenaStatus, Duel, DuelPlayer, FeaturedGame, JoinRefusal, MyArena, PodiumEntry, Standing,
+    StandingPlayer, Verdict, Verdicts, parse_arena_ref, parse_iso8601_ms,
+};
+
 pub use crate::time_control::Speed;
 use crate::{
     error::Result,
@@ -449,9 +456,41 @@ pub struct GameInfo {
     /// Winner (in `gameFinish`).
     #[serde(default, deserialize_with = "lenient")]
     pub winner: Option<Color>,
+    /// The tournament this game belongs to (spec m8-13, D3916).
+    #[serde(default, rename = "tournamentId")]
+    pub tournament_id: Option<String>,
+    /// What started the game (`lobby`, `friend`, `tournament`...).
+    #[serde(default)]
+    pub source: Option<String>,
+    /// Whether the Bot and Board APIs accept this game; `None` when the
+    /// payload does not say (counted as compatible).
+    #[serde(default, deserialize_with = "lenient")]
+    pub compat: Option<Compat>,
+}
+
+/// `compat` of a `gameStart`: which APIs may play the game.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+pub struct Compat {
+    /// The Board API can play it (missing key counts as yes).
+    #[serde(default = "yes")]
+    pub board: bool,
+    /// The Bot API can play it.
+    #[serde(default)]
+    pub bot: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 impl GameInfo {
+    /// Whether the Board API can play this game; absent `compat` counts as
+    /// compatible (D3916).
+    #[must_use]
+    pub fn board_compatible(&self) -> bool {
+        self.compat.is_none_or(|c| c.board)
+    }
+
     /// Makes `id` the game id whichever key the payload used.
     fn normalized(mut self) -> Self {
         if self.id.is_empty()

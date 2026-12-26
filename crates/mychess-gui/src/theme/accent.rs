@@ -117,8 +117,8 @@ mod tests {
     use crate::i18n::{I18n, Language};
 
     #[test]
-    fn every_accent_has_a_name_in_both_languages() {
-        for language in [Language::EnUs, Language::PtBr] {
+    fn every_accent_has_a_name_in_every_language() {
+        for language in Language::ALL {
             let i18n = I18n::new(language);
             for accent in AccentId::ALL {
                 let key = accent.name_key();

@@ -2,14 +2,16 @@
 //! file says, the statistics of the database, the openings and the rating
 //! history. The numbers are links that set the filter (section 3.4).
 //!
-//! The photo is not drawn: this build decodes no images (D3464), so the
-//! window keeps the space empty.
+//! The photo (M6-3e) is decoded by the shell and drawn at the top of the
+//! card in a 160x200 logical box with its proportions kept; with no photo,
+//! or one that could not be decoded, nothing is drawn.
 
 use fluent_bundle::FluentArgs;
+use iced::widget::image::Handle;
 use iced::widget::{
-    button, column, container, pick_list, progress_bar, row, scrollable, text, tooltip,
+    button, column, container, image, pick_list, progress_bar, row, scrollable, text, tooltip,
 };
-use iced::{Alignment, Element, Length, Size};
+use iced::{Alignment, ContentFit, Element, Length, Size};
 use mychess_app::{InfoHeader, InfoStats, PlayerInfoMessage, PlayerInfoView, SplitView, TallyView};
 
 use super::{PLAYER_INFO_BOX_ID, app, card_width, list_height, text as texts};
@@ -33,6 +35,19 @@ pub const INFO_REPORT_ID: &str = "player-info-report";
 pub const INFO_FIDE_ID: &str = "player-info-fide";
 
 const CHROME: f32 = 230.0;
+/// Width of the photo box, in logical pixels (D4774).
+const PHOTO_WIDTH: f32 = 160.0;
+/// Height of the photo box, in logical pixels (D4774).
+const PHOTO_HEIGHT: f32 = 200.0;
+
+/// The photo box: the picture fitted inside it, proportions kept.
+fn photo_box<'a>(handle: &Handle) -> Element<'a, Message> {
+    image(handle.clone())
+        .width(Length::Fixed(PHOTO_WIDTH))
+        .height(Length::Fixed(PHOTO_HEIGHT))
+        .content_fit(ContentFit::Contain)
+        .into()
+}
 
 fn info(message: PlayerInfoMessage) -> Message {
     app(mychess_app::Message::PlayerInfo(message))
@@ -335,7 +350,12 @@ fn stats_block<'a>(stats: &InfoStats, i18n: &I18n) -> Element<'a, Message> {
     block.into()
 }
 
-fn body<'a>(v: &PlayerInfoView, i18n: &I18n, height: f32) -> Element<'a, Message> {
+fn body<'a>(
+    v: &PlayerInfoView,
+    photo: Option<&Handle>,
+    i18n: &I18n,
+    height: f32,
+) -> Element<'a, Message> {
     let mut content = column![].spacing(10).width(Length::Fill).padding([0, 8]);
     if v.name.is_empty() {
         content = content.push(text(i18n.tr("pinfo-empty")).size(13));
@@ -344,6 +364,9 @@ fn body<'a>(v: &PlayerInfoView, i18n: &I18n, height: f32) -> Element<'a, Message
     }
     if v.no_base {
         content = content.push(text(i18n.tr("pinfo-no-base")).size(13));
+    }
+    if let Some(handle) = photo {
+        content = content.push(photo_box(handle));
     }
     if let Some(header) = &v.header {
         content = content.push(header_block(header, i18n));
@@ -394,7 +417,12 @@ fn recent<'a>(v: &PlayerInfoView, i18n: &I18n) -> Element<'a, Message> {
 }
 
 /// The player information window.
-pub fn view<'a>(v: &PlayerInfoView, i18n: &I18n, window: Size) -> Element<'a, Message> {
+pub fn view<'a>(
+    v: &PlayerInfoView,
+    photo: Option<&Handle>,
+    i18n: &I18n,
+    window: Size,
+) -> Element<'a, Message> {
     let height = list_height(window, CHROME);
     let title = if v.name.is_empty() {
         i18n.tr("pinfo-title")
@@ -413,7 +441,12 @@ pub fn view<'a>(v: &PlayerInfoView, i18n: &I18n, window: Size) -> Element<'a, Me
         .into()
     };
     let has_name = !v.name.is_empty();
-    let content = column![recent(v, i18n), body(v, i18n, height), status(v, i18n)].spacing(8);
+    let content = column![
+        recent(v, i18n),
+        body(v, photo, i18n, height),
+        status(v, i18n)
+    ]
+    .spacing(8);
     modal(Card {
         id: PLAYER_INFO_BOX_ID,
         title,

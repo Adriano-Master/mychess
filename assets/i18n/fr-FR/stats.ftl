@@ -1,0 +1,72 @@
+# Statistics and graphs of the filter, rating graph (spec M6-4, D3392, M6-4d).
+# Scid: tcl/windows/stats.tcl, tcl/tools/graphs.tcl.
+action-toggle-stats-pane = Afficher ou masquer le panneau des statistiques
+action-toggle-rating-pane = Afficher ou masquer le panneau du graphique Elo
+menu-stats = Statistiques
+menu-stats-stats = Statistiques
+menu-stats-graph-relative = Graphique relatif du filtre
+menu-stats-graph-absolute = Graphique absolu du filtre
+menu-stats-rating-graph = Classement Elo des joueurs
+pane-filter-stats = Statistiques
+pane-close-filter-stats = Fermer le panneau des statistiques
+pane-rating-graph = Graphique Elo
+pane-close-rating-graph = Fermer le panneau du graphique Elo
+
+stats-label-all = Toutes les parties
+stats-label-both = Les deux avec un Elo de { $n }+
+stats-label-years = { $from } - { $to }
+stats-label-years-open = { $from } -
+stats-label-since = Depuis le { $year }.01.01
+stats-col-criterion = Critère
+stats-col-games = Parties
+stats-col-white = 1-0
+stats-col-draw = =-=
+stats-col-black = 0-1
+stats-col-score = Score
+stats-skipped = { $n } entrées de l'index n'ont pas pu être lues et ne sont pas comptées.
+stats-opt-both = Les deux avec un Elo de :
+stats-opt-years = Années :
+stats-defaults = Valeurs par défaut
+stats-tab-table = Tableau
+stats-tab-relative = Graphique relatif
+stats-tab-absolute = Graphique absolu
+stats-refresh = Actualiser
+stats-stop = Arrêter
+stats-options = Options
+stats-no-base = Aucune base n'est ouverte.
+stats-computing = Calcul en cours...
+stats-filter-count = Filtre : { $n } / { $m }
+stats-kind-decade = Décennie
+stats-kind-year = Année
+stats-kind-rating = Elo
+stats-kind-moves = Coups
+stats-axis-min = De
+stats-axis-max = À
+stats-axis-step = Pas
+stats-estimate = Estimer
+stats-show-dots = Afficher les points
+graph-title-relative = Fréquence pour 1000 parties de l'intervalle
+graph-title-absolute = Fréquence des parties
+
+charts-notice-stats-failed = Les statistiques n'ont pas pu être calculées.
+charts-notice-graph-failed = Le graphique n'a pas pu être calculé.
+charts-notice-rating-failed = Le graphique Elo n'a pas pu être calculé.
+charts-notice-cancelled = Interrompu. Appuyez sur Actualiser pour recalculer.
+charts-notice-too-many-players = Le graphique Elo n'accepte que 9 joueurs au maximum.
+charts-notice-no-players = Ajoutez un joueur pour voir le graphique Elo.
+
+rating-no-players = Aucun joueur. Ajoutez-en un ci-dessous.
+rating-add-placeholder = Nom du joueur
+rating-add = Ajouter
+rating-game-players = Joueurs de la partie
+rating-clear = Effacer
+rating-refresh = Actualiser
+rating-stop = Arrêter
+rating-options = Options
+rating-start-year = Première année :
+rating-start-elo = Elo minimal :
+rating-only-filter = Uniquement les parties du filtre
+rating-show-dots = Afficher les points
+rating-no-base = Aucune base n'est ouverte.
+rating-empty = Aucun de ces joueurs n'a de parties avec Elo dans la base.
+rating-skipped = { $n } entrées de l'index n'ont pas pu être lues et ne sont pas comptées.

@@ -146,38 +146,61 @@ fn needs(language: &str) -> BTreeMap<String, Needs> {
     map
 }
 
+/// Keys a language may leave out or define differently: `eco-glossary` is
+/// an ECO glossary that is not translated (spec M9-10, D4888). Every other key
+/// of en-US must exist in every language of the table, and nothing else may.
+const PARITY_EXCEPTIONS: [&str; 1] = ["eco-glossary"];
+
 #[test]
-fn m2_4_both_languages_use_the_same_arguments_in_every_message() {
+fn m2_4_every_language_has_exactly_the_keys_and_arguments_of_en_us() {
     let en = needs("en-US");
-    let pt = needs("pt-BR");
     let mut differences = Vec::new();
-    for (id, en_needs) in &en {
-        match pt.get(id) {
-            Some(pt_needs) if pt_needs.all() == en_needs.all() => {}
-            Some(pt_needs) => differences.push(format!(
-                "{id}: en-US {:?} vs pt-BR {:?}",
-                en_needs.all(),
-                pt_needs.all()
-            )),
-            None => differences.push(format!("{id}: missing in pt-BR")),
+    for language in Language::ALL {
+        let tag = language.tag();
+        let other = needs(tag);
+        for (id, en_needs) in &en {
+            if PARITY_EXCEPTIONS.contains(&id.as_str()) {
+                continue;
+            }
+            match other.get(id) {
+                Some(found) if found.all() == en_needs.all() => {}
+                Some(found) => differences.push(format!(
+                    "{id}: en-US {:?} vs {tag} {:?}",
+                    en_needs.all(),
+                    found.all()
+                )),
+                None => differences.push(format!("{id}: missing in {tag}")),
+            }
         }
-    }
-    for id in pt.keys() {
-        if !en.contains_key(id) {
-            differences.push(format!("{id}: missing in en-US"));
+        for id in other.keys() {
+            if !en.contains_key(id) && !PARITY_EXCEPTIONS.contains(&id.as_str()) {
+                differences.push(format!("{id}: in {tag} but not in en-US"));
+            }
         }
     }
     assert!(differences.is_empty(), "{differences:#?}");
 }
 
 #[test]
-fn m2_4_plural_selectors_have_the_same_kind_in_both_languages() {
+fn m2_4_plural_selectors_have_the_same_kind_in_every_language() {
     let en = needs("en-US");
-    let pt = needs("pt-BR");
-    for (id, a) in &en {
-        let b = &pt[id];
-        assert_eq!(a.plural, b.plural, "{id}: plural variables");
-        assert_eq!(a.named, b.named, "{id}: named variables");
+    for language in Language::ALL {
+        let other = needs(language.tag());
+        for (id, a) in &en {
+            let Some(b) = other.get(id) else { continue };
+            assert_eq!(
+                a.plural,
+                b.plural,
+                "{id} in {}: plural variables",
+                language.tag()
+            );
+            assert_eq!(
+                a.named,
+                b.named,
+                "{id} in {}: named variables",
+                language.tag()
+            );
+        }
     }
 }
 
@@ -516,6 +539,21 @@ fn pt_messages() -> Vec<(String, String)> {
         .collect()
 }
 
+/// Every message of every language but en-US, as `(tag, id, text)`: what a
+/// translation left in English has to be caught in, whichever language it is.
+fn translated_messages() -> Vec<(&'static str, String, String)> {
+    Language::ALL
+        .into_iter()
+        .filter(|language| *language != Language::EnUs)
+        .flat_map(|language| {
+            let tag = language.tag();
+            format_all(tag, 3)
+                .into_iter()
+                .map(move |(id, text, _)| (tag, id, text))
+        })
+        .collect()
+}
+
 #[test]
 fn m2_4_portuguese_says_variante_never_variacao() {
     // The Scid's Portuguese uses "variante"; spec D205 asks for the same
@@ -556,21 +594,30 @@ fn m2_4_portuguese_uses_the_terms_of_the_scid_for_the_main_concepts() {
 #[test]
 fn m2_4_no_translation_is_left_in_english_by_copy_paste() {
     // Product names are the same in both languages.
-    const NAMES: [&str; 1] = ["tablebase-source-online"];
-    // Messages that are the same text in both languages are fine only when
-    // they are names, symbols or numbers.
+    // `pattern-preset-fianchetto-four`: "Double fianchetto" is correct French
+    // as it stands — `fianchetto` is an Italian loanword in both languages and
+    // `double` is spelled the same. A true cognate, not a forgotten string.
+    const NAMES: [&str; 3] = [
+        "tablebase-source-online",
+        "online-watch-placeholder",
+        "pattern-preset-fianchetto-four",
+    ];
+    // Messages that are the same text in two languages are fine only when
+    // they are names, symbols, URLs or numbers.
     let en: BTreeMap<_, _> = format_all("en-US", 3)
         .into_iter()
         .map(|(id, text, _)| (id, text))
         .collect();
     let mut same = Vec::new();
-    for (id, text) in pt_messages() {
+    for (language, id, text) in translated_messages() {
         let words = text.replace("VALUE", "");
-        if NAMES.contains(&id.as_str()) {
+        // Each language is written in itself in every language (D4889).
+        let native_name = Language::ALL.iter().any(|l| l.menu_key() == id);
+        if NAMES.contains(&id.as_str()) || native_name {
             continue;
         }
         if en.get(&id) == Some(&text) && words.chars().filter(|c| c.is_alphabetic()).count() > 12 {
-            same.push(format!("{id}: {text}"));
+            same.push(format!("{language}: {id}: {text}"));
         }
     }
     assert!(same.is_empty(), "{same:#?}");
@@ -598,6 +645,27 @@ fn m2_4_portuguese_texts_are_accented_correctly() {
     for (id, text) in pt_messages() {
         for word in bad {
             assert!(!text.contains(word), "{id}: {text}");
+        }
+    }
+}
+
+#[test]
+fn m2_4_spanish_opens_its_questions_and_exclamations() {
+    // Spanish opens a question with `¿` and an exclamation with `¡`. A bare
+    // `?` is the symbol for "unknown", not a question, so it is left alone.
+    for (id, text) in format_all("es-ES", 3)
+        .into_iter()
+        .map(|(id, text, _)| (id, text))
+    {
+        let trimmed = text.trim();
+        if trimmed == "?" || trimmed == "!" {
+            continue;
+        }
+        if trimmed.ends_with('?') {
+            assert!(text.contains('¿'), "{id} asks without `¿`: {text}");
+        }
+        if trimmed.ends_with('!') {
+            assert!(text.contains('¡'), "{id} exclaims without `¡`: {text}");
         }
     }
 }

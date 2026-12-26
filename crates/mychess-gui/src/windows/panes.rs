@@ -185,6 +185,7 @@ pub fn board_pane(shell: &Shell) -> Element<'_, Message> {
         coords: appearance.board.coords,
         orientation: shell.ui.orientation,
         pieces: shell.ui.pieces(),
+        photos: shell.player_photos(),
         i18n: &shell.i18n,
     };
     let bars = SideBars {

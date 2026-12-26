@@ -1480,7 +1480,7 @@ fn each_operation_and_scope_survives_render_and_load() {
         assert!(loaded.issues.is_empty(), "{:?}", loaded.issues);
         let dir = tempfile::tempdir().unwrap();
         let mut fresh = Rig::new(dir.path());
-        fresh.state.prefs = loaded.prefs;
+        fresh.state.prefs = *loaded.prefs;
         fresh.pat(Pat::Open);
         let view = fresh.view();
         assert_eq!(view.op, op);
@@ -1516,7 +1516,7 @@ fn bad_values_in_the_preferences_fall_back_and_the_window_still_opens() {
         assert!(p.min_move <= 999 && p.max_move <= 999, "{text:?}: {p:?}");
         let dir = tempfile::tempdir().unwrap();
         let mut rig = Rig::new(dir.path());
-        rig.state.prefs = loaded.prefs;
+        rig.state.prefs = *loaded.prefs;
         rig.pat(Pat::Open);
         let view = rig.view();
         let id = view.selected_preset.expect("a preset");

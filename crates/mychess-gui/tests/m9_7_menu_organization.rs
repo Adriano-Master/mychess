@@ -109,6 +109,8 @@ fn file_edit_and_database_menus_hold_the_commands_the_spec_names() {
                         "menu-file-import-pgn-file",
                         "menu-file-export-games",
                         "menu-file-export-image",
+                        "menu-file-export-template-html",
+                        "menu-file-export-template-latex",
                     ],
                 ),
                 (None, &["menu-file-quit"]),

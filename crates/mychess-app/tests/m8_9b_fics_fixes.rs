@@ -61,7 +61,14 @@ impl Rig {
     async fn run(&mut self, effects: Vec<Effect>) {
         self.seen.extend(effects.iter().cloned());
         let mut queue: VecDeque<Effect> = effects.into();
+        let mut steps = 0_usize;
         while let Some(effect) = queue.pop_front() {
+            steps += 1;
+            assert!(
+                steps <= 5_000,
+                "the queue did not settle after 5000 steps: `update` and its \
+                 effects are in a cycle (last: {effect:?})"
+            );
             if effect.runs_on_host() {
                 continue;
             }

@@ -1,0 +1,1 @@
+{"id":"TeamBatt","fullName":"Team Battle","minutes":60,"clock":{"limit":600,"increment":0},"variant":"standard","private":true,"teamBattle":{"teams":{"a":"Team A"},"joinWith":["a"]},"nbPlayers":20,"status":20,"secondsToFinish":1000}

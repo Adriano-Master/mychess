@@ -131,6 +131,27 @@ fn a_name_id_outside_the_name_file_becomes_the_unknown_name() {
 }
 
 #[test]
+fn a_result_above_three_becomes_unknown_and_the_game_opens_again() {
+    let (_dir, base) = make();
+    // Byte 21 of the entry holds the result in its top four bits
+    // (Scid: `VarCounts >> 12`). A 5 there is no result at all.
+    patch(&base, "si4", at(3) + 21, &[0x50]);
+    // Opening is lenient about the result (D262); reading the game is not,
+    // so game 3 cannot be read before the repair.
+    let mut broken = Si4Database::open(&base).unwrap();
+    assert!(broken.game(3).is_err());
+    drop(broken);
+
+    repair(&base, false);
+
+    let mut db = Si4Database::open(&base).unwrap();
+    assert_eq!(db.game(3).unwrap().tags().result, GameResult::Unknown);
+    assert_eq!(db.game(3).unwrap().tags().white, four()[2].tags().white);
+    assert_eq!(db.game(4).unwrap().tags().result, four()[3].tags().result);
+    assert_eq!(db.game(1).unwrap().tags().result, four()[0].tags().result);
+}
+
+#[test]
 fn a_truncated_index_is_read_by_the_size_of_the_file() {
     let (_dir, base) = make();
     let [si4, _, _] = snapshot(&base);

@@ -6,7 +6,7 @@
 use iced::Task;
 use iced::widget::scrollable::AbsoluteOffset;
 use iced::widget::{operation, selector};
-use mychess_app::manual::{HelpContext, ManualMessage, help_target};
+use mychess_app::manual::{HelpContext, ManualMessage, help_place};
 use mychess_app::{Action, KeyInput, Message as AppMessage};
 
 use super::{Message, Shell};
@@ -39,6 +39,10 @@ impl Shell {
     /// list belong to the default chapters).
     fn help_context(&self) -> HelpContext {
         use crate::windows::layout::PaneKind;
+        // The layout questions: F1 opens "Panes and layout" (D4870).
+        if self.ui.dialogs.layout_rename.is_some() || self.ui.dialogs.layout_overwrite.is_some() {
+            return HelpContext::Layouts;
+        }
         if self.maint_layer_open()
             || self.oprep_layer_open()
             || self.preport_layer_open()
@@ -90,14 +94,21 @@ impl Shell {
         }))
     }
 
+    /// Opens the manual at the place of a context, the section found by
+    /// position in the index of the interface language (D4870).
+    fn open_manual_for(&mut self, context: HelpContext) -> Task<Message> {
+        let index = shared_index(self.i18n.language());
+        let (chapter, anchor) = help_place(context, index.get());
+        self.open_manual_at(chapter, anchor)
+    }
+
     /// `F1`: opens the manual for the context, or closes it when it is
     /// already open.
     pub(super) fn toggle_manual(&mut self) -> Task<Message> {
         if self.manual_layer_open() {
             return self.update_manual(ManualUiMessage::Plain(ManualMessage::Close));
         }
-        let (chapter, anchor) = help_target(self.help_context());
-        self.open_manual_at(chapter, anchor.map(str::to_owned))
+        self.open_manual_for(self.help_context())
     }
 
     /// Brings the window up to date with the application: the index follows
@@ -224,10 +235,7 @@ impl Shell {
                 };
                 self.open_manual_at(chapter, anchor)
             }
-            ManualUiMessage::OpenContext(context) => {
-                let (chapter, anchor) = help_target(context);
-                self.open_manual_at(chapter, anchor.map(str::to_owned))
-            }
+            ManualUiMessage::OpenContext(context) => self.open_manual_for(context),
             ManualUiMessage::Nav(message) => {
                 // The place the reader leaves keeps its scroll position.
                 let remember = self.dispatch(manual(ManualMessage::RememberScroll(

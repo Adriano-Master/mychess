@@ -297,6 +297,9 @@ pub fn strips_sample<'a>(
         countdown: true,
         clock_chars: 5,
         pieces: set,
+        // The preview shows the generic avatar: it stands for a player who
+        // is not in any database.
+        photos: None,
         i18n,
     };
     let mut strips = column![].spacing(6);

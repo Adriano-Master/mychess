@@ -263,6 +263,11 @@ fn the_online_menu_has_a_group_per_server_without_an_account() {
             "item:menu-online-seek",
             "item:menu-online-challenge",
             "item:menu-online-incoming",
+            // The Arena tournaments sit under the challenges, inside the
+            // Lichess group (spec m8-13, D3968).
+            "item:menu-online-arena",
+            "item:menu-online-arena-create",
+            "item:menu-online-arena-leave",
             "item:menu-online-watch",
             "item:menu-online-stop-watch",
             "item:menu-online-disconnect",
@@ -283,6 +288,7 @@ fn the_account_line_comes_first_inside_the_lichess_group() {
         title: None,
         ratings: vec![("blitz".into(), 1800, false)],
         can_challenge: true,
+        can_tournament: true,
     });
     let shape = shape(&menu(&shell, "menu-online"));
     assert_eq!(shape[0], "group:menu-group-lichess");

@@ -48,6 +48,7 @@ mod flow_tests;
 mod game_commands;
 mod games_export_flow;
 mod graph_flow;
+mod header_search_flow;
 mod list_flow;
 mod maintenance_flow;
 mod manual_flow;
@@ -400,6 +401,7 @@ pub struct AppState {
     /// The window of the searches by position, material and moves (spec
     /// M6-1).
     pub(crate) advanced: crate::advanced_search::AdvancedUi,
+    pub(crate) header_search: crate::header_search::HeaderSearchUi,
     /// The window of the search for tactics and patterns (spec M6-2).
     pub(crate) pattern: crate::pattern_search::PatternUi,
     /// The crosstable panel (spec M6-4).
@@ -494,6 +496,7 @@ impl Default for AppState {
             player_report: crate::player_report::PlayerReportUi::default(),
             merge: crate::merge_game::MergeUi::default(),
             advanced: crate::advanced_search::AdvancedUi::default(),
+            header_search: crate::header_search::HeaderSearchUi::default(),
             pattern: crate::pattern_search::PatternUi::default(),
             crosstable: crate::crosstable::CrosstableUi::default(),
             spelling: crate::spelling_ui::SpellingUi::default(),
@@ -711,14 +714,21 @@ fn update_body(state: &mut AppState, message: Message) -> Vec<Effect> {
         Message::Book(message) => state.book_message(message, &mut effects),
         Message::Eco(message) => state.eco_message(message, &mut effects),
         Message::FileImport(message) => state.file_import_message(message, &mut effects),
-        Message::GamesExport(message) => state.games_export_message(message, &mut effects),
-        Message::ExportDocs(message) => state.export_docs_message(message, &mut effects),
+        Message::GamesExport(message) => {
+            state.games_export_message(message, &mut effects);
+            state.export_list_preview(&mut effects);
+        }
+        Message::ExportDocs(message) => {
+            state.export_docs_message(message, &mut effects);
+            state.export_list_preview(&mut effects);
+        }
         Message::Epd(message) => state.epd_message(message, &mut effects),
         Message::OpeningReport(message) => state.opening_report_message(message, &mut effects),
         Message::Manual(message) => state.manual_message(message, &mut effects),
         Message::Start(message) => state.start_message(message, &mut effects),
         Message::PlayerReport(message) => state.player_report_message(message, &mut effects),
         Message::AdvancedSearch(message) => state.advanced_search_message(message, &mut effects),
+        Message::HeaderSearch(message) => state.header_search_message(message, &mut effects),
         Message::PatternSearch(message) => state.pattern_message(message, &mut effects),
         Message::FilesPicked(request, paths) => {
             state.files_picked(request, paths, &mut effects);
@@ -761,6 +771,7 @@ fn update_body(state: &mut AppState, message: Message) -> Vec<Effect> {
             state.eboard_quit(&mut effects);
             state.tree.cancel_search();
             state.advanced_search_cancel();
+            state.header_search_cancel();
             state.pattern_search_cancel();
             state.crosstable_cancel();
             state.spelling_cancel();

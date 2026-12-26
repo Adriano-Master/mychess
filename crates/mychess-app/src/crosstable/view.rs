@@ -218,6 +218,10 @@ pub struct CrosstableView {
     /// The panel follows the game on screen (otherwise it was opened on a
     /// game of the locator).
     pub following: bool,
+    /// A spelling file is loaded: the titles, countries and ages of the
+    /// players can be shown (without it the Scid disables the three
+    /// options, D3365).
+    pub bio_available: bool,
 }
 
 fn outcome(o: CrosstableOutcome) -> CrossOutcome {

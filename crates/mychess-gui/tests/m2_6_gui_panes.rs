@@ -24,7 +24,7 @@ fn shell() -> Shell {
     };
     drop(shell.update(Message::App(AppMessage::PreferencesLoaded(
         LoadedPreferences {
-            prefs,
+            prefs: Box::new(prefs),
             issues: Vec::new(),
         },
     ))));
@@ -129,7 +129,7 @@ fn clicking_a_tab_selects_it_and_the_choice_is_saved() {
     send(
         &mut other,
         Message::App(AppMessage::PreferencesLoaded(LoadedPreferences {
-            prefs,
+            prefs: Box::new(prefs),
             issues: Vec::new(),
         })),
     );

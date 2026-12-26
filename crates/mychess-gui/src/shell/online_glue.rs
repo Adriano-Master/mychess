@@ -13,7 +13,7 @@ use crate::host;
 use crate::widgets::board::interaction::BoardEvent;
 use crate::widgets::board::premove::PremoveEvent;
 use crate::windows::online_ui::{
-    OnlineConfirm, OnlineUiMessage, TOKEN_PAGE, viewing_live_position,
+    OnlineConfirm, OnlineUiMessage, token_page, viewing_live_position,
 };
 
 impl Shell {
@@ -21,7 +21,9 @@ impl Shell {
     pub(super) fn update_online(&mut self, message: OnlineUiMessage) -> Task<Message> {
         match message {
             OnlineUiMessage::CopyLink => {
-                return host::task(host::HostWork::WriteClipboard(TOKEN_PAGE.to_owned()));
+                return host::task(host::HostWork::WriteClipboard(
+                    token_page(self.app.prefs.online.arena_tournament_scope).to_owned(),
+                ));
             }
             OnlineUiMessage::CopyOAuthLink => {
                 if let Some(url) = self.app.online.oauth.as_ref().and_then(|w| w.url.clone()) {
@@ -46,6 +48,7 @@ impl Shell {
     /// A tick of the clocks of the online game: only the strips change.
     pub(super) fn on_online_tick(&mut self, at: Instant) -> Task<Message> {
         self.ui.dialogs.online.now = at;
+        self.ui.dialogs.arena.now = at;
         self.ui.dialogs.online.refresh_clocks(&self.app);
         Task::none()
     }

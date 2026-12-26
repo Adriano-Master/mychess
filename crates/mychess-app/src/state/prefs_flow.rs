@@ -46,7 +46,7 @@ impl AppState {
         // The answer of the disk, not the early peek: the launch waits for it.
         let from_disk = self.flow.prefs_loading;
         self.flow.prefs_loading = false;
-        self.prefs = loaded.prefs;
+        self.prefs = *loaded.prefs;
         self.prefs_issues = loaded.issues;
         // What the user changed while the file was being read wins over the
         // file, and must reach the disk (the file's other values stay).

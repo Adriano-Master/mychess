@@ -17,6 +17,7 @@ use mychess_online::models::{
 use mychess_online::time_control::{validate_challenge, validate_seek};
 use mychess_online::{SeekOutcome, StreamMessage};
 
+use super::arena::{ArenaCtx, ArenaMessage, ArenaOut, ArenaState};
 use super::commands::{OnlineCommand, OnlineHub};
 use super::game_builder::{
     Applied, MAX_LABEL_CHARS, MAX_NAME_CHARS, OnlineGame, Outcome, StartError, clean_text,
@@ -188,6 +189,10 @@ pub enum Out {
     WatchChanged,
     /// The watch ended: put the previous game back.
     WatchClosed,
+    /// A tournament is being followed: open the panel or focus it (D3965).
+    ArenaShow,
+    /// Ask for the tournament password again (the code was wrong, F4).
+    ArenaAskCode,
 }
 
 /// The online play.
@@ -221,6 +226,8 @@ pub struct OnlineState {
     pub oauth: Option<OAuthWait>,
     /// A game of other players is being watched (D3000).
     pub watch: Option<Watch>,
+    /// The Arena tournament being followed (spec m8-13, D3910).
+    pub arena: ArenaState,
     /// The marker of a game that may be on (D1332).
     pub marker: Option<MarkerInfo>,
     /// The user released the lock by hand (D1332).
@@ -246,6 +253,12 @@ pub struct OnlineState {
     marker_seq: u64,
     oauth_epoch: u64,
     watch_epoch: u64,
+    /// The instant the tournament game ended, to tell the tournament once
+    /// `apply` reaches the end and has the context again (D3912(i)).
+    arena_game_ended: Option<Instant>,
+    /// When the last deadline for the first move arrived and how long it
+    /// was (D3915).
+    first_move: Option<(Instant, Duration)>,
 }
 
 impl Default for OnlineState {
@@ -276,6 +289,7 @@ impl OnlineState {
             finished: None,
             oauth: None,
             watch: None,
+            arena: ArenaState::new(),
             marker: None,
             released: false,
             notice: None,
@@ -298,6 +312,8 @@ impl OnlineState {
             marker_seq: 0,
             oauth_epoch: 0,
             watch_epoch: 0,
+            arena_game_ended: None,
+            first_move: None,
         }
     }
 
@@ -330,13 +346,33 @@ impl OnlineState {
         self.phase.is_live() && self.opponent_gone.is_some_and(|g| g.claimable(now))
     }
 
-    /// Whether the game can still be aborted (fewer than two plies).
+    /// Whether the game can still be aborted (fewer than two plies). Never
+    /// in a tournament game: the server refuses it and resigning works from
+    /// ply 0 instead (F8, D3917).
     pub fn can_abort(&self) -> bool {
         self.phase.is_live()
             && self
                 .game
                 .as_ref()
-                .is_some_and(|g| !g.is_over() && g.plies() < 2)
+                .is_some_and(|g| !g.is_over() && g.plies() < 2 && !g.is_tournament())
+    }
+
+    /// Whether the game may be resigned: always in a tournament game, and
+    /// from the second ply otherwise (the first two are an abort, D3917).
+    pub fn can_resign(&self) -> bool {
+        self.phase.is_live()
+            && self
+                .game
+                .as_ref()
+                .is_some_and(|g| !g.is_over() && (g.is_tournament() || g.plies() >= 2))
+    }
+
+    /// Whether the berserk button belongs on the bar of the game (D3918).
+    pub fn can_berserk(&self) -> bool {
+        self.phase == Phase::Playing(PlayingState::Live)
+            && self.game.as_ref().is_some_and(|g| {
+                !g.is_over() && self.arena.can_berserk(g.plies(), g.tournament.as_deref())
+            })
     }
 
     /// Whether the opponent offers a draw.
@@ -359,6 +395,7 @@ impl OnlineState {
     /// board and no proposal is pending either way (D3011).
     pub fn can_propose_takeback(&self) -> bool {
         self.phase.is_live()
+            && !self.game.as_ref().is_some_and(OnlineGame::is_tournament)
             && self.game.as_ref().is_some_and(|g| {
                 let mine = match g.my_color {
                     Color::White => g.wtakeback,
@@ -381,7 +418,9 @@ impl OnlineState {
             && self.link == Link::Up
             && self.account.as_ref().is_some_and(|a| a.can_challenge)
             && self.game.as_ref().is_some_and(|g| {
-                g.clock.is_some()
+                // A tournament pairs the next game itself (F8, D3917).
+                !g.is_tournament()
+                    && g.clock.is_some()
                     && g.variant == "standard"
                     && match g.my_color {
                         Color::White => g.black.id.is_some(),
@@ -470,6 +509,7 @@ impl OnlineState {
                 self.guarded_command(self.can_claim_draw(at), ActionKind::ClaimDraw, &mut outs);
             }
             OnlineMessage::Rematch => self.rematch(ctx, &mut outs),
+            OnlineMessage::Arena(message) => self.arena_message(message, ctx, &mut outs),
             OnlineMessage::Watch(text) => self.start_watch(&text, ctx, &mut outs),
             OnlineMessage::StopWatching => self.stop_watch(&mut outs),
             OnlineMessage::StartOAuth { store } => self.start_oauth(store, ctx, &mut outs),
@@ -495,11 +535,16 @@ impl OnlineState {
             }
             OnlineMessage::Ack => {}
             OnlineMessage::Connected { epoch, result } => self.connected(epoch, result, &mut outs),
-            OnlineMessage::Stream(update) => self.stream(update, &mut outs),
+            OnlineMessage::Stream(update) => self.stream(update, ctx, &mut outs),
             OnlineMessage::Done(done) => self.done(&done, &mut outs),
             OnlineMessage::MarkerRead(info) => self.marker_read(info, &mut outs),
             OnlineMessage::MarkerGrace(generation) => self.marker_grace(generation, &mut outs),
             OnlineMessage::Retry { kind, generation } => self.retry(kind, generation, &mut outs),
+        }
+        if let Some(at) = self.arena_game_ended.take() {
+            self.arena_step(ctx, &mut outs, |arena, arena_ctx, produced| {
+                arena.game_ended(at, arena_ctx, produced);
+            });
         }
         for out in &outs {
             if let Out::Notice(notice) = out {
@@ -589,7 +634,16 @@ impl OnlineState {
         }
     }
 
+    /// The `withdraw` of D3922, for signing out and for quitting: best
+    /// effort, nothing waits for the answer.
+    pub(crate) fn arena_withdraw_before_leaving(&mut self, ctx: &Ctx<'_>, outs: &mut Vec<Out>) {
+        self.arena_step(ctx, outs, |arena, arena_ctx, produced| {
+            arena.withdraw_if_entered(arena_ctx, produced);
+        });
+    }
+
     fn reset_connection(&mut self) {
+        self.arena.reset();
         self.phase = Phase::Disconnected;
         self.link = Link::Down;
         self.account = None;
@@ -618,6 +672,9 @@ impl OnlineState {
             .account
             .as_ref()
             .map_or_else(|| ctx.prefs.login.clone(), |a| a.login.clone());
+        // Nobody will be looking: the tournament must not pair this account
+        // again (D3922). It goes out before the client is dropped.
+        self.arena_withdraw_before_leaving(ctx, outs);
         self.reset_connection();
         if login_is_valid(&login) {
             outs.push(Out::Command(OnlineCommand::Disconnect { login }));
@@ -632,6 +689,8 @@ impl OnlineState {
     fn can_begin(&self, ctx: &Ctx<'_>, outs: &mut Vec<Out>) -> bool {
         let refusal = if !self.phase.is_connected() {
             Some(RejectReason::NotConnected)
+        } else if self.arena.engaged() {
+            Some(RejectReason::ArenaEngaged)
         } else if self.phase.is_live() {
             Some(RejectReason::GameInProgress)
         } else if !self.phase.can_start() {
@@ -759,16 +818,16 @@ impl OnlineState {
 
     // ---- the streams ----
 
-    fn stream(&mut self, update: StreamUpdate, outs: &mut Vec<Out>) {
+    fn stream(&mut self, update: StreamUpdate, ctx: &Ctx<'_>, outs: &mut Vec<Out>) {
         let StreamUpdate { epoch, at, kind } = update;
         match kind {
             StreamKind::Account(message) if epoch == self.account_epoch => {
-                self.account_stream(message, at, outs);
+                self.account_stream(*message, at, ctx, outs);
             }
             StreamKind::Game { id, message }
                 if epoch == self.game_epoch && self.game_id.as_deref() == Some(id.as_str()) =>
             {
-                self.game_stream(message, at, outs);
+                self.game_stream(message, at, ctx, outs);
             }
             StreamKind::Seek(outcome) if epoch == self.seek_epoch => {
                 if self.phase != Phase::Seeking {
@@ -796,14 +855,29 @@ impl OnlineState {
         }
     }
 
-    fn account_stream(&mut self, message: StreamMessage<Event>, at: Instant, outs: &mut Vec<Out>) {
+    fn account_stream(
+        &mut self,
+        message: StreamMessage<Event>,
+        at: Instant,
+        ctx: &Ctx<'_>,
+        outs: &mut Vec<Out>,
+    ) {
         match message {
             StreamMessage::Connected => {
                 self.link = Link::Up;
                 self.arm_grace(outs);
+                // The tournament schedule hangs on the stream (D3923).
+                self.arena_step(ctx, outs, |arena, arena_ctx, produced| {
+                    arena.relink(at, arena_ctx, produced);
+                });
             }
-            StreamMessage::Reconnecting { .. } => self.link = Link::Reconnecting,
-            StreamMessage::Item(event) => self.account_event(event, at, outs),
+            StreamMessage::Reconnecting { .. } => {
+                self.link = Link::Reconnecting;
+                self.arena_step(ctx, outs, |arena, arena_ctx, produced| {
+                    arena.relink(at, arena_ctx, produced);
+                });
+            }
+            StreamMessage::Item(event) => self.account_event(event, at, ctx, outs),
             StreamMessage::Ended => self.event_stream_lost(None, outs),
             StreamMessage::Failed(error) => self.event_stream_lost(Some(&error), outs),
             _ => {}
@@ -824,7 +898,7 @@ impl OnlineState {
         outs.push(Out::Notice(OnlineNotice::Disconnected));
     }
 
-    fn account_event(&mut self, event: Event, at: Instant, outs: &mut Vec<Out>) {
+    fn account_event(&mut self, event: Event, at: Instant, _ctx: &Ctx<'_>, outs: &mut Vec<Out>) {
         match event {
             Event::GameStart(info) => self.game_start(&info, at, outs),
             Event::GameFinish(info) => {
@@ -1027,6 +1101,13 @@ impl OnlineState {
         if !valid {
             return;
         }
+        // A game the Board API will not play is left alone: opening its
+        // stream would only earn a 400 and spend the retries of D1365
+        // (D3916). This is true of any game, not only a tournament one.
+        if !info.board_compatible() {
+            outs.push(Out::Notice(OnlineNotice::NotBoardCompatible));
+            return;
+        }
         if self.phase.is_live() {
             if self.game_id.as_deref() != Some(id.as_str()) {
                 outs.push(Out::Notice(OnlineNotice::AnotherGame));
@@ -1074,9 +1155,18 @@ impl OnlineState {
         if resumed {
             outs.push(Out::Notice(OnlineNotice::Resumed));
         }
+        if let Some(tournament) = info.tournament_id.as_deref() {
+            self.arena.game_started(&info.id, tournament);
+        }
     }
 
-    fn game_stream(&mut self, message: StreamMessage<GameEvent>, at: Instant, outs: &mut Vec<Out>) {
+    fn game_stream(
+        &mut self,
+        message: StreamMessage<GameEvent>,
+        at: Instant,
+        ctx: &Ctx<'_>,
+        outs: &mut Vec<Out>,
+    ) {
         match message {
             StreamMessage::Connected => {
                 if self.phase == Phase::Playing(PlayingState::Reconnecting) {
@@ -1088,7 +1178,7 @@ impl OnlineState {
                     self.phase = Phase::Playing(PlayingState::Reconnecting);
                 }
             }
-            StreamMessage::Item(GameEvent::Full(full)) => self.game_full(&full, at, outs),
+            StreamMessage::Item(GameEvent::Full(full)) => self.game_full(&full, at, ctx, outs),
             StreamMessage::Item(GameEvent::State(state)) => self.game_state(&state, at, outs),
             StreamMessage::Item(GameEvent::OpponentGone {
                 gone,
@@ -1214,10 +1304,11 @@ impl OnlineState {
         self.leave_dead_link(outs);
     }
 
-    fn game_full(&mut self, full: &GameFull, at: Instant, outs: &mut Vec<Out>) {
+    fn game_full(&mut self, full: &GameFull, at: Instant, ctx: &Ctx<'_>, outs: &mut Vec<Out>) {
         let Some(me) = self.account.as_ref().map(|a| a.id.clone()) else {
             return;
         };
+        self.arena_follow_of_game(full, at, ctx, outs);
         if self.game.as_ref().is_some_and(|g| g.id == full.id) {
             return self.game_refull(full, at, outs);
         }
@@ -1226,6 +1317,7 @@ impl OnlineState {
                 self.game = Some(game);
                 self.game_retries = 0;
                 self.phase = Phase::Playing(PlayingState::Live);
+                self.note_expiration(&full.state, at);
                 outs.push(Out::Opened);
                 self.after_state(at, outs);
             }
@@ -1239,12 +1331,39 @@ impl OnlineState {
     /// A second `gameFull` of the same game (a reconnection): everything is
     /// reconciled with what the server says; a move of the user the server
     /// has not seen is sent again if it is still his turn (D1333).
+    /// The game the server describes belongs to a tournament nobody is
+    /// following: follow it, so the panel shows the standing of a round the
+    /// app came back to (D3923, D3977).
+    fn arena_follow_of_game(
+        &mut self,
+        full: &GameFull,
+        at: Instant,
+        ctx: &Ctx<'_>,
+        outs: &mut Vec<Out>,
+    ) {
+        let Some(id) = full
+            .tournament_id
+            .as_deref()
+            .and_then(mychess_online::models::ArenaId::parse)
+        else {
+            return;
+        };
+        if self.arena.arena_id() == Some(id.as_str()) {
+            return;
+        }
+        self.arena_step(ctx, outs, |arena, arena_ctx, produced| {
+            arena.follow(id, at, arena_ctx, produced);
+        });
+    }
+
     fn game_refull(&mut self, full: &GameFull, at: Instant, outs: &mut Vec<Out>) {
         let pending = self.pending.take();
         let Some(game) = self.game.as_mut() else {
             return;
         };
-        match game.apply_state(&full.state) {
+        let applied_state = game.apply_state(&full.state);
+        self.note_expiration(&full.state, at);
+        match applied_state {
             Ok(applied) => {
                 self.game_retries = 0;
                 self.phase = Phase::Playing(PlayingState::Live);
@@ -1271,7 +1390,9 @@ impl OnlineState {
         let Some(game) = self.game.as_mut() else {
             return;
         };
-        if let Ok(applied) = game.apply_state(state) {
+        let applied_state = game.apply_state(state);
+        self.note_expiration(state, at);
+        if let Ok(applied) = applied_state {
             self.reopens = 0;
             self.game_retries = 0;
             self.reconcile_pending(pending, applied, at);
@@ -1312,7 +1433,7 @@ impl OnlineState {
         self.sync_clock(at);
         let over = self.game.as_ref().is_some_and(OnlineGame::is_over);
         if over {
-            self.finish(outs);
+            self.finish(at, outs);
         } else {
             self.try_premove(at, outs);
         }
@@ -1348,11 +1469,15 @@ impl OnlineState {
         }
     }
 
-    fn finish(&mut self, outs: &mut Vec<Out>) {
+    fn finish(&mut self, at: Instant, outs: &mut Vec<Out>) {
         if self.phase == Phase::Playing(PlayingState::Finished) {
             return;
         }
         self.phase = Phase::Playing(PlayingState::Finished);
+        if self.game.as_ref().is_some_and(OnlineGame::is_tournament) {
+            // The wait for the next pairing starts when the game ends.
+            self.arena_game_ended = Some(at);
+        }
         self.finished = self.game.as_ref().and_then(OnlineGame::outcome);
         self.premove.cancel();
         self.pending = None;
@@ -1449,6 +1574,8 @@ impl OnlineState {
 
     fn game_command(&mut self, action: ActionKind, outs: &mut Vec<Out>) {
         let live = self.phase.is_live();
+        // Computed before the game is borrowed: it reads the tournament too.
+        let berserk_ok = self.can_berserk();
         let Some(game) = self.game.as_ref().filter(|g| live && !g.is_over()) else {
             return Self::reject(outs, RejectReason::NoGame);
         };
@@ -1457,8 +1584,10 @@ impl OnlineState {
             Color::Black => game.bdraw,
         };
         let allowed = match action {
-            ActionKind::Resign => game.plies() >= 2,
-            ActionKind::Abort => game.plies() < 2,
+            ActionKind::Resign => game.is_tournament() || game.plies() >= 2,
+            ActionKind::Abort => game.plies() < 2 && !game.is_tournament(),
+            ActionKind::TakebackYes | ActionKind::TakebackNo => !game.is_tournament(),
+            ActionKind::Berserk => berserk_ok,
             ActionKind::DrawYes if !self.draw_offered_to_me() => !own_draw_pending,
             ActionKind::TakebackPropose => self.can_propose_takeback(),
             _ => true,
@@ -1535,6 +1664,7 @@ impl OnlineState {
             epoch,
             base_url: ctx.prefs.base_url.clone(),
             store,
+            arena_scope: ctx.prefs.arena_tournament_scope,
         }));
     }
 
@@ -1768,7 +1898,131 @@ impl OnlineState {
         outs.push(Out::WatchChanged);
     }
 
+    // ---- Arena tournaments (spec m8-13, D3961) ----
+
+    /// What the tournament machine needs to know of the session.
+    fn arena_ctx<'a>(&self, ctx: &Ctx<'a>) -> ArenaCtx<'a> {
+        self.arena_ctx_for(&ctx.prefs.base_url)
+    }
+
+    fn arena_ctx_for<'a>(&self, base_url: &'a str) -> ArenaCtx<'a> {
+        ArenaCtx {
+            base_url,
+            connected: self.phase.is_connected(),
+            // An absent `X-OAuth-Scopes` counts as "yes" and the first 403
+            // corrects it, like the other scopes (D3901).
+            can_tournament: self.account.as_ref().is_none_or(|a| a.can_tournament),
+            link_up: self.link == Link::Up,
+            reconnecting: self.link == Link::Reconnecting
+                || self.phase == Phase::Playing(PlayingState::Reconnecting),
+            game_live: self.phase.is_live(),
+            game_tournament: self.game.as_ref().and_then(|g| g.tournament.clone()),
+            game_id: self.game_id.clone(),
+            account_id: self.account.as_ref().map(|a| a.id.clone()),
+        }
+    }
+
+    fn arena_message(&mut self, message: ArenaMessage, ctx: &Ctx<'_>, outs: &mut Vec<Out>) {
+        // Berserk is a game action, not a tournament call (D3961).
+        if matches!(message, ArenaMessage::Berserk) {
+            return self.game_command(ActionKind::Berserk, outs);
+        }
+        let arena_outs = {
+            let arena_ctx = self.arena_ctx(ctx);
+            let mut arena = std::mem::take(&mut self.arena);
+            let produced = arena.apply(message, &arena_ctx);
+            self.arena = arena;
+            produced
+        };
+        Self::push_arena(arena_outs, outs);
+    }
+
+    fn push_arena(arena_outs: Vec<ArenaOut>, outs: &mut Vec<Out>) {
+        for out in arena_outs {
+            outs.push(match out {
+                ArenaOut::Command(command) => Out::Command(OnlineCommand::Arena(command)),
+                ArenaOut::Notice(notice) => Out::Notice(OnlineNotice::Arena(notice)),
+                ArenaOut::Show => Out::ArenaShow,
+                ArenaOut::AskCode => Out::ArenaAskCode,
+            });
+        }
+    }
+
+    /// Runs a tournament step that the session itself starts (the end of a
+    /// game, a withdraw on quitting).
+    fn arena_step(
+        &mut self,
+        ctx: &Ctx<'_>,
+        outs: &mut Vec<Out>,
+        step: impl FnOnce(&mut ArenaState, &ArenaCtx<'_>, &mut Vec<ArenaOut>),
+    ) {
+        let arena_outs = {
+            let arena_ctx = self.arena_ctx(ctx);
+            let mut arena = std::mem::take(&mut self.arena);
+            let mut produced = Vec::new();
+            step(&mut arena, &arena_ctx, &mut produced);
+            self.arena = arena;
+            produced
+        };
+        Self::push_arena(arena_outs, outs);
+    }
+
+    /// Why "Join" is refused now, or `None` when it is allowed (the panel
+    /// disables the button with the reason, spec m8-13, section 3.3).
+    #[must_use]
+    pub fn arena_join_refusal(&self, base_url: &str) -> Option<super::arena::ArenaRefusal> {
+        self.arena.join_refusal(&self.arena_ctx_for(base_url))
+    }
+
+    /// The seconds the user has left to make the first move of a tournament
+    /// game at `now` (spec m8-13, D3915); `None` when the server announced
+    /// no deadline, the game is not live, it is not the turn of the user or
+    /// two plies were played.
+    #[must_use]
+    pub fn first_move_left(&self, now: Instant) -> Option<Duration> {
+        let (at, left) = self.first_move?;
+        let game = self.game.as_ref()?;
+        if !self.phase.is_live() || game.is_over() || !game.my_turn() || game.plies() >= 2 {
+            return None;
+        }
+        Some(left.saturating_sub(now.saturating_duration_since(at)))
+    }
+
+    /// Sets the deadline of the first move by hand (the front-end tests
+    /// cannot forge the events of the stream).
+    #[doc(hidden)]
+    pub fn set_first_move(&mut self, at: Instant, left: Duration) {
+        self.first_move = Some((at, left));
+    }
+
+    fn note_expiration(&mut self, state: &GameState, at: Instant) {
+        self.first_move = state.expiration.map(|e| {
+            (
+                at,
+                Duration::from_millis(e.millis_to_move.saturating_sub(e.idle_millis)),
+            )
+        });
+    }
+
+    /// Whether the user is in a tournament and may be paired at any moment
+    /// (D3919).
+    pub fn arena_engaged(&self) -> bool {
+        self.arena.engaged()
+    }
+
     fn done(&mut self, done: &ActionDone, outs: &mut Vec<Out>) {
+        if done.action == ActionKind::Berserk {
+            match &done.result {
+                // The clock of the berserk comes from the server (D1319).
+                Ok(()) => self.arena.berserk_done(),
+                // `Cannot berserk`: the button goes away either way.
+                Err(failure) => {
+                    self.arena.berserk_done();
+                    outs.push(Out::Notice(OnlineNotice::Error(failure.error.clone())));
+                }
+            }
+            return;
+        }
         let Err(failure) = &done.result else {
             return;
         };

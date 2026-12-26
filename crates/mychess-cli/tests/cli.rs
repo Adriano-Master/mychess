@@ -530,3 +530,47 @@ fn quiet_hides_progress_and_banners() {
     );
     assert!(stdout(&out).contains("4 games"));
 }
+
+#[test]
+fn book_writes_a_polyglot_book_and_refuses_to_overwrite_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let base = make_base(dir.path(), "club");
+    let book = dir.path().join("club.bin");
+    let out = run(&[
+        "-q",
+        "book",
+        "--min-games",
+        "1",
+        "--max-ply",
+        "4",
+        arg(&base),
+        arg(&book),
+    ]);
+    assert_eq!(code(&out), 0, "{}", stderr(&out));
+    assert!(
+        stdout(&out).contains("from 4 of 4 games"),
+        "{}",
+        stdout(&out)
+    );
+    let read = mychess_book::Book::open_readonly(&book).expect("a valid book");
+    assert!(!read.is_empty());
+    // The first moves of the four games: e4 (won), c4 (drawn) and Nf3 (won);
+    // d4 lost, and a move with weight 0 is not written (polyglot make-book).
+    let start = mychess_core::Position::new();
+    assert_eq!(read.moves(&start).len(), 3);
+    let again = run(&["-q", "book", arg(&base), arg(&book)]);
+    assert_eq!(code(&again), 1);
+    assert!(stderr(&again).contains("already exists"));
+    let forced = run(&[
+        "-q",
+        "book",
+        "--force",
+        "--min-games",
+        "2",
+        arg(&base),
+        arg(&book),
+    ]);
+    assert_eq!(code(&forced), 0, "{}", stderr(&forced));
+    // No move was seen twice: the book is empty (a zero-byte file).
+    assert_eq!(fs::metadata(&book).unwrap().len(), 0);
+}

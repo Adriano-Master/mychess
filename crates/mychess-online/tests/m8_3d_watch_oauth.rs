@@ -181,7 +181,16 @@ async fn exchange_code_errors_carry_no_secret() {
 }
 
 /// Plays the browser: opens the callback URL the flow listens on.
+///
+/// `reqwest` is built with `rustls-no-provider`, so building any client panics
+/// until a provider is installed. The library installs the `ring` provider in
+/// `Client::new`, but this helper builds its own client and may run before any
+/// test has called that, so it installs the provider too. An already installed
+/// provider is kept.
 async fn browser_visit(redirect: &str, query: &str) -> u16 {
+    rustls::crypto::ring::default_provider()
+        .install_default()
+        .ok();
     let http = reqwest::Client::new();
     http.get(format!("{redirect}?{query}"))
         .send()

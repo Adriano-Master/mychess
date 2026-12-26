@@ -1,0 +1,853 @@
+tag	en-US	es-ES	fr-FR	de-DE	it-IT	ru-RU
+FlipBoard	Flip board	Girar el tablero	Retourner l'échiquier	Brett drehen	Flip board	Перевернуть доску
+RaiseWindows	Raise windows	Aumentar ventanas	Fenêtre d'arbitrage	Fenster vergrößern	Raise windows	Выдвигать окна
+AutoPlay	Autoplay	Reproducción automática	Lecture automatique	Abspielen	Autoplay	Автоигра
+TrialMode	Trial mode	Modo de prueba	Mode d'essai	Züge ausprobieren	Trial mode	Пробный режим
+KeepOpen	Keep open after startup	Mantener abierto después del inicio	Afficher au démarrage	Nach Programmstart geöffnet halten	Keep open after startup	Keep open after startup
+BigIcons	Big Icons	Big Icons	Big Icons	Große Symbole	Big Icons	Big Icons
+Apply	Apply	Aplicar	Appliquer	Übernehmen	Apply	Принять
+Back	Back	Atrás	Retour	Zurück	Indietro	Назад
+Browse	Browse	Examinar	Parcourir	Durchsuchen	Browse	Просмотр
+Cancel	Cancel	Cancelar	Annuler	Abbrechen	Cancella	Отмена
+Continue	Continue	Continuar	Continuer	Weiter	Continua	Продолжить
+Clear	Clear	Limpiar	Effacer	Leeren	Annulla	Отчистить
+Close	Close	Cerrar	Fermer	Schließen	Chiudi	Закрыть
+Contents	Contents	Contenidos	Contenu	Inhalt	Contents	Содержание
+Defaults	Defaults	Por defecto	Par défaut	Standard	Defaults	По-умолчанию
+Delete	Delete	Borrar	Éliminer	Löschen	Annulla	Удалить
+Graph	Graph	Gráfico	Graphique	Grafik	Grafico	График
+Help	Help	Ayuda	Aide	Hilfe	Aiuto	Помощь
+Import	Import	Importar	Importer	Importieren	Importa	Импорт
+Index	Index	Índice	Index	Index	Indice	Индекс
+LoadGame	Load	Cargar	Charger partie	Partie laden	Carica partita	Загрузка партии
+BrowseGame	Browse	Examinar	Explorer la partie dans une fenêtre séparée	Partie betrachten	Visualizza partita	Просмотр партии
+MergeGames	Merge Games	Mezclar o fusionar partidas	Fusionner les parties	Partien zusammenfügen	Unisci partite	Объединение партий
+Revert	Revert	Retroceder	Revenir	Umkehren	Rovescia	Возвратиться
+Save	Save	Guardar	Enregistrer	Speichern	Salva	Сохранить
+DontSave	Don't Save	No guardar	Ne pas sauver	Nicht speichern	Don't Save	Don't Save
+Search	Search	Buscar	Rechercher	Suchen	Cerca	Поиск
+Stop	Stop	Parar	Arrêter	Halt	Stop	Стоп
+Store	Store	Almacenar	Enregistrer	Speichern	Memorizza	Сохранить
+Update	Update	Actualizar	Mettre à jour	Aktualisieren	Aggiorna	Обновить
+ChangeOrient	Change window orientation	Cambiar orientación de la ventana	Changer l'orientation de la fenêtre	Fensterausrichtung ändern	Modifica l'orientamento della finestra	Изменить ориентацию окна
+ConfirmCopy	Confirm Copy	Confirmar Copia	Confirmer la copie	Kopie bestätigen	Confirm Copy	Confirm Copy
+None	None	Ninguno	Aucun	Keine	Nessuno	Никакой
+First	First	Primera	Premier	Erste	Prima	Первый
+Current	Current	Actual	En cours	Aktuell	Attuale	Текущий
+Last	Last	Última	Dernier	Letzte	Ultima	Последний
+Change	Change	Cambiar	Changer	Änderung	Change	Замена
+game	game	partida	partie	Partie	partita	партия
+games	games	partidas	parties	Partien	Partite	партии
+move	move	movimiento	coup	Zug	mossa	ход
+moves	moves	movimientos	coups	Züge	mosse	ходы
+all	all	todo	tout	Alle	tutto	всё
+Yes	Yes	Sí	Oui	Ja	Si'	Да
+No	No	No	Non	Nein	No	Нет
+Both	Both	Ambos	Les deux	Beide	Entrambi	Оба
+King	King	Rey	Roi	König	Re	Король
+Queen	Queen	Dama	Dame	Dame	Donna	Ферзь
+Rook	Rook	Torre	Tour	Turm	Torre	Ладья
+Bishop	Bishop	Alfil	Fou	Läufer	Alfiere	Слон
+Knight	Knight	Caballo	Cavalier	Springer	Cavallo	Конь
+Pawn	Pawn	Peón	Pion	Bauer	Pedone	Пешка
+White	White	Blancas	Blancs	Weiß	Bianco	Белые
+Black	Black	Negras	Noirs	Schwarz	Nero	Чёрные
+Player	Player	Jugador	Joueur	Spieler	Giocatori	Игрок
+Rating	Rating	Elo	Classement ELO	Elo	Punteggio	Рейтинг
+RatingDiff	Rating difference	Diferencia de Elo (Blancas - Negras)	Différence de classement ELO (Blancs - Noirs)	Elo-Differenz (Weiß - Schwarz)	Differenza punteggio (Bianco - Nero)	Разница рейтингов (Белые - Чёрные)
+AverageRating	Average Rating	Elo promedio	Classement moyen	Elo-Durchschnitt	Punteggio medio	Средний рейтинг
+Event	Event	Evento	Événement	Turnier	Evento	Событие
+Site	Site	Lugar	Lieux	Ort	Sito	Место
+Country	Country	País	Pays	Land	Paese	Страна
+IgnoreColors	Ignore colors	Ignorar colores	Ignorer les couleurs	Farben ignorieren	Ignora i colori	Игнорировать цвета
+MatchEnd	End pos only	Posición final	Positon finale uniquement	Nur Schlußstellung	End pos only	End pos only
+Date	Date	Fecha	Date	Datum	Data	Дата
+EventDate	Event date	Evento fecha	Événement date	Turnierdatum	Evento data	Дата турнира
+Decade	Decade	Década	Décennie	Dekade	Decennio	Декада
+Year	Year	Año	Année	Jahr	Anno	Год
+Month	Month	Mes	Mois	Monat	Mese	Месяц
+YearToToday	Year to today	Último año hasta hoy	Année jusqu'à aujourd'hui	Ein Jahr zurück	Anno ad oggi	Текущий год
+Result	Result	Resultado	Résultat	Ergebnis	Risultato	Результат
+Round	Round	Ronda	Ronde	Runde	Turno	Раунд
+Length	Length	Longitud	Longueur	Länge	Lunghezza	Длина
+ECOCode	ECO code	Código ECO	code ECO	ECO-Code	codice ECO	Код ECO
+ECO	ECO	ECO	ECO	ECO	ECO	ECO
+Deleted	Deleted	Borrar	Éliminé	Gelöscht	Cancellato	Удалена
+SearchResults	Search Results	Buscar resultados	Résultats de la recherche	Suchergebnisse	Risultati della ricerca	Поиск результатов
+OpeningTheDatabase	Opening database	Abriendo base de datos	Ouverture de la base	Datenbank öffnen	Database di aperture	Открытие базы данных
+Database	Database	Base de datos	Base	Datenbank	Database	База данных
+Filter	Filter	Filtro	Filtre	Filter	Filtro	Фильтр
+Reset	Reset	Reiniciar	Réinitialiser	Zurücksetzen	Reset	Сброс
+IgnoreCase	Ignore case	Ignorar el Asunto	Ignorer la Casse	Ignoriere Groß-/Kleinschreibung	Ignora Maiuscole	Игнорировать регистр
+noGames	empty	No hay partidas	pas de parties	keine Partien	no partite	Нет партий
+allGames	all	Todas las partidas	toutes les parties	alle Partien	tutte le partite	Все партии
+empty	empty	vacía	vide	leer	vuoto	пусто
+clipbase	clipbase	clipbase	presse-papier	Ablage	clipbase	буферная база
+score	score	puntuación	score	Punkte	score	счёт
+Start	Start	Principio	Position	Start	Posizione	Старт
+StartPos	Start position	Posición inicial	Position de départ	Stellung	Posizione iniziale	Стартовая позиция
+Total	Total	Total	Total	Summe	Totale	Всего
+readonly	read-only	sólo lectura	lecture seule	schreibgeschützt	sola-lettura	Только для чтения
+altered	altered	alterado	changé	geändert	altered	изменённый
+prevTags	Use previous	Usar el anterior	Précédent	Verwende vorherige	Use previous	Use previous
+value	Value	Valor	Valeur	Wert	Value	Value
+twin	twin	doble	doublon	Dublette	doppio	двойник
+deleted	deleted	borradas	éliminé	gelöscht	cancellato	удалена
+comment	comment	comentario	commentaire	Kommentar	commento	комментарий
+hidden	hidden	oculto	caché	versteckt	nascosto	скрытый
+LastMove	Move	Último movimiento	Dernier coup	Letzter Zug	Ultima mossa	Последний ход
+NextMove	Next	Siguiente	Coup suivant	Nächster Zug	Mossa Successiva	Следующий ход
+GameStart	Start of game	Inicio de partida	Début de partie	Partieanfang	Inizio di partita	Начало партии
+LineStart	Start of line	Inicio de línea	Début de ligne	Beginn der Zugfolge	Inizio di variante	Начало плана
+GameEnd	End of game	Fin de partida	Fin de partie	Partieende	Fine della partita	Конец партии
+LineEnd	End of line	Fin de línea	Fin de ligne	Ende der Zugfolge	Fine della variante	Конец плана
+PInfoAll	All games	Todas las partidas	toutes les parties	Alle Spiele	tutte le partite	всех партий
+PInfoFilter	Filter games	Las partidas filtradas	les parties filtrées	Filterspiele	le partite nel filtro	фильтрованных партий
+PInfoAgainst	Against	Resultados contra	Résultats contre	Ergebnisse gegen	Risultati contro	Результаты против
+PInfoRating	Rating history	Historial de clasificación	Historique du classement	ELO-Historie	Variazioni dell'Elo	История рейтинга
+PInfoBio	Biography	Biografía	Biographie	Biographie	Biografia	Биография
+PInfoEditRatings	Edit Ratings	Editar ELOs	Editer les Classements	Bewertung bearb.	Edita i Ratings	Редактировать рейтинги
+PinfoEditName	Edit Name	Editar nombre	Editer nom	Name ändern	Edit Name	Редактировать имя
+PinfoLookupName	Lookup Name	Buscar nombre	Chercher nom	Name suchen	Lookup Name	Поиск по имени
+Draw	Draw	Tablas	Nulle	Remis	Patta	Ничья
+stalemate	stalemate	rey ahogado	pat	Patt	stallo	пат
+checkmate	checkmate	mate	mat	Schachmatt	checkmate	checkmate
+withAllMoves	with all moves	con todos los movimientos	avec tous les coups	mit allen Zügen	con tutte le mosse	со всеми ходами
+with	with	con	avec	mit	con	с
+only	only	sólo	seulement	nur	solo	только
+lose	lose	formas de perder	perte	verlieren	persa	проиграно
+loses	loses	hace perder	pertes	verliert	perse	проиграли
+allOthersLose	all others lose	todos los demás hacen perder	toutes les autres pertes	alle anderen verlieren	tutte le altre perse	все остальные проиграны
+matesIn	mates in	mate en	mat en	setzt Matt in	matto in	мат за
+longest	longest	el mate más largo	le plus long	längste	la piu' lunga	самый длинный
+WinningMoves	Winning moves	Movimientos ganadores	Coups gagnants	Gewinnzüge	Mosse vincenti	Выигрышные ходы
+DrawingMoves	Drawing moves	Movimientos para tablas	Coups faisant nulle	Remiszüge	Mosse pattanti	Ничейные ходы
+LosingMoves	Losing moves	Movimientos perdedores	Coups perdants	Verlustzüge	Mosse perdenti	Проигрышные ходы
+UnknownMoves	Unknown-result moves	Movimientos de resultado desconocido	Coups dont le résultat est inconnu	Züge mit unbekanntem Resultat	Mosse senza risultato	Ходы, приводящие к неизвестному результату
+Tip	Tip	Sugerencia	Conseil	Tip	Suggerimento	Совет
+TipAtStartup	Show tip on startup	Sugerencia al iniciar	Conseil au démarrage	Tip beim Starten	Suggerimento all'avvio	Совет при загрузке
+SaveCache	Save Cache	Guardar caché	Sauver le cache	Cache sichern	Salva cache	Сохранить кеш
+Training	Training	Entrenamiento	Entraînement	Training	Esercizio	Тренировка
+LockTree	Lock	Bloquear	Verrouiller	Anbinden	Blocca	Блокировка
+TreeLocked	locked	Bloqueado	verrouillé	angebunden	Bloccato	Заблокировано
+TreeBest	Best	Mejor	Meilleur	Beste	Migliore	Лучший
+TreeBestGames	Best Games	Mejores partidas del árbol	Arbre des meilleures parties	Beste Zugbaumpartien	Migliori partite	Дерево лучших партий
+TreeAdjust	Adjust Filter	Ajustar filtro	Ajuster filtre	Filter anpassen	Adjust Filter	Установить фильтр
+TreeTitleRowShort	Move      Frequency    Score  Draw	Movim.    Frecuencia   Puntu. Tablas	Coup       Fréquence   Score Nulle	Zug       Häufigkeit    Pkte Remis	Mossa     Frequenza    Punt. Patta	Перемеще    частоты       Счет Нари.
+AddToMask	Add to Mask	Añadir a máscara	Ajouter au masque	Zur Maske hinzufügen	Add to Mask	Добавить в маску
+RemoveFromMask	Remove from Mask	Elimina desde la máscara	Enlever du masque	Von Maske entfernen	Remove from Mask	Удалить из маски
+AddThisMoveToMask	Add Move to Mask	Añadir este movimiento a la máscara	Ajouter ce coup au masque	Diesen Zug zur Maske hinzufügen	Add Move to Mask	Добавить этот ход в маску
+SearchMask	Search in Mask	Buscar en máscara	Recherche dans masque	Suche in einer Maske	Search in Mask	Поиск в маске
+DisplayMask	Mask	Mostrar máscara	Affichage du masque	Maske als Zugbaum	Display Mask	Показать маску
+MaskShowToolTips	Show Tooltips	Mostrar ayudas	Montrer les info-bulles	Zeige Kurzinfos	Show Tooltips	Show Tooltips
+Nag	Nag code	Código de regaño	Code Nag	NAG-Code	Nag code	Nag код
+Marker	Marker	Marcador	Marqueur	Marker	Marker	Метка
+Include	Include	Incluir	Inclure	Einbezogene Variante	Include	Включать
+Exclude	Exclude	Excluir	Exclure	Ausgeschlossene Variante	Exclude	Исключать
+MainLine	Main line	Línea principal	Ligne principale	Hauptvariante	Main line	Главный план
+Bookmark	Bookmark	Favorito	Signet	Lesezeichen	Bookmark	Закладка
+NewLine	New line	Línea nueva	Nouvelle ligne	Neue Variante	New line	Новая строка
+ToBeVerified	To be verified	Para ser verificado	A vérifier	Überprüfen	To be verified	Проверять
+ToTrain	To train	Para entrenar	S'entrainer	Trainieren	To train	Для тренировки
+Dubious	Dubious	Dudoso	Douteux	Zweifelhaft	Dubious	Сомнительные
+ToRemove	To remove	Para quitar	A supprimer	Entfernen	To remove	Для удаления
+NoMarker	No marker	Sin marcador	Aucun marqueur	Keine Markierung	No marker	Без маркеров
+ColorMarker	Color	Color	Couleur	Farbe	Color	Цвет
+WhiteMark	White	Blanco	Blanc	Weiß	White	Белый
+GreenMark	Green	Verde	Vert	Grün	Green	Зелёный
+YellowMark	Yellow	Amarillo	Jaune	Gelb	Yellow	Жёлтый
+BlueMark	Blue	Azul	Bleu	Blau	Blue	Голубой
+RedMark	Red	Rojo	Rouge	Rot	Red	Красный
+CommentMove	Comment move	Comentar movimiento	Annoter coup	Zug kommentieren	Comment move	Комментировать ход
+CommentPosition	Comment position	Comentar posición	Annoter position	Position kommentieren	Comment position	Комментировать позицию
+positions	positions	posiciones	Positions	Stellungen	positions	positions
+Moves	Moves	Jugadas	Coups	Züge	Moves	Ходы
+FileFinder	File Finder	Visor de Archivos	Explorateur de fichiers	Dateifinder	Trova File	Поиск файлов
+FinderDir	Directory	Directorio	Répertoire	Verzeichnis	Trova Directory	Директория
+FinderDirs	Directories	Directorios	Répertoires	Verzeichnisse	Trova Directories	Директории
+FinderFiles	Files	Archivos	Fichiers	Dateien	Trova Files	Файлы
+FinderUpDir	up	arriba	répertoire précédent	hoch	Su	вверх
+FinderCtxOpen	Open	Abrir	Ouvrir	Öffnen	Open	Открыть
+FinderCtxBackup	Backup	Copia de seguridad (Backup)	Sauvegarder	Sicherungskopie	Backup	Дублировать
+FinderCtxCopy	Copy	Copia	Copier	Kopieren	Copy	Копировать
+FinderCtxMove	Move	Jugada	Déplacer	Verschieben	Move	Передвинуть
+FinderCtxDelete	Delete	Borrar	Supprimer	Löschen	Delete	Удалить
+FinderCtxRename	Rename	Renombra	Renommer	Umbenennen	Rename	Rename
+FinderDirOpen	Open Directory	Abrir directorio	Ouvrir Répertoire	Verzeichnis öffnen	Open Directory	Open Directory
+AddVariation	Add Variation	Añadir variación	Ajouter une variante	Variante hinzufügen	Aggiungi variante	Добавить вариант
+AddAllVariations	Add All Variations	Añadir todas las variaciones	Ajouter toutes les variantes	Alle Varianten hinzufügen	Aggiungi tutte le varianti	Добавить все варианты
+AddMove	Add Move	Añadir movimiento	Ajouter le coup	Zug hinzufügen	Aggiunge una mossa	Добавить ход
+Annotate	Annotate	Anotar	Annotation	Automatisch kommentieren	Annota	Аннотация
+ShowAnalysisBoard	Show analysis board	Mostrar tablero de análisis	Montrer échiquier d'analyse	Analysebrett anzeigen	Mostra la finestra dell'analisi	Показать доску анализа
+ShowInfo	Show engine info	Muestra info del motor	Montrer infos moteur	Engine-Information anzeigen	Mostra le informazioni del motore	Показать информацию движка
+FinishGame	Finish game	Finalizar partida	Continuer la partie	Partie beenden	Termina la partita	Завершить партию
+StopEngine	Stop engine	Parar motor	Arrêter le moteur	Engine anhalten	Ferma il motore	Остановить движок
+StartEngine	Start engine	Iniciar motor	Démarrer le moteur	Engine starten	Avvia il motore	Запустить движок
+ExcludeMove	Exclude Move	Excluir movimiento	Exclure coup	Zug ausschließen	Exclude Move	Исключить ход
+AnalysisCommand	Analysis Command	Dirección de análisis	Commande d'analyse	Analysebefehl	Comando di analisi	Команда анализа
+PreviousChoices	Previous Choices	Elección previa	Choix précédents	Vorherige Wahl	Scelta precedente	Предыдущие выборы
+AnnotateTime	Seconds per Move	Segundos por movimiento	Fixer le temps en secondes entre deux coups	Zeit zwischen den Zügen (in Sek.) einstellen	Imposta il tempo tra le mosse in secondi	Установить время между ходами в секундах
+AnnotateWhich	Which Side	¿Qué Lado?	Ajouter des variantes	Welche Seite	Aggiungi varianti	Добавить варианты
+AnnotateAll	Moves by both sides	Movimientos de ambos Lados	Pour les coups des deux cotés	Für Züge beider Seiten	Per mosse di entrambi i colori	Для ходов обоих сторон
+AnnotateAllMoves	All moves	Todos los movimientos	Annoter tous les coups	Alle Züge kommentieren	Tutte le mosse	Комментировать все ходы
+AnnotateWhite	White moves only	Sólo movimientos de las blancas	Pour les coups des blancs seulement	Nur für Züge von Weiß	Per solo le mosse del Bianco	Только для ходов белых
+AnnotateBlack	Black moves only	Sólo movimientos de las negras	Pour les coups des noirs seulement	Nur für Züge von Schwarz	Per solo le mosse del Nero	Только для ходов чёрных
+BlundersNotBest	Blunders/Not Best	Fallo/No Mejor	Erreurs/Imprécissions	Patzer/nicht bester Zug	Blunders/Not Best	Blunders/Not Best
+AnnotateTitle	Configure Annotation	Configurar anotación	Configurer Annotation	Kommentare konfigurieren	Configurare Annotazione	Настроить аннотацию
+AnnotateMissedMates	Missed/shorter mates	Mates omitidos/más cortos	Occasion manquée/Mat en moins de coups	Verpaßte/kürzere Mattführungen	Missed/shorter mates	Missed/shorter mates
+AnnotateEnd	At end of game	Al final del juego	À la fin du jeu	Am Partieende	At end of game	At end of game
+BlundersThreshold	Threshold	(Umbral)	Seuil de l'erreur	Schwelle	Limite	Порог
+ScoreFormat	Score format	Formato de puntuación	Format du score	Format für die Bewertung	Score format	Score format
+CutOff	Cut Off	Corte	Interruption	Abschneiden	Cut Off	Отключить
+LowPriority	Low CPU Priority	Baja prioridad del procesador	Priorité processeur basse	Niedrige CPU-Priorität	Imposta la priorità della CPU a bassa	Низкий приоритет CPU
+LogEngines	Log Size	Tamaño del registro	Taille du journal	Protokollgröße	Log Size	Журнал движка
+LogName	Add Name	Añadir nombre	Ajouter nom	Namen hinzufügen	Add Name	Добавить имя
+MaxPly	Max Ply	Plies máximos	Demi-coups fixes	Max. Halbzüge	Max Ply	Max Ply
+ConfigureInformant	Configure Informant	Configurar informaciones	Configurer les valeurs des notations	Informator konfigurieren	Configura i valori informativi	Настройка подсказчика
+Book	Book	Libro	Bibliothèque	Eröffnungsbuch	Libro	Книга
+OtherBook	Other Moves	Otros movimientos	Autres mouvements	andere Züge	Other Moves	Other Moves
+Alphabetical	Alphabetical	Alfabético	Alphabétique	alphabetisch	Alphabetical	Alphabetical
+TwoBooks	Two Books	Dos libros	Deux livres	zwei Bücher	Two Books	Two Books
+EngineList	Analysis Engines	Lista de motores de análisis	Liste des moteurs d'analyse	Analyseprogramme	Lista dei motori di analisi	Список анализирующих движков
+EngineKey	Key	Tecla	Touche	Taste	Key	Key
+EngineType	Type	Protocolo	Protocole	Typ	Type	Type
+EngineName	Name	Nombre	Nom	Name	Nome	Название
+EngineCmd	Command	Orden	Commande	Befehl	Comando	Команда
+EngineArgs	Parameters	Parámetros	Paramètres	Parameter	Parametri	Параметры
+EngineDir	Directory	Directorio	Répertoire	Verzeichnis	Directory	Директория
+EngineElo	Elo	Elo	Elo	ELO	Elo	Эло
+EngineTime	Date	Fecha	Date	Datum	Data	Дата
+EngineNew	New	Nuevo	Nouvelle	Neu	Nuovo	Новый
+EngineEdit	Edit	Editar	Éditer	Bearbeiten	Modifica	Редактор
+PgnWindowTitle	PGN: game %u	Planilla - partida %u	Notation partie - partie %u	Partienotation - Partie %u	Notazione - partita %u	Нотация - партия %u
+SetFilter	Set Filter	Poner filtro	Activer le filtre	Filter setzen	Imposta filtro	Установить фильтр
+AddToFilter	Add to Filter	Añadir al filtro	Ajouter au filtre	Zum Filter hinzufügen	Aggiungi al filtro	Добавить к фильтру
+Swiss	Swiss	Suizo	Suisse	Schweizer	Svizzero	Швейцарская система
+Category	Category	Categoría	Catégorie	Kategorie	Categoria	Категория
+HeaderSearch	General Search	Búsqueda por encabezamiento	Rechercher Entête	Partiedatensuche	Ricerca per Intestazione	Поиск по заголовку
+GamesWithNoECO	Games with no ECO?	¿Partidas sin ECO?	Partie sans code ECO?	Partien ohne ECO?	Partite senza ECO?	Партии без ECO?
+GameLength	Game length	Duración:	Longueur de la partie	Partielänge	Lunghezza della partita	Длина партии
+FindGamesWith	Show Flag Options	Encontrar partidas con	Chercher les parties avec	Finde Partien mit Markierungen (Flags)	Cerca partite con	Найти партии с флагами
+StdStart	Non-standard start	Inicio estándar	Pos. départ non standard	Standardausgangsposition	Inizio standard	Нестандартный дебют
+Promotions	Promotions	Promociones	Promotions	Umwandlungen	Promozioni	Продвижения
+UnderPromo	Under Prom.	Bajo promoción	Promotions mineures	Unterverwandlung	Under Prom.	Under Prom.
+Comments	Comments	Comentarios	Commentaires	Kommentare	Commenti	Комментарии
+Variations	Variations	Variaciones	Variantes	Varianten	Varianti	Вариации
+Annotations	Annotations	Anotaciones	Annotations	Anmerkungen	Annotazioni	Аннотации
+DeleteFlag	Delete flag	Señal de borrado	Marquées supprimées	Löschkennzeichen	Cancellato	Удалить флаг
+WhiteOpFlag	White opening	Apertura de las blancas	Ouverture des blancs	Eröffnung Weiß	Apertura del Bianco	Дебют белых
+BlackOpFlag	Black opening	Apertura de las negras	Ouverture des noirs	Eröffnung Schwarz	Apertura del Nero	Дебют чёрных
+MiddlegameFlag	Middlegame	Mediojuego	Milieu de partie	Mittelspiel	Mediogioco	Миттельшпиль
+EndgameFlag	Endgame	Finales	Finale	Endspiel	Finale	Эндшпиль
+NoveltyFlag	Novelty	Novedad	Nouveauté	Neuerung	Novita'	Новинка
+PawnFlag	Pawn structure	Estructura de peones	Structure de pions	Bauernstruktur	Struttura pedonale	Пешечная структура
+TacticsFlag	Tactics	Tácticas	Tactiques	Taktik	Tatticismi	Тактика
+QsideFlag	Queenside play	Juego del lado de dama	Jeu à l'aile dame	Damenflügel	Gioco su lato di Donna	Игра на ферзевом фланге
+KsideFlag	Kingside play	Juego del lado de rey	Jeu à l'aile roi	Königsflügel	Gioco su lato di Re	Игра на королевском фланге
+BrilliancyFlag	Brilliancy	Genialidad	Spectaculaire	Glänzend	Brillantezza	Великолепно
+BlunderFlag	Blunder	Error	Gaffe	Grober Fehler	Svista	Ошибка
+UserFlag	User	Usuario	Utilisateur	Benutzer	User	Пользователь
+PgnContains	PGN contains text	PGN contiene texto	PGN contenant du texte	PGN enthält Text	PGN contiene testo	Текст PGN
+PreComment	Pre-game Comment	Comentario previo al juego	Commentaires initiaux	Anfangskommentar	Pre-game Comment	Pre-game Comment
+PostComment	End Comment	Fin del comentario	Commentaires finaux	Schlußkommentar	End Comment	End Comment
+GlistNumber	Number	Número	Numéro	Nummer	Numero	Номер
+GlistWhite	White	Blancas	Blancs	Weiß	Bianco	Белые
+GlistBlack	Black	Negras	Noirs	Schwarz	Nero	Чёрные
+GlistWElo	W-Elo	B-Elo	B-Elo	W-ELO	B-Elo	Б-Эло
+GlistBElo	B-Elo	N-Elo	N-Elo	S-ELO	N-Elo	Ч-Эло
+GlistEvent	Event	Evento	Événement	Turnier	Evento	Турнир
+GlistSite	Site	Lugar	Lieux	Ort	Sito	Место
+GlistRound	Round	Ronda	Ronde	Runde	Turno	Раунд
+GlistDate	Date	Fecha	Date	Datum	Data	Дата
+GlistYear	Year	Año	Année	Jahr	Anno	Год
+GlistEventDate	Event Date	Evento-Fecha	Événement-Date	Turnierdatum	Evento-Data	Дата турнира
+GlistResult	Result	Resultado	Résultat	Ergebnis	Risultato	Результат
+GlistLength	Length	Longitud	Longueur	Länge	Lunghezza	Длина
+GlistCountry	Country	País	Pays	Land	Paese	Страна
+GlistECO	ECO	ECO	ECO	ECO	ECO	ECO
+GlistOpening	Moves	Movimientos	Coups	Züge	Mosse	Ходы
+GlistEndMaterial	End Material	Material final	Matériel final	Endmaterial	Materiale a fine partita	Конечный материал
+GlistDeleted	Deleted	Borrado	Effacé	Gelöscht	Cancellato	Удалённые
+GlistFlags	Flags	Señal	Drapeaux	Markierungen	Identificatore	Флаги
+GlistVariations	Variations	Variaciones	Variantes	Varianten	Varianti	Варианты
+GlistComments	Comments	Comentarios	Commentaires	Kommentare	Commenti	Комментарии
+GlistAnnos	Annotations	Anotaciones	Annotations	Anmerkungen	Annotazioni	Аннотации
+GlistStart	Start	Inicio	Départ	Stellung	Inizio	Старт
+GlistGameNumber	Game number	Número de partida	Partie numéro	Partie Nummer:	numero di Partita	Номер партии
+GlistFindText	Find	Encontrar texto	Rechercher texte	Text finden	Cerca testo	Найти текст
+GlistMoveField	Move	Movimiento	Coup	Verschieben	Mossa	Ходы
+GlistEditField	Configure	Configurar	Configurer	Konfigurieren	Configura	Конфигурация
+GlistAddField	Add	Añadir	Ajouter	Hinzufügen	Aggiungi	Добавить
+GlistDeleteField	Delete	Borrar	Supprimer	Löschen	Elimina	Удалить
+GlistColor	Color	Color	Couleur	Farbe	Colore	Цвет
+GlistSort	Sort database	Ordenar base de datos	Trier la base	Datenbank sortieren	Sort database	Sort database
+GlistRemoveThisGameFromFilter	Remove	Oculta esta partida	Enlever	Partie aus Filter entfernen	Rimuovi	Удалить эту партию из фильтра
+GlistRemoveGameAndAboveFromFilter	Remove all above	Oculta partidas por encima	Enlever cette partie (et celles au-dessus)	Partie (und alle oberhalb)	Rimuovi la partita (e le precedenti)	Удалить партию (и все другие выше неё) из фильтра
+GlistRemoveGameAndBelowFromFilter	Remove all below	Oculta partidas por debajo	Enlever cette partie (et celles en-dessous)	Partie (und alle darunter)	Rimuovi la partita (e le seguenti)	Удалить партию (и все другие ниже неё) из фильтра
+GlistDeleteGame	Delete this game	Elimina/Recupera esta partida de la base	(Dés-)effacer cette partie	(Ent)Lösche Partie	Elimina/Recupera questa partita	(Восстановить) удалить эту партию
+GlistAlignL	Align left	Alinear a la izquierda	Aligner à gauche	Ausrichtung links	Align left	Align left
+GlistAlignR	Align right	Alinear a la derecha	Aligner à droite	Ausrichtung rechts	Align right	Align right
+GlistAlignC	Align center	Alinear al centro	Centrer	Ausrichtung zentriert	Align center	Align center
+GlistMoveFieldUp	Move up	Mover arriba	Monter	Verschieben aufwärts	Move up	Move up
+GlistMoveFieldDown	Move down	Mover abajo	Descendre	Verschieben abwärts	Move down	Move down
+GlistMoveFieldFirst	Move to first	Mover al principio	Passer au premier	Verschieben nach erste	Move to first	Move to first
+GlistMoveFieldLast	Move to last	Mover al final	Passer au dernier	Verschieben nach letzte	Move to last	Move to last
+GlistMoveFieldN	Move to N	Mover a N	Passer au N	Verschieben nach N	Move to N	Move to N
+DatabaseName	Database Name:	Nombre de la base:	Nom de base:	Datenbankname:	Nome del Database:	Название базы данных:
+TypeIcon	Database Type	Tipo de icono	Type icône	Symbol	Icona tipo	Тип иконки
+NumOfGames	Games:	Partidas:	Parties:	Partien:	Partite:	Партии:
+NumDeletedGames	Deleted games:	Partidas borradas:	Parties supprimées:	Gelöschte Partien:	partite cancellate:	Удаленные партии:
+NumFilterGames	Games in filter:	Partidas en el filtro:	Parties dans le filtre:	Partien im Filter:	Partite nel filtro:	Партии в фильтре:
+YearRange	Year range:	Rango de años:	Années:	Jahr-Spanne:	Intervallo di anni:	Диапазон годов:
+RatingRange	Rating range:	Rango de Elo:	Classements:	ELO-Spanne:	Intervallo di Punteggio:	Диапазон рейтинга:
+Description	Description	Descripción	Description	Beschreibung	Descrizione	Описание
+Flag	Flag	Señal	Drapeau	Markierung	Identificatore	Флаг
+CustomFlags	Custom flags	Señales personalizadas	Drapeaux personnalisés	Benutzerdefinierte Markierungen	Custom flags	Нестандартные флаги
+DeleteCurrent	Delete current game	Borrar partida actual	Effacer la partie courante	Lösche aktuelle Partie	Cancella la partita attuale	Удалить текущую партию
+DeleteFilter	Delete filter games	Borrar partidas filtradas	Effacer le filtre de parties	Lösche Partien im Filter	Cancella le partite del filtro	Удалить фильтрованные партии
+DeleteAll	Delete all games	Borrar todas las partidas	Effacer toutes les parties	Lösche alle Partien	Cancella tutte le partite	Удалить все партии
+UndeleteCurrent	Undelete current game	No borrar partida actual	Récupérer la partie en cours	Aktuelle Partie wiederherstellen	Recupera la partita attuale	Восстановить текущую партию
+UndeleteFilter	Undelete filter games	No borrar partidas filtradas	Récupérer les parties filtrées	Partien im Filter wiederherstellen	Recupera il filtro di partite	Восстановить фильтрованные партии
+UndeleteAll	Undelete all games	No borrar todas las partidas	Récupérer toutes les parties	Alle Partien wiederherstellen	Recupera tutte le partite	Восстановить все партии
+DeleteTwins	Delete twin games	Borrar partidas dobles	Effacer les parties en doublon	Lösche Dubletten	Cancella le partite doppie	Удалить двойные партии
+MarkCurrent	Mark current game	Marcar partida actual	Sélectionner la partie en cours	Markiere aktuelle Partie	Marca la partita attuale	Отметить текущую партию
+MarkFilter	Mark filter games	Marcar partidas filtradas	Sélectionner les parties filtrées	Markiere Partien im Filter	Marca partite del filtro	Отметить фильтрованные партии
+MarkAll	Mark all games	Marcar todas las partidas	Sélectionner toutes les parties	Markiere alle Partien	Marca tutte le partite	Отметить все партии
+UnmarkCurrent	Unmark current game	No marcar partida actual	Désélectionner la partie en cours	Entmarkiere aktuelle Partie	Smarca la partita attuale	Снять отметку с текущей партии
+UnmarkFilter	Unmark filter games	No marcar partidas filtradas	Désélectionner les parties filtrées	Entmarkiere Partien im Filter	Smarca le partite del filtro	Снять отметку с фильтрованных партий
+UnmarkAll	Unmark all games	No marcar todas las partidas	Désélectionner toutes les parties	Entmarkiere alle Partien	Smarca tutte le partite	Снять отметку со всех партий
+Spellchecking	Spell-checking	Revisión ortográfica	Vérification orthographique	Schreibkorrektur	Controllo nome	Проверка правописания
+MakeCorrections	Make Corrections	Hacer Correcciones	Faire des corrections	Korrekturen durchführen	Make Corrections	Сделать корректировки
+Ambiguous	Ambiguous	Ambiguo	Ambigu	Mehrdeutig	Ambiguous	Неопределённый
+Surnames	Surnames	Apellidos	Patronymes	Nachnamen	Surnames	Фамилии
+Players	Players	Jugadores	Joueurs	Spieler	Giocatori	Игроки
+Events	Events	Eventos	Événements	Veranstaltung	Eventi	Турниры
+Sites	Sites	Lugares	Lieux	Ort	Siti	Место
+Rounds	Rounds	Rondas	Rondes	Runde	Turni	Раунды
+DatabaseOps	Database operations	Operaciones con la base de datos	Opérations sur la base	Datenbankoperationen	Operazioni sul Database	Операции с базой данных
+ReclassifyGames	ECO classify games	Reclasificar partidas por ECO...	ECO-Classifier les parties...	Partien ECO-klassifizieren	Partite classificate ECO	Партии с классифицированным ECO
+CompactDatabase	Compact database	Compactar base de datos	Compacter la base	Komprimieren	Compatta database	Сжать базу данных
+SortDatabase	Sort database	Ordenar base de datos	Trier la base	Datenbank sortieren	Ordina database	Сортировать базу данных
+AddEloRatings	Add Elo ratings	Añadir clasificación Elo	Ajouter les classements Elo	ELO-Zahlen hinzufügen	Aggiungi punteggio Elo	Добавить рейтинги Эло
+AutoloadGame	Autoload game	Autocargar partida	Chargement automatique du numéro de partie	Automatisch Partie Nr. laden	Numero della partita che si caricher� automaticamente	Автозагрузка номера партии
+StripTags	Extra Tags	Etiquetas extra	Marqueurs supplémentaires	Extramarkierungen	Extra Tags	Extra Tags
+StripTag	Strip tag	Quitar etiquetas	Enlever les marqueurs	Markierung entfernen	Toglie i tag	Удалить теги
+AddTag	Add Tag	Añadir etiqueta	Ajouter un marqueurs	Markierung hinzufügen	Add Tag	Add Tag
+CheckGames	Check games	Revisar partidas	Vérifier les parties	Konsistenzprüfung	Check games	Проверенные партии
+Cleaner	Cleaner	MultiHerramienta	Nettoyer	Bereiniger	Manutentore Globale	Чистильщик
+TwinCheckUndelete	to toggle)	Pulsar "u" para no borrar ninguna (undelete)	pour permuter; "u" pour annuler l'effacement des deux	umdrehen; "u" beide entlöschen)	per invertire; "u" recupera entrambe	сбросить; "u" восстанавливает оба)
+TwinCheckprevPair	Previous pair	Pareja previa	Paire précédente	Vorheriges Paar	Coppia precedente	Предыдущая пара
+TwinChecknextPair	Next pair	Próxima Pareja	Paire suivante	Nächstes Paar	Coppia seguente	Следующая пара
+TwinChecker	Twin Game Checker	Scid: Verificar partidas dobles	Scid: vérificateur de doublon	Scid: Dublettenprüfer	Scid: Controllo partite doppie	Scid: Контролёр партий-дубликатов
+TwinCheckTournament	Games in tournament:	Partidas en torneo:	Parties dans le tournoi:	Partien im Turnier:	Partite nel torneo:	Партий в турнире:
+TwinCheckNoTwin	No twin	No doble	Pas de doublon	Keine Dublette	Nessuna partita doppia	Нет дубликатов
+TwinCheckTag	Share tags...	Compartir etiquetas...	Partager tags...	Nutze Markierung...	Condividi i tags...	Распределённые признаки...
+TwinCriteriaConfirm	Scid: Confirm twin settings	Scid: Confirmar parámetros para partidas dobles	Scid: Confirmer les paramètres de doublons	Scid: Bestätigen der Dublettensuchparameter	Scid: Conferma le impostazioni per el partite doppie	Scid: Подтвердить настройки партий-дубликатов
+AnnotationSymbols	Annotations	Símbolos de anotación:	Symboles d'annotation:	Kommentarzeichen:	Simboli di annotazione:	Символы аннотации:
+Comment	Comments	Comentario:	Commentaire:	Kommentar:	Commento:	Комментарии:
+InsertMark	Marks	Insertar marca	Insère une marque	Markierung einfügen	Inserisci marcatore	Вставить закладку
+GoodMove	Good move	Buena jugada	Bon coup	Guter Zug	Mossa buona	Хороший ход
+PoorMove	Poor move	Mala jugada	Coup faible	Schwacher Zug	Mossa debole	Плохой ход
+ExcellentMove	Excellent move	Jugada excelente	Excellent coup	Ausgezeichneter Zug	Mossa ottima	Отличный ход
+Blunder	Blunder	Error	Gaffe	Grober Fehler	Svista	Грубая ошибка
+InterestingMove	Interesting move	Jugada interesante	Coup intéressant	Interessanter Zug	Mossa interessante	Интересный ход
+DubiousMove	Dubious move	Jugada dudosa	coup douteux	Zweifelhafter Zug	Mossa dubbia	Сомнительный ход
+Equality	Equality	Igualdad	Egalité	Gleiche Chancen	Parit�	Равенство
+Unclear	Unclear	Incierto	Peu clair	Unklar	Incerta	Непонятно
+Diagram	Diagram	Diagrama	Diagramme	Diagramm	Diagramma	Диаграмма
+BoardSearch	Board Search	Tablero de búsqueda	Rechercher Position	Brettsuche	Ricerca Posizione	Поиск позиции
+FilterOperation	Filter Setting	Operación en filtro actual:	Opération sur le filtre en cours:	Durchführung am aktuellen Filter:	Operazione sul filtro corrente:	Действия над текущим фильтром:
+FilterAnd	Restrict filter (AND)	Y (Restringir filtro)	ET (Restreint le filtre)	UND (Beschränke Filter)	AND (Restrizione del filtro)	И (ограничивающий фильтр)
+FilterOr	Add to filter (OR)	O (Añadir al filtro)	OU (Ajouter au filtre)	ODER (Zum Filter hinzufügen)	OR (Aggiunta al filtro)	ИЛИ (добавить к фильтру)
+FilterIgnore	Reset filter	IGNORAR (Reiniciar el filtro)	IGNORER (Restaure le filtre initial)	IGNORIERE (Filter zurücksetzen)	IGNORA (Annulla il filtro)	ИГНОРИРОВАТЬ (сбросить фильтр)
+SearchType	Search Type	Tipo de búsqueda	Type de recherche:	Suche nach Typ:	Tipo di ricerca:	Тип поиска:
+SearchInRefDatabase	Search in database	Búsqueda en la base de referencia	Dans la base de référence	In folgender Datenbank suchen	Search in base	Поиск в базе
+LookInVars	Look in variations	Mirar en variaciones	Chercher dans les variantes	Schaue in Varianten	Osserva nelle varianti	Посмотреть в вариантах
+CQLLabel	CQL Script	Búsqueda CQL	Script CQL	CQL-Skript	CQL Script	CQL Script
+CQLComments	Allow Comments	Permite comentarios	Commentaires acceptés	Kommentare erlauben	Allow Comments	Allow Comments
+CQLStrip	Strip Match Comments	Quita comentarios de la partida	Supprimer les commentaires	Entferne passende Kommentare	Strip Match Comments	Strip Match Comments
+MaterialSearch	Material Search	Búsqueda de material	Rechercher Motifs	Materialsuche	Ricerca Materiale	Поиск материала
+Material	Material	Material	Matériel	Material	Materiale	Материал
+Patterns	Patterns	Patrones	Motifs	Muster	Schema	Образцы
+Zero	Zero	Cero	Zéro	Null	Nessuno	Ноль
+Any	Any	Cualquiera	Tout	Irgendeine	Tutti	Любой
+CurrentBoard	Current Board	Tablero actual	Position en cours	Aktuelle Stellung	Posizione corrente	Текущая позиция
+CommonEndings	Common Endings	Finales comunes	Finales	Endspiele	Finali Comuni	Простые эндшпили
+CommonPatterns	Common Patterns	Patrones comunes	Motifs	Gleiche Muster	Schemi Comuni	Простые образцы
+MaterialDiff	Material difference	Diferencia de material	Différence en matériel	Materialdifferenz	Differenze di materiale	Материальная разница
+squares	squares	casillas	cases	Felder	sulle case di	поля
+SameColor	Same color	Igual color	Mêmes couleur	Gleichfarbige	Stesso colore	Тот же цвет
+OppColor	Opposite color	Color opuesto	Couleurs opposées	Ungleichfarbige	Colore opposto	Противоположный цвет
+Either	Either	Cualquiera	Les deux	Beides	Entrambi	Или
+MoveNumberRange	Move number range	Rango de número de movimientos	Déplacer de X coups	Zugnummernbereich	Intervallo del numero di mosse	Диапазон номеров ходов
+MatchForAtLeast	Match for at least	Encuentro de al menos	Correspond à la dernière	Zutreffend für mindestens	Confronta per almeno	Совпадает по крайней мере
+HalfMoves	Half moves	medios movimientos	demi-coups	Halbzüge	semi-mosse	полуходов
+Today	Today	Hoy	Aujourd'hui	Heute	Oggi	Сегодня
+ClassifyGame	Classify game	Clasificar partida	Classer la partie	Partie klassifizieren	Classifica la partita	Классификационная игра
+EmptyBoard	Clear board	Tablero vacío	Vider l'échiquier	Brett leeren	Scacchiera vuota	Пустая доска
+InitialBoard	Initial board	Tablero inicial	Ré-initialiser l'échiquier	Initialisiere Brett	Posizione iniziale	Начальная позиция
+SideToMove	Side to move	Lado que mueve	Coté qui a le trait	Zugrecht	Parte che muove	Очередь хода
+MoveNumber	Move number	Movimiento número	Coup numéro	Zugnummer	Numero della mossa	Номер хода
+Castling	Castling	Enroque	Roque	Rochade	Arrocco	Рокировка
+EnPassantFile	En Passant file	Columna al paso	Prise en passant	En-Passant-Linie	Fila En Passant	Файл проходов
+ClearFen	Clear FEN	Quitar FEN	Effacer FEN	FEN löschen	Annulla FEN	Очистить FEN
+PasteFen	Paste FEN	Pegar FEN	Coller FEN	FEN einfügen	Incolla FEN	Вставить FEN
+SaveAndContinue	Save and continue	Salvar (grabar) y continuar	Enregistrer et continuer	Speichern und weiter	Salva e continua	Сохранить и продолжить
+DiscardChangesAndContinue	Discard Changes	Descartar Cambios	Ignorer Changements	Verwerfen und weiter	Scarta le Modifiche	Отказаться от изменений\nи продолжить
+GoBack	Go back	Volver atrás	Revenir	Zurück	Indietro	Отказаться от хода
+ReplaceMove	Replace Move	Reemplazar movimiento	Remplacer le coup	Zug ersetzen	Sostituisci la mossa	Заменить ход
+AddNewVar	Add Variation	Añadir nueva variación	Ajouter variante	Neue Variante	Aggiunge una nuova variante	Добавить новый вариант
+NewMainLine	New Main Line	Nueva línea principal	Ligne principale	Neue Hauptvariante	Nuova linea principale	Новый главный план
+ExitNow	Exit now ?	¿Salir ahora?	Quitter maintenant ?	Jetzt beenden?	Exit now ?	Exit now ?
+PasteCurrentGame	Paste Current Game	Pegar partida actual	Coller la partie courante	Aktuelle Partie einfügen	Incolla la partita attuale	Вставить текущую партию
+OverwriteExistingMoves	Overwrite existing moves ?	¿SobreEscribir movimientos existentes?	Effacer les coups existants ?	Bestehende Züge überschreiben?	Sovrascrivi le mosse presenti?	Перезаписать существующий ход?
+ECOAllSections	All ECO sections	todas las divisiones ECO	toutes les sections ECO	alle ECO-Gruppen	tutte le sezioni ECO	всех секций ECO
+ECOSection	ECO section	división ECO	section ECO	ECO-Gruppe	sezione ECO	Секция ECO
+ECOSummary	Summary for	Resumen de	Résumé pour	Zusammenfassung für	Sommario per	Суммарно для
+ECOFrequency	Frequency of subcodes for	Frecuencia de los subcódigos para	Fréquence des sous-codes pour	Häufigkeit der Untercodes für	Frequenze nell'ambito del	Частота суб-кодов для
+OprepTitle	Opening Report	Informe de la apertura	Rapport sur l'ouverture	Eröffnungsbericht	Rapporto di apertura	Открыть отчёт
+OprepReport	Report	Informe	Rapport	Bericht	Rapporto	Отчёт
+OprepGenerated	Generated by	Generado por	Généré par	Erzeugt durch	Generato da	Генерированный
+OprepStatsHist	Statistics and History	Estadísticas e Historia	Statistiques et Historique	Statistiken und Historie	Statistica e Storia	Статистика и история
+OprepStats	Statistics	Estadísticas	Statistiques	Statistiken	Statistica	Статистика
+OprepStatAll	All report games	Todas las partidas referidas	Toutes les parties du rapport	Alle Berichtspartien	tutte le partite della statistica	Все отчётные партии
+OprepStatBoth	Both rated	Ambos con Elo	Les deux joueurs classés	Beide Spieler	Entrambe classificate	Оба с рейтингом
+OprepStatSince	Since	Desde	Depuis	Nach	Da	С
+OprepOldest	Oldest games	Partidas más antiguas	Les parties les plus anciennes	Älteste Partien	Le partite piu' vecchie	Старейшие партии
+OprepNewest	Newest games	Partidas más nuevas	Les parties les plus récentes	Neueste Partien	Le partite piu' recenti	Новейшие партии
+OprepPopular	Current popularity	Popularidad actual	Popularité courante	Popularität	Attuale popularita'	Текущие популярные
+OprepFreqAll	Frequency in all years:	Frecuencia durante todos los años:	Fréquence pour toutes les années:	Häufigkeit in allen Jahren:	Frequenza in tutti gli anni:	Частота за все года:
+OprepEvery	once every %u games	una vez cada %u partidas	une fois toutes les %u parties	Eine pro %u Partien	una volta ogni %u partite	один раз каждые %u партий
+OprepMostFrequent	Most frequent players	Jugadores más frecuentes	Joueurs les plus fréquents	Häufigste Spieler	Giocatori piu' frequenti	Наиболее частые игроки
+OprepMostFrequentOpponents	Most frequent opponents	Rivales más frecuentes	Adversaires les plus fréquents	Häufigste Gegner	Avversari pi� frequenti	Наиболее частые соперники
+OprepRatingsPerf	Ratings and Performance	Elo y Rendimiento	Classements et performance	ELO und Performance	Punteggi e Performance	Рейтинги и производительность
+OprepAvgPerf	Average ratings and performance	Promedio de Elo y rendimiento	Classements moyens et performance	Durchschnitts-ELO und Performance	Punteggi medi e performance	Средние рейтинги и производительность
+OprepWRating	White rating	Elo de las blancas	Classement des blancs	ELO Weiß	Punteggio del Bianco	Рейтинг белых
+OprepBRating	Black rating	Elo de las negras	Classement des noirs	ELO Schwarz	Punteggio del Nero	Рейтинг чёрных
+OprepWPerf	White performance	Rendimiento de las blancas	Performance des blancs	Performance Weiß	Performance del Bianco	Производительность белых
+OprepBPerf	Black performance	Rendimiento de las negras	Performance des noirs	Performance Schwarz	Performance del Nero	Производительность чёрных
+OprepTrends	Result Trends	Tendencias de Resultados	Tendances de résultat	Ergebnistrend	Tendenze dei risultati	Результирующие тенденции
+OprepResults	Result lengths and frequencies	Resultado de duraciones y frecuencias	Résultats longueurs et fréquences	Ergebnis nach Längen und Häufigkeiten	Risultato lunghezza e frequenza	Результирующие длины и частоты
+OprepLength	Game length	Duración de la partida	Longueur de partie	Partielänge	Lunghezza della partita	Длина партии
+OprepFrequency	Frequency	Frecuencia	Fréquence	Häufigkeit	Frequenza	Частота
+OprepWWins	White wins:	Blancas ganan:	Gains blancs:	Weißsiege:	Vittorie del Bianco:	Белые выиграли:
+OprepBWins	Black wins:	Negras ganan:	Gains noirs:	Schwarzsiege:	Vittorie del Nero:	Чёрные выиграли:
+OprepDraws	Draws:	Tablas:	Nulles:	Remis:	Patte:	Ничьи:
+OprepWholeDB	whole database	en el conjunto de la base de datos	base complète	ganze Datenbank	intero database	Вся база данных
+OprepShortest	Shortest wins	Triunfos más cortos	Gains les plus rapides	Kürzester Sieg	Vittorie piu' brevi	Самые короткие победы
+OprepMovesThemes	Moves and Themes	Movimientos y temas	Coups et Thèmes	Züge und Themen	Mosse e Temi	Ходы и темы
+OprepMostFrequentEcoCodes	Most frequent ECO codes	Aperturas más frecuentes	Codes ECO les plus fréquents	Häufigste ECO-Codes	Codici ECO pi� frequenti	Наиболее частые ECO коды
+OprepThemes	Positional Themes	Temas posicionales	Thèmes positionnels	Themen	Temi Posizionali	Позиционные темы
+OprepThemeSameCastling	Same-side castling	Enroque al mismo lado	Roques du même côté	Gleichseitige Rochaden	Arrocco dallo stesso lato	Односторонняя рокировка
+OprepThemeOppCastling	Opposite castling	Enroque en lados opuestos	Roques du côté opposé	Verschiedenseitige Rochaden	Arrocchi eterogenei	Противоположная рокировка
+OprepThemeNoCastling	Both Kings uncastled	Ambos reyes no enrocados	Aucun roque	Beide Seiten unrochiert	Entrambi i re non arroccati	Оба короля не рокированы
+OprepThemeKPawnStorm	Kingside pawn storm	Avanzada de los peones del rey	Avalanche de pions à l'aile roi	Bauernsturm auf König	Attacco di pedoni sull'ala di re	Штурм королевскими пешками
+OprepThemeQueenswap	Queens exchanged	Damas intercambiadas	Dames échangées	Damen getauscht	Scambio di donne	Ферзевой размен
+OprepThemeWIQP	White Isolated Queen Pawn	Peón de dama aislado de las blancas	Pion Dame blanc isolé	Weißer isolierter Damenbauer	Pedone di donna Bianco isolato	Белые изолированны королевской пешкой
+OprepThemeBIQP	Black Isolated Queen Pawn	Peón de dama aislado de las negras	Pion Dame noir isolé	Schwarzer isolierter Damenbauer	Pedone di donna Nero isolato	Чёрные изолированны королевской пешкой
+OprepThemeOpenCDE	Open c/d/e file	Columnas c/d/e abiertas	Colonne c/d/e ouverte	Offene c/d/e-Linie	Colonne c/d/e aperte	Открыты c/d/e вертикали
+OprepEndgames	Endgames	Finales	Finales	Endspiele	Finali	Эндшпили
+OprepReportGames	Report games	Informe de partidas	Les parties du rapport	Berichtspartien	Partite del rapporto	Отчётные партии
+OprepAllGames	All games	Todas las partidas	Toutes les parties	Alle Partien	tutte le partite	Все партии
+OprepTheoryTable	Theory Table	Tabla Teórica	Table de Théorie	Theorietabelle	Tabella della Teoria	Теоретическая таблица
+OprepMaxGames	Maximum games for statistics	Número máximo de juegos para estadísticas	Nombre maximum de parties pour statistiques	Maximum an Partien für Statistiken	Maximum games for statistics	Maximum games for statistics
+OprepViewHTML	View HTML	Ver HTML	Voir en HTML	Zeige HTML	Vedi HTML	Просмотр HTML
+OprepViewLaTeX	View LaTeX	Ver LaTeX	Voir en LaTeX	Zeige LaTeX	Vedi LaTeX	Просмотр LaTeX
+PReportTitle	Player Report	Informe del jugador	Rapport du joueur	Spielerbericht	Report sul giocatore	Отчёт по игроку
+PReportColorWhite	with the White pieces	con las piezas blancas	avec les Blancs pièces	mit den weißen Steinen	con i pezzi Bianchi	с Белыми фигурами
+PReportColorBlack	with the Black pieces	con las piezas negras	avec les Noirs pièces	mit den schwarzen Steinen	con i pezzi Neri	с Чёрными фигурами
+PReportBeginning	Beginning with	Empezando con	Commençant avec	Beginnt mit	Beginning with	Beginning with
+PReportMoves	after %s	%s después	après %s	nach %s	dopo %s	после %s
+PReportOpenings	Openings	Aperturas	Ouvertures	Eröffnungen	Aperture	Дебюты
+TrackerStat	Statistic	Estadística	Statistiques	Statistik	Statistiche	Статистика
+TrackerMoves	Moves	Movimientos	Coups	Züge	Mosse	Ходы
+SelectAllGames	All games	Todas las partidas de la base de datos	Toutes les parties de la base	Alle Partien in der Datenbank	Tutte le partite nel database	Все партии в базе данных
+SelectFilterGames	Filter games	Sólo las partidas filtradas	Seulement les parties du filtre	Nur Partien im Filter	Solo le partite nel filtro	Только фильтрованные партии
+SelectOlderGames	Only older games	Sólo partidas antiguas	Seulement les parties plus anciennes	Nur ältere Partien	Solo le partite piu' vecchie	Только партии старше
+TwinsCriteria	Twin Game Criteria	Criterios: Las partidas dobles deben tener...	Critère: Les doublons doivent avoir...	Kriterium: Dubletten müssen haben ...	Criteri: Partite doppie devono avere...	Критерий: дубликаты должны иметь...
+TwinsWhich	Examine All/Filter	Partidas a examinar	Parties à examiner	Überprüfe, welche Spiele	Esamina quali partite	Проверка какие партии
+TwinsColors	Same player colors	¿Jugadores con igual color?	Même couleurs de joueurs?	die gleichen Spielerfarben?	Stessi colori?	Игрок играет тем же цветом?
+TwinsEvent	Same event	¿Mismo evento?	Même évènement?	die gleiche Veranstaltung?	Stesso evento?	Тот же турнир?
+TwinsSite	Same site	¿Mismo sitio?	Même lieu?	den gleichen Ort?	Stesso sito?	То же место?
+TwinsRound	Same round	¿Misma ronda?	Même ronde?	die gleiche Runde?	Stesso turno?	Тот же раунд?
+TwinsYear	Same year	¿Mismo año?	Même année?	das gleiche Jahr?	Stesso anno?	Тот же год?
+TwinsMonth	Same month	¿Mismo mes?	Même mois?	den gleichen Monat?	Stesso mese?	Тот же месяц?
+TwinsDay	Same day	¿Mismo día?	Même jour?	den gleichen Tag?	Stesso giorno?	Тот же день?
+TwinsResult	Same result	¿Mismo resultado?	Même résultat?	das gleiche Ergebnis?	Stesso result?	Тот же результат?
+TwinsECO	Same ECO code	¿Mismo código ECO?	Même code ECO?	den gleichen ECO-Code?	Stesso codice ECO?	Тот же код ECO?
+TwinsMoves	Same moves	¿Mismos movimientos?	Mêmes coups?	die gleichen Züge?	Stesse mosse?	Те же ходы?
+TwinsPlayers	Player names	Comparando nombres de jugadores:	Comparaison des noms des joueurs:	Vergleich Spielernamen	Confronta i nomi dei giocatori:	Сравнить имена игроков:
+TwinsPlayersExact	Exact match	Encuentro exacto	Correspondance exacte	Exakte Treffer	Stretta uguaglianza	Полное совпадение
+TwinsPlayersPrefix	First four letters only	Sólo las primeras 4 letras	Les 4 premières lettres seules	Nur erste vier Buchstaben	Solo le prima 4 lettere	Только первые 4 буквы
+TwinsWhen	When deleting Twin Games	Cuando se borren partidas dobles	En effacant les doublons	Beim Löschen der Dubletten	Quando cancellare partite doppie	Когда удалены двойные партии
+TwinsUndelete	Undelete all games first	¿Quitar marcas de borrado primero?	Récupérer toutes les parties d'abord?	Zuerst alle Partien entlöschen?	Recupera prima tutte le partite?	Восстановить все партии сначала?
+TwinsDeleteWhich	Delete which game ?	Qué partida borrar:	Partie à effacer:	Welche Partie löschen:	Quale partita cancellare:	Удалить какую партию:
+TwinsDeleteShorter	Shorter game	Partida más corta	La partie la plus courte	Kürzere Partie	La partita pi� corta	Более короткая партия
+TwinsDeleteOlder	Lesser game number	Número de partida menor	La partie avec le plus petit numéro	Kleinere Partienummer	La partita inserita prima nel database	Меньший номер партии
+TwinsDeleteNewer	Greater game number	Número de partida mayor	La partie avec le plus grand numéro	Größere Partienummer	La partita inserita dopo nel database	Больший номер партии
+TwinsDelete	Delete games	Borrar partidas	Effacer les parties	Lösche Spiele	Cancella partite	Удалить партии
+NameEditType	Name Type to Edit	Tipo de nombre a editar	Taper le nom à éditer	Namen ändern von	Tipo di nome da editare	Тип имени для редактирования
+NameEditSelect	Games to Edit	Partidas a editar	Parties à éditer	Welche Spiele sollen geändert werden?	Partite da editare	Партии для редактирования
+NameEditReplace	Replace	Reemplazar	Remplacer	Ersetze	Sostituisci	Заменить
+NameEditWith	With	Con	avec	durch	con	с
+MatchPattern	Match Pattern	Patrón de coincidencia	Positions corespondantes	Regulären Ausdruck abgleichen	Match Pattern	Match Pattern
+Classify	Classify	Clasificar	Classer	Klassifiziere	Classifica	Классифицировать
+ClassifyWhich	ECO Classify	Clasificar por códigos ECO	Choix des parties à classer suivant ECO	ECO-klassifizieren	Quali partite classificare ECO	Партии с классифицированными ECO
+ClassifyCodes	ECO Codes to use	Código ECO a usar	Codes ECO à utiliser	Verwende	Codici ECO da usare	Коды ECO для использования
+ClassifyExtended	Scid extensions ("B12j", ...)	Extensiones Scid ("B12j", ...)	Extensions de Scid ("B12j", ...)	ECO-Codes mit Scid-Erweiterung ("B12j", ...)	estensioni Scid ("B12j", ...)	Расширения Scid ("B12j", ...)
+NameFile	Name file	Archivo de nombres	Fichier de noms	Namendatenbank	File di Nomi	Файл имён
+GameFile	Game file	Archivo de partidas	Fichier de parties	Partiendatenbank	File Partite	Файл партий
+Names	Names	Nombres	Noms	Namen	Nomi	Имена
+Unused	Unused	No usado	Non utilisé	Unbenutzt	Non usati	Не использовано
+SizeKb	Size (kb)	Tamaño (kb)	Taille (kb)	Größe (kB)	Dimensioni (kb)	Размер (КиБ)
+CurrentState	Current state	Estado actual	État courant	Momentaner Stand	Stato Attuale	Текущее состояние
+AfterCompaction	After compaction	Después de la compactación	Après compactage	nach Kompression	Dopo la compattazione	После сжатия
+CompactNames	Compact Name file	Compactar archivo de nombres	Compacter le fichier de noms	Komprimiere Namen	Compatta il file di nomi	Сжатый файл имён
+CompactGames	Compact Game file	Compactar archivo de partidas	Compacter le fichier de parties	Komprimiere Partien	Compatta il file di partite	Сжатый файл партий
+SortCriteria	Criteria	Criterio	Critère	Kriterium	Criteri	Критерий
+AddCriteria	Add criteria	Añadir criterio	Ajouter un critère	Füge Sortierkriterium hinzu	Aggiungi criteri	Добавить критерий
+CommonSorts	Common sorts	Ordenaciones comunes	Tris courants	Übliche Sortierkriterien	Ordinamenti Comuni	Общие сортировки
+Sort	Sort	Ordenar	Tri	Sortiere	Ordina	Сортировка
+ExportComments	Export comments?	¿Exportar comentarios?	Exporter les commentaires?	Kommentare exportieren?	Esporta commenti?	Экспортировать комментарии?
+ExportVariations	Export variations?	¿Exportar variaciones?	Exporter les variantes?	Varianten exportieren?	Esporta varianti?	Экспортировать варианты?
+IndentComments	Indent comments?	¿Sangrar comentarios?	Indenter les commentaires?	Kommentare einrücken?	Indenta commenti?	Комментарии с отступом?
+IndentVariations	Indent variations?	¿Sangrar variaciones?	Indenter les variantes?	Varianten einrücken?	Indenta varianti?	Варианты с отступом?
+ExportSymbolStyle	Symbolic annotation style:	Estilo de anotación simbólico:	Style d'annotation symbolique:	Symbolische Notation:	Stile annotazione simbolica:	Стиль символьной аннотации:
+ExportFlags	Export Scid Flags	Exportar Marcas de Scid	Exporter les drapeaux	Scid-Markierungen exportieren	Export Scid Flags	Export Scid Flags
+LoadGameNumber	Load Game number	Entra el número de la partida a cargar:	Entrer le numéro de la partie à charger:	Geben Sie die zu ladende Spielnr. ein:	Inserire il numero della partita da caricare:	Введите номер партии для загрузки:
+GotoMoveNumber	Goto Move number	Ir al movimiento número:	Aller au coup numéro:	Gehe zu Zugnr.:	Vai alla mossa numero:	Перейти к ходу номер:
+CopyGames	Copying games	Copiar partidas	Copier les parties	Kopiere Spiele	Copia partite	Скопировать партии
+CopyErr	Cannot copy games	No se pueden copiar las partidas	Ne peut copier les parties	Kann Spiele nicht kopieren	Impossibile copiare le partite	Не могу скопировать партии
+CopyErrSource	The source database	la base de datos fuente	la base source	Die Quelldatenbank	il database origine	исходная база данных
+CopyErrTarget	The target database	la base de datos de destino	la base destination	Die Zieldatenbank	il database destinazione	целевая база данных
+CopyErrReadOnly	is read-only	es sólo de lectura	est en lecture seule	ist schreibgeschützt	e' di sola lettura	только для чтения
+CopyErrNotOpen	is not open	no está abierta	n'est pas ouverte	ist nicht geöffnet	non e' aperto	не открыта
+LightSquares	Light squares	Casillas claras	Cases blanches	Helle Felder	Case chiare	Светлые поля
+DarkSquares	Dark squares	Casillas oscuras	Cases noires	Dunkle Felder	Case scure	Тёмные поля
+SelectedSquares	Selected	Casillas seleccionadas	Cases sélectionnées	Ausgewählte Felder	Case selezionate	Выбранные поля
+SelectedOutline	Selected Box	Caja seleccionada	Bordure case sélectionnée	Ausgewählte Box	Selected Box	Selected Box
+SuggestedSquares	Suggested	Sugeridas	Suggérées	Vorgeschlagen	Suggested	Suggested
+Grid	Grid	Cuadrícula	Grille	Gitter	Grid	Сетка
+Previous	Previous	Elección	Précédents	Vorherige	Previous	Назад
+WhitePieces	White pieces	Piezas blancas	Pièces blanches	Weiße Steine	Pezzi Bianchi	Белые фигуры
+BlackPieces	Black pieces	Piezas negras	Pièces noires	Schwarze Steine	Pezzi Neri	Чёрные фигуры
+WhiteBorder	White border	Borde blancas	Bordure des pièces blanches	Weiße Umrandung	Bordi del Bianco	Белые границы
+BlackBorder	Black border	Borde negras	Bordure des pièces noires	Schwarze Umrandung	Bordi del Nero	Чёрные границы
+ArrowMain	Arrow	Flecha línea principal	Flèche principale	Hauptpfeil	Arrow	Основная стрелка
+ArrowVar	Var Arrows	Flechas de variaciones	Flèches variantes	Variantenpfeil	Var Arrows	Стрелки вариантов
+ShowArrows	Show Arrows	Mostrar flechas	Montrer les flèches	Pfeile zeigen	Show Arrows	Show Arrows
+FindNovelty	Find Novelty	Encontrar novedad	Trouver la nouveauté	Finde Neuerung	Trova Novita'	Найти новинку
+Novelty	Novelty	Novedad	Nouveauté	Neuerung	Novita'	Новинка
+NoveltyInterrupt	Novelty search interrupted	Busqueda de novedades interrumpida	Recherche de nouveauté interrompue	Neuerungensuche abgebrochen	Ricerca novita' interrotta	Поиск новинки прерван
+Upgrading	Upgrading	Actualización	Mise à jour	Upgrading	Aggiornamento	Модернизация
+showblunderexists	show phalanx blunder	Mostrar metedura de pata	Montrer si erreur	Engine-Fehler anzeigen	mostra gli errori	показать существующие ошибки
+showblundervalue	show blunder value	Mostrar valor de la metedura de pata	Montrer la valeur de l'erreur	Fehlerwert anzeigen	mostra il valore dell'errore	показать вес ошибок
+showscore	show score	Mostrar marcador	Montrer score	Wert anzeigen	mostra il punteggio	показать счёт
+coachgame	coach game	Entrenador	Entrainement	Trainingspartie	partita con maestro	тренировочная партия
+configurecoachgame	Configure Tactical game	Configurar entrenador	Configurer une partie avec entraineur	Trainingspartie konfigurieren	configura la partita con maestro	Настроить тренировочную партию
+configuregame	Configure UCI game	Configuración de partida UCI	Configuration de partie	Spiel konfigurieren	Configurazione della partita	Настройка партии
+Phalanxengine	Phalanx engine	Motor Phalanx	moteur Phalanx	Phalanx-Engine	Motore Phalanx	Движок Phalanx
+Coachengine	Coach engine	Motor entrenador	entraineur	Trainings-Engine	Motore per il maestro	Движок тренера
+difficulty	difficulty	Dificultad	difficulté	Schwierigkeit	difficoltà	Сложность
+hard	hard	Duro	difficile	schwer	difficile	высокая
+easy	easy	Fácil	facile	leicht	facile	низкая
+Playwith	Play with	Juega con	Jouer avec	Spiel mit	Gioca con	Играть с
+white	white	blancas	blanc	Weiß	bianco	белые
+black	black	negras	noir	Schwarz	nero	чёрные
+both	both	ambos	les deux	beide	entrambi	оба
+Play	Play	Jugar	Jouer	Spielen	Gioca	Играть
+Noblunder	No blunder	Sin errores	Pas d'erreur	Kein Fehler	Nessun errore	Без ошибок
+blunder	blunder	Meteduras de pata	erreur	Fehler	errore	ошибка
+Noinfo	-- No info --	-- Sin información --	-- Pas d'info --	-- Keine Information --	-- Nessuna info --	-- Нет информации --
+limitanalysis	Coach's analysis time	Tiempo límite para análisis del motor	limiter le temps d'analyse	Analysezeit der Engine begrenzen	limita il tempo di analisi del motore	предельное время анализа движка
+seconds	seconds	segundos	secondes	Sekunden	secondi	секунд
+Abort	Abort	Abortar	Arrêter	Abbrechen	Annulla	Прервать
+Quit	Quit	Salir	Quitter	Beenden	Quit	Quit
+Resume	Resume	Reanudar	Reprendre	Fortfahren	Resume	Продолжить
+Restart	Restart	Reiniciar	Recommencer	Neustart	Restart	Перезапуск
+OutOfOpening	Out of opening	Fuera de apertura	Hors de l'ouverture	Ende der Eröffnung	Fuori dall'apertura	Выход из дебюта
+CoachIsWatching	Coach is watching	Entrenador	L'entraineur regarde	Trainer schaut zu	Il maestro stà osservando	Тренер наблюдает
+Ponder	Permanent thinking	Pensar siempre (el motor)	Réflexion permanente	Berechnen im Hintergrund	Analisi permanente	Постоянное размышление
+LimitELO	Limit ELO strength	Limitar fuerza ELO	Limiter force ELO	Stärke begrenzen (ELO)	Limit ELO strength	Предел рейтинга Эло
+Iresign	I resign	Yo abandono	J'abandonne	Ich gebe auf	Abbandono	Я сдаюсь
+EndOfVar	End of variation	Fin de la variante	Fin de variante	Variantenende	Fine della variante	Конец вариантов
+Openingtrainer	Opening Trainer	Entrenador de aperturas	Entrainement aux ouvertures	Eröffnungstrainer	Allenatore delle aperture	Тренер дебюта
+DisplayCM	Display candidate moves	Muestra posibles movimientos	Afficher les coups candidats	Kandidatenzüge anzeigen	Mostra le mosse candidate	Показать возможный ход
+DisplayCMValue	Display candidate moves value	Muestra valor de posibles movimientos	Afficher la valeur des coups candidats	Wert der Kandidatenzüge anzeigen	Mostra il valore delle mosse candidate	Показать вес возможного хода
+DisplayOpeningStats	Show statistics	Muestra estadísticas	Montrer statistiques	Statistik anzeigen	Mostra le statistiche	Показать статистику
+ShowReport	Show report	Muestra informe	Montrer rapport	Bericht anzeigen	Mostra il report	Показать отчёт
+NumberOfGoodMovesPlayed	good moves played	buenos movimientos jugados	bons coups joués	gute Züge gespielt	good moves played	сделаны хорошие ходы
+NumberOfDubiousMovesPlayed	dubious moves played	dudosos momientos jugados	coups douteux joués	zweischneidige Züge gespielt	dubious moves played	сделаны сомнительные ходы
+NumberOfTimesPositionEncountered	times position encountered	veces encontrada la posición	nombre de fois position rencontrée	Wiederholungen der Position	times position encountered	раз позиция встречается
+PlayerBestMove	Allow only best moves	Permite únicamente movimientos mejores	N'autoriser que les meilleurs coups	Nur beste Züge erlauben	Permetti solo le mosse migliori	Позволять только лучшие ходы
+OpponentBestMove	Opponent plays best moves	Oponente juega mejores movimientos	Ne jouer que les meilleurs coups	Gegner spielt besten Zug	L'avversario gioca le mosse migliori	Противник играет только лучшие ходы
+RemoveGames	Don't repeat a game	Don't repeat a game	Don't repeat a game	Eine Partie nicht wiederholen	Don't repeat a game	Don't repeat a game
+OnlyFlaggedLines	Only flagged lines	Sólo líneas marcadas	Seulement les lignes marquées	Nur markierte Linien	Solo linee tracciate	Только помеченные строки
+resetStats	Reset statistics	Reinicia estadísticas	Remettre à zéro les scores	Statistik zurücksetzen	Azzera le statistiche	Сбросить статистику
+Movesloaded	Moves loaded	Movimientos cargados	Coups lus	Züge geladen	Mosse lette	Ходы загружены
+PositionsNotPlayed	Positions not played	Posiciones no jugadas	Positions non jouées	nicht gespielte Stellungen	Posizioni non giocate	Позиция не игралась
+PositionsPlayed	Positions played	Posiciones jugadas	Positions jouées	gespielte Stellungen	Posizioni giocate	Позиция игралась
+Success	Success	Éxitos	Succès	Erfolgreich	Successo	Успех
+DubiousMoves	Dubious moves	Movimientos dudosos	Coups douteux	Zweifelhafte Züge	Mossa dubbia	Сомнительные ходы
+Repertoiretrainingconfiguration	Opening Trainer Configuration	Opening Trainer Configuration	Opening Trainer Configuration	Konfiguration Eröffnungstrainer	Opening Trainer Configuration	Opening Trainer Configuration
+Loadingrepertoire	Loading repertoire	Loading repertoire	Loading repertoire	Lade Repertoire	Loading repertoire	Loading repertoire
+Repertoirenotfound	Repertoire not found	Repertoire not found	Repertoire not found	Repertoire nicht gefunden	Repertoire not found	Repertoire not found
+NoRepertoireFound	No Repertoire Database found	No Repertoire Database found	No Repertoire Database found	Keine Repertoire-Datenbank gefunden	No Repertoire Database found	No Repertoire Database found
+Movenotinrepertoire	Move not in repertoire	Move not in repertoire	Move not in repertoire	Zug nicht im Repertoire	Move not in repertoire	Move not in repertoire
+PositionsInRepertoire	Positions in Repertoire	Positions in Repertoire	Positions in Repertoire	Stellungen im Repertoire	Positions in Repertoire	Positions in Repertoire
+OutOfRepertoire	Out of Repertoire	Out of Repertoire	Out of Repertoire	Außerhalb des Repertoires	Out of Repertoire	Out of Repertoire
+NextGame	Next Game	Next Game	Next Game	Nächste Partie	Next Game	Next Game
+ConfigureTactics	Select Puzzle	Configurar táctica	Configurer exercices tactiques	Taktik konfigurieren	Configura le tattiche	Настройка тактики
+ResetScores	Reset scores	Reiniciar marcadores (puntuaciones)	Remise à zéro des scores	Punkte zurücksetzen	Azzara i punteggi	Сброс счёта
+LoadingBase	Loading base	Cargando base	Chargement de la base	Lade Datenbank	Leggo il database	Загрузка базы
+Tactics	Tactics	Tácticas	Tactique	Taktik	Tattiche	Тактика
+ShowSolution	Show solution	Mostrar solución	Montrer la solution	Lösung zeigen	Mostra la soluzione	Показать решение
+Next	Next	Siguiente	Suivant	Nächste	Seguente	Следующий
+ResettingScore	Resetting score	Reiniciando marcador	Remise à zéro des scores	Punkte zurücksetzen	Azzero il punteggio	Сбросить счёт
+LoadingGame	Loading game	Cargando partida	Chargement partie	Lade Partie	Leggo la partita	Загрузка партии
+MateFound	Mate found	Mate encontrado	Mat trouvé	Matt gefunden	Scacco matto trovato	Поиск мата
+BestSolutionNotFound	Best solution not found.	¡NO fue encontrada la mejor solución!	Meilleur coup non trouvé !	Beste Lösung NICHT gefunden!	La migliore soluzione NON è stata trovata!	Лучшее решение НЕ найдено!
+MateNotFound	Mate not found	Mate no encontrado	Mat non trouvé	Matt nicht gefunden	Scacco matto non trovato	Мат не найден
+ShorterMateExists	Shorter mate exists	Esiste un mate más corto	Un mat plus rapide existe	Kürzeres Matt existiert	Essite uno scacco matto più breve	Кротчайший мат существует
+ScorePlayed	Score played	Marcador jugado	score coup joué	Bewertung gepielt	Punteggio giocato	Упражнение сыграно
+Expected	expected	Esperado	attendu	erwartet	atteso	ожидаемый
+ChooseTrainingBase	Choose Training Base	Elegir base de entrenamiento	Choisir la base d'exercices	Trainingsdatenbank auswählen	Scegli il database di allenamento	Выбор тренировочной базы
+Thinking	Thinking	Pensando	Calcul en cours	Denke...	Penso	Размышление
+AnalyzeDone	Analyze done	Análisis hecho	Analyse terminée	Analyse beendet	Analisi eseguita	Анализ закончен
+WinWonGame	Playout exercises	Gana la partida ganada	Terminer partie gagnée	Übungen zu Ende spielen	Vinci le partite vinte	Победа в выигрышной партии
+Lines	Lines	Líneas	Lignes	Variantenzahl	Linee	Планы
+ConfigureUCIengine	Configure Engine	Configurar motor	Configurer moteur UCI	UCI-Engine konfigurieren	Configura il motore UCI	Настройка UCI движка
+SpecificOpening	Specific opening	Apertura específica	Ouverture spécifique	Ausgewählte Eröffnung	Apertura Specifica	Особый дебют
+ImportECO	Import ECO	Importar ECO	Importer ECO	ECO importieren	Import ECO	Import ECO
+StartNewGame	Start new game	Empezar partida nueva	Nouvelle partie	Neue Partie	Start new game	Начать новую партию
+FixedLevel	Fixed level	Nivel fijado	Niveau fixe	Festgelegte Spielstärke	Fixed level	Фиксированный уровень
+Opening	Opening	Abriendo	Ouverture	Eröffnung	Opening	Дебют
+RandomLevel	Random level	Nivel aleatorio	Niveau aléatoire	Zufallsniveau	Livello casuale	Случайный уровень
+StartFromCurrentPosition	Start from current position	Empezar desde la posición actual	Jouer depuis la position actuelle	Von aktueller Position starten	Parti dalla posizione attuale	Начать с текущей позиции
+FixedDepth	Fixed depth	Profundidad fija	Profondeur fixe	Feste Tiefe	Profondità fissa	Фиксированная глубина
+Nodes	Nodes	Nodos	Noeuds	Knoten	Nodi	Узлы
+Depth	Depth	Profundidad	Profondeur	Tiefe	Profondità	Глубина
+Time	Time	Tiempo	Temps	Zeit	Tempo	Время
+Auto	Auto	Auto	Auto	Automatisch	Auto	Auto
+Score	Score	Puntuación	Score	Bewertung	Score	Score
+SecondsPerMove	Seconds per move	Segundos por movimiento	Secondes par coup	Sekunden pro Zug	Secondi per mossa	Секунд на ход
+DepthPerMove	Depth per move	Profundidad por movimiento	Profondeur par coup	Tiefe pro Zug	Depth per move	Depth per move
+MoveControl	Move Control	Movimiento del control	Type d'analyse	Zugkontrolle	Move Control	Move Control
+TimeLabel	Time per move	Tiempo por movimiento	Time per move	Zeit pro Zug	Time per move	Время на ход
+AddVars	Add Variations	Añadir las variaciones	Ajouter les variantes	Varianten hinzufügen	Add Variations	Add Variations
+AddScores	Add Score	Añadir valoración o puntuación	Additionner scores	Bewertung hinzufügen	Add Score	Add Score
+Engine	Engine	Motor	Moteur	Engine	Engine	Движок
+TimeMode	Time mode	Modo de tiempo	Mode de réflexion	Zeitmodus	Time mode	Режим времени
+TimeBonus	Time + bonus	Tiempo + bonus	Temps + bonus	Zeit + Bonus	Tempo + bonus	Время + премия
+TimeMin	min	min	min	min	min	Мин
+TimeSec	sec	seg	sec	s	sec	с
+AllExercisesDone	All exercises done	Todos los ejercicio hechos	Tous les exercices sont faits	Alle Übungen gemacht	Tutti gli esercizi eseguiti	Все задания выполнены
+MoveOutOfBook	Move out of book	Movimiento fuera del libro	Coup hors bibliothèque d'ouverture	Zug nicht mehr im Buch	Mossa fuori dal libro	Двигаться не по книге
+LastBookMove	Last book move	Último movimiento del libro	Dernier coup de la bibliothèque d'ouverture	Letzter Buchzug	Ultima mossa del libro	Ход из последней книги
+AnnotateSeveralGames	Batch annotate	Anotar las partidas	Annotater plusieurs parties	Kommentiere mehrere Partien	Annota più partite	Аннотировать несколько партий
+FindOpeningErrors	Opening errors only	Solo errores de apertura en los primeros	Chercher les erreurs d'ouverture	Eröffnungsfehler finden	Trova errori dell'apertura	Поиск ошибок дебюта
+MarkTacticalExercises	Mark tactical exercises	Marca ejercicios tácticos	Marquer exercices tactiques	Taktische Übungen markieren	Mark tactical exercises	Пометить тактические задания
+UseBook	Use book	Usar libro de aperturas (Book)	Utiliser bibliothèque	Buch benutzen	Usa il libro	Использовать книгу
+MultiPV	Multiple variations	Variantes múltiples	Nombre de variantes	Mehrvariantenmodus	Varianti multiple	Множество вариантов
+Hash	Hash memory	Memoria Hash	Mémoire	Hash-Speicher	Memoria Hash	Хешировать память
+OwnBook	Use engine book	Usar libro (book) del motor	Utiliser bibliothèque propre	Engine-Buch verwenden	Use il libro del motore	Использовать книгу движка
+BookFile	Opening book	Libro de aperturas	Bibliothèque d'ouverture	Eröffnungsbuch	Libro delle aperture	Открытые книги
+AnnotateVariations	Process variations	Procesar variantes	Annotater les variantes	Varianten kommentieren	Annota le varianti	Комментировать варианты
+ShortAnnotations	Short annotations	Anotaciones cortas	Annotations courtes	Kurze Kommentare	Annotazione breve	Показать комментарии
+addAnnotatorTag	Add annotator tag	Añadir etiqueta de anotador	Ajouter Annotateur	Kommentarmarkierung hinzufügen	Aggiungi il tag dell'annotazione	Добавить тег аннотирующего
+AddScoreToShortAnnotations	Add score to annotations	Añadir puntuación para anotaciones cortas	Ajouter score aux annotations courtes	Bewertung hinzufügen	Aggiungi il punteggio alle annotazioni brevi	Добавить счёт в короткие аннотации
+Export	Export	Exportar	Exporter	Export	Esporta	Экспорт
+BookPartiallyLoaded	Book partially loaded	Libro parcialmente cargado	Bibliothèque chargée en partie	Buch teilweise geladen	Libro caricato parzialmente	Книга частично загружена
+AddLine	Add Line	Añadir línea	Ajouter ligne	Zugfolge hinzufügen	Add Line	Add Line
+RemLine	Remove Line	Eliminar línea	Enlever ligne	Zugfolge entfernen	Remove Line	Remove Line
+Calvar	Calculation of variations	Cálculo de variantes	Calcul de variantes	Training: Variantenberechnung	Calcolo delle varianti	Расчёт вариантов
+ConfigureCalvar	Configuration	Configuración	Configuration	Konfiguration	Configurazione	Настройки
+Reti	Reti	Apertura Reti	Reti	Reti	Reti	Дебют Рети
+English	English	Apertura inglesa	Anglaise	Englische Eröffnung	Inglese	Английское начало
+d4Nf6Miscellaneous	1.d4 Nf6 Miscellaneous	1.d4 Cf6 variadas	1.d4 Cf6 divers	1. d4 Nf6 Verschiedene	1.d4 Nf6 Vario	Различные 1.d4 Nf6
+Trompowsky	Trompowsky	Apertura Trompowsky	Trompowsky	Trompowsky	Trompowsky	Атака Тромповского
+Budapest	Budapest	Gambito Budapest	Budapest	Budapest	Budapest	Будапештский гамбит
+OldIndian	Old Indian	Defensa India Antigua	Vieille Indienne	Altindische Verteidigung	Vecchia Indiana	Староиндийская защита
+BenkoGambit	Benko Gambit	Gambinko	Gambit Benko	Benkö-Gambit	Gambetto Benko	Гамбит Бенко
+ModernBenoni	Modern Benoni	Defensa Benoni Moderna	Benoni Moderne	Moderne/Benoni-Verteidigung	Moderna Benoni	Защита Модерн-Бенони
+DutchDefence	Dutch Defence	Defensa Holandesa	Défense hollandaise	Holländische Verteidigung	Difesa Olandese	Голландская защита
+Scandinavian	Scandinavian	Defensa Escandinava	Scandinave	Skandinavische Verteidigung	Scandinava	Скандинавская защита
+AlekhineDefence	Alekhine Defence	Defensa Alekhine	Défense Alekhine	Aljechin-Verteidigung	Difesa Alekhine	Защита Алёхина
+Pirc	Pirc	Defensa Pirc	Pirc	Pirc-Verteidigung	Pirc	Защита Пирца-Уфимцева
+CaroKann	Caro-Kann	Defensa Caro-Kann	Caro-Kann	Caro-Kann	Caro-Kann	Защита Каро-Канн
+CaroKannAdvance	Caro-Kann Advance	Defensa Caro-Kann, Variante del Avance	Caro-Kann Avance	Caro-Kann Vorstoßvariante	Caro-Kann Avanzata	Расширенная защита Каро-Канн
+Sicilian	Sicilian	Defensa Siciliana	Sicilienne	Sizilianisch	Siciliana	Сицилианская защита
+SicilianAlapin	Sicilian Alapin	Defensa Siciliana, Variante Alapin	Sicilienne Alapin	Sizilianisch, Alapin-Variante	Siciliana Alapin	Сицилианская защита, Вариант Алапина
+SicilianClosed	Sicilian Closed	Defensa Siciliana, Variante Cerrada	Sicilienne fermée	Geschlossene Sizilianische Verteidigung	Siciliana Chiusa	Сицилианская защита, Закрытый вариант
+SicilianRauzer	Sicilian Rauzer	Defensa Siciliana, Variante Rauzer	Sicilienne Rauzer	Sizilianisch, Rauser-Angriff	Siciliana Rauzer	Сицилианская защита, Атака Раузера
+SicilianDragon	Sicilian Dragon	Defensa Siciliana, Variante del Dragon	Sicilienne Dragon	Sizilianisch, Drachenvariante	Siciliana Dragone	Сицилианская защита, Вариант дракона
+SicilianScheveningen	Sicilian Scheveningen	Defensa Siciliana, Variante Scheveningen	Sicilienne Scheveningen	Sizilianisch, Scheveningen	Siciliana Scheveningen	Сицилианская защита, Шевенингенский вариант
+SicilianNajdorf	Sicilian Najdorf	Defensa Siciliana, Variante Najdorf	Sicilienne Najdorf	Sizilianisch, Najdorf	Siciliana Najdorf	Сицилианская защита, Вариант Найдорфа
+OpenGame	Open Game	Apertura Abierta	Partie ouverte	Offene Spiele	Partita Aperta	Открытая партия
+Vienna	Vienna	Apertura Vienesa	Viennoise	Wiener Verteidigung	Vienna	Венская партия
+KingsGambit	King's Gambit	Gambito de Rey	Gambit Roi	Königsgambit	Gambetto di Re	Королевский гамбит
+RussianGame	Russian Game	Partida Rusa	Petroff	Russische Verteidigung	Partita Russa	Русская партия
+ItalianTwoKnights	Italian/Two Knights	Apertura Italiana, Variante de los Dos Caballos	Italienne/Deux cavaliers	Italienische Eröffnung	Italiana/Due Cavalli	Итальянская партия/Два коня
+Spanish	Spanish	Apertura Española	Espagnole	Spanische Partie	Spagnola	Испанская партии
+SpanishExchange	Spanish Exchange	Apertura Española, Variante del cambio	Espagnole échange	Spanisch, Abtauschvariante	Spagnola Cambio	Испанская партия, Разменный вариант
+SpanishOpen	Spanish Open	Apertura Española	Espagnole ouverte	Spanisch, offene Systeme	Spagnola Aperta	Испанская партия, Открытый вариант
+SpanishClosed	Spanish Closed	Apertura Española, Variante Cerrada	Espagnole fermée	Spanisch, geschlossene Systeme	Spagnola Chiusa	Испанская партия, Закрытый вариант
+FrenchDefence	French Defence	Defensa Francesa	Défense française	Französische Verteidigung	Difesa Francese	Французская защита
+FrenchAdvance	French Advance	Defensa Francesa, Variante del Avance	Défense française Avance	Französisch, Vorstoßvariante	Francese Avanzata	Французская защита, Продвинутый вариант
+FrenchTarrasch	French Tarrasch	Defensa Francesa, Variante Tarrasch	Défense française Tarrasch	Französisch, Tarrasch	Francese Tarrasch	Французская защита, Система Тарраша
+FrenchWinawer	French Winawer	Defensa Francesa, Variante Winawer	Défense française Winawer	Französisch, Winawer	Francese Winawer	Французская защита, Вариант Винавера
+FrenchExchange	French Exchange	Defensa Francesa, Variante del cambio	Défense française Echange	Französisch, Abtauschvariante	Francese Cambio	Французская защита, Разменный вариант
+QueensPawn	Queen's Pawn	Apertura de Peón de Dama	Pion Dame	Damenbauernspiel	Pedone di Donna	Дебют ферзевых пешек
+Slav	Slav	Defensa Eslava	Slave	Slawisch	Slava	Славянская защита
+QGA	QGA	Gambito de Dama Aceptado	GD Accepté	Angenommenes Damengambit	Gambetto di Donna Acettato	Принятый ферзевый гамбит
+QGD	QGD	Gambito de Dama Declinado	GD Décliné	Abgelehntes Damengambit	Gambetto di Donna Rifiutato	Отказанный ферзевый гамбит
+QGDExchange	QGD Exchange	Gambito de Dama Declinado, Variante del Cambio	GD Echange	Abgelehntes Damengambit, Abtauschvariante	Gambetto di Donna Rifiutato Cambio	Отказанный ферзевый гамбит, Разменная система
+SemiSlav	Semi-Slav	Defensa Semi-Eslava del Gambito de Dama Declinado	Semi-Slave	Semi-Slawisch	Semi-Slava	Отказанный ферзевый гамбит, Славянская защита
+QGDwithBg5	QGD with Bg5	Gambito de Dama Declinado con Ag5	GD décliné avec Fg5	Abgelehntes Damengambit mit Lg5	Gambetto di Donna Rifiutato con Ag5	Отказанный ферзевый гамбит с Bg5
+QGDOrthodox	QGD Orthodox	Gambido de Dama Declinado,  Defensa Ortodoxa	GD décliné Orthodoxe	Abgelehntes Damengambit, orthodoxe Variante	Gambetto di Donna Rifiutato Ortodossa	Отказанный ферзевый гамбит, Ортодоксальная защита
+Grunfeld	Grünfeld	Defensa Grünfeld	Grünfeld	Grünfeld-Verteidigung	Grunfeld	Грюнфельд
+GrunfeldExchange	Grünfeld Exchange	Variante del cambio de la Defensa Grünfeld	Grünfeld Echange	Grünfeld, Abtauschvariante	Grunfeld Cambio	Размен Грюнфельда
+GrunfeldRussian	Grünfeld Russian	Variante Rusa de la Defensa Grünfeld	Grünfeld Russe	Grünfeld-Verteidigung, Russische Variante	Grunfeld Russa	Вариант Грюнфельда русской партии
+Catalan	Catalan	Catalana	Catalane	Katalanische Verteidigung	Catalana	Каталонское начало
+CatalanOpen	Catalan Open	Apertura Catalana	Catalane Ouverte	Katalanisch, offen	Catalana Aperta	Каталонское начало, Открытый вариант
+CatalanClosed	Catalan Closed	Apertura Catalana, Variante Cerrada	Catalane Fermée	Katalanisch, geschlossen	Catalana Chiusa	Каталонское начало, Открытый вариант
+QueensIndian	Queen's Indian	Defensa India de Dama	Ouest indienne	Damenindische Verteidigung	Indiana di Donna	Новоиндийская защита
+NimzoIndian	Nimzo-Indian	Apertura Nimzo-India	Nimzo-Indienne	Nimzoindische Verteidigung	Nimzo-Indiana	Новоиндийская защита, Вариант Нимцовича
+NimzoIndianClassical	Nimzo-Indian Classical	Apertura Nimzo-India Clásica	Nimzo-Indienne Classique	Nimzoindisch, klassische Variante	Nimzo-Indiana Classica	Новоиндийская защита, Классический вариант Нимцовича
+NimzoIndianRubinstein	Nimzo-Indian Rubinstein	Variante Rubinstein de la Nimzo-India	Nimzo-Indienne Rubinstein	Nimzoindisch, Rubinstein	Nimzo-Indian Rubinstein	Новоиндийская защита, Система Рубинштейна
+KingsIndian	King's Indian	India de Rey	Est-indienne	Königsindische Verteidigung	Indiana di Re	Староиндийская защита
+KingsIndianSamisch	King's Indian Sämisch	Ataque Sämish de la India de Rey	Est-indienne Sämisch	Königsindisch, Sämisch	Indiana di Re Samisch	Староиндийская защита, Система Земиша
+KingsIndianMainLine	King's Indian Main Line	Línea Principal India de Rey	Est-indienne ligne principale	Königsindisch, Hauptvariante	Indiana di Re Liena Principale	Староиндийская защита, Штыковой удар
+ConfigureFics	Configure FICS	Configurar FICS	Configurer FICS	FICS Konfigurieren	Configure FICS	Настройки FICS
+FICSLogin	Login	Autentificar	Login	Anmeldung	Login	Вход
+FICSGuest	Login as Guest	Autentificación como invitado	Login comme invité	Gastanmeldung	Login as Guest	Гостевой вход
+FICSServerPort	Server port	Puerto del servidor	Port du serveur	Serverport	Server port	Порт сервера
+FICSServerAddress	IP Address	Dirección IP	Adresse IP	IP-Adresse	IP Address	IP адрес
+FICSRefresh	Refresh	Refrescar	Rafraîchir	Aktualisieren	Refresh	Обновить
+FICSTimeseal	Timeseal	Timeseal	Timeseal	Timeseal	Timeseal	Timeseal
+FICSTimesealPort	Timeseal port	Puerto Timeseal	Port Timeseal	Timeseal Port	Timeseal port	Функция Timeseal
+FICSSilence	Console filter	Silencio	Silence	Konsolenfilter	Console filter	Фильтр консоли
+FICSOffers	Offers	Ofertas	Offres	Angebot	Offers	Предложения
+FICSMakeOffer	Make Offer	Hacer oferta	Faire une Offre	Angebot machen	Make Offer	Make Offer
+FICSGames	Games	Partidas	Parties	Partien	Games	Партии
+FICSFindOpponent	Find Opponent	Buscar oponente	Trouver adversaire	Gegner suchen	Find opponent	Поиск соперника
+FICSTakeback	Takeback	Retrocede	Reprendre un coup	Zurücknehmen	Takeback	Отменить 1 ход
+FICSTakeback2	Takeback 2	Retrocede 2	Rependre deux coups	Zwei zurücknehmen	Takeback 2	Отменить 2 хода
+FICSInitTime	Time (min)	Tiempo inicial (min)	Temps initial (min)	Zeit (min)	Time (min)	Начальное время (мин)
+FICSIncrement	Increment (sec)	Incremento (seg)	Incrément (sec)	Inkrement (s)	Increment (sec)	Приращение (с)
+FICSRatedGame	Rated Game	Partida valorada	Partie classée	Wertungspartie	Rated Game	Рейтинговая партия
+FICSAutoColour	Automatic	automático	automatique	automatisch	Automatic	автоматически
+FICSManualConfirm	Confirm manually	confirma manualmente	accepter manuellement	Manuell bestätigen	Confirm manually	подтверждение вручную
+FICSFilterFormula	Filter with formula	Filtrar con fórmula	Filtrer avec formule	Filterformel anwenden	Filter with formula	Фильтровать по формуле
+FICSIssueSeek	Issue seek	Panel de retos	Envoyer seek	Partie anbieten	Issue seek	Выдать поиск
+FICSAccept	Accept	aceptar	accepter	Annehmen	Accept	принять
+FICSDecline	Decline	rechazar	refuser	Ablehnen	Decline	отклонить
+FICSColour	Color	Color	Couleur	Seite wählen:	Colour	Цвета
+FICSSend	Send	enviar	envoyer	Senden	Send	послать
+FICSConnect	Connect	Conectar	Connecter	Verbinden	Connect	Соединение
+FICSShouts	Shouts	Gritos	Cris	Rufe	Shouts	Объявления
+FICSTells	Tells	Decir	Dire	Mitteilungen	Tells	Запросы
+FICSOpponent	Opponent Info	Información del oponente	Informations de l'adversaire	Gegnerinformationen	Opponent Info	Информация о сопернике
+FICSInfo	Info	Información	Informations	Information	Info	Информация
+FICSDraw	Offer Draw	Ofrecer tablas	Proposer la nulle	Remis anbieten	Offer Draw	Запросить ничью
+FICSRematch	Rematch	Revancha	Revanche	Revanche	Rematch	Переигровка
+FICSQuit	Quit FICS	Salir	Quitter	FICS beenden	Quit FICS	Покинуть FICS
+FICSCensor	Censor	Censurar	Censurer	Zensor	Censor	Censor
+TourConfigure	Configure Tournament	Configure Tournament	Configure Tournament	Turnier konfigurieren	Configure Tournament	Configure Tournament
+TourEngineNum	Number of Engines	Number of Engines	Number of Engines	Anzahl Engines	Number of Engines	Number of Engines
+TourName	Tournament Name	Tournament Name	Tournament Name	Turniername	Tournament Name	Tournament Name
+TourRounds	Number of Rounds	Number of Rounds	Number of Rounds	Anzahl Runden	Number of Rounds	Number of Rounds
+TourControl	Time Control is per	Time Control is per	Time Control is per	Zeitkontrolle ist pro	Time Control is per	Time Control is per
+TourPer	Time per Move	Time per Move	Time per Move	Zeit pro Zug	Time per Move	Time per Move
+TourPer2	Time per game (seconds)	Time per game (seconds)	Time per game (seconds)	Zeit pro Partie (Sekunden)	Time per game (seconds)	Time per game (seconds)
+TourClocks	Show Clocks	Show Clocks	Show Clocks	Zeige Uhren	Show Clocks	Show Clocks
+TourAnimate	Animate Moves	Animate Moves	Animate Moves	Züge animieren	Animate Moves	Animate Moves
+TourComments	Engine Scores as Comments	Engine Scores as Comments	Engine Scores as Comments	Engine-Bewertungen als Kommentare	Engine Scores as Comments	Engine Scores as Comments
+TourShed	Game Scheduling	Game Scheduling	Game Scheduling	Partieplanung	Game Scheduling	Game Scheduling
+TourPause	Pause	Pause	Pause	Pause	Pause	Pause
+TourEnd	End Comp	End Comp	End Comp	Ende Computer	End Comp	End Comp
+TourWinner	Winner(s)	Winner(s)	Winner(s)	Gewinner	Winner(s)	Winner(s)
+TourGame	Game	Game	Game	Partie	Game	Game
+TourMove	Move	Move	Move	Zug	Move	Move
+TourBase	Base	Base	Base	Basis	Base	Base
+TourInc	Inc	Inc	Inc	Ink	Inc	Inc
+TourSecs	secs	secs	secs	Sek	secs	secs
+CCDlgConfigureWindowTitle	Configure Correspondence Chess	Configurar ajedrez por correo	Configurer échecs par correspondance	Einstellungen für Fernschach	Configura Scacchi per Corrispondenza	Настройка шахмат по переписке
+CCDlgCGeneraloptions	General Options	Opciones generales	Options générales	Allgemeine Einstellungen	Opzioni generali	Основные настройки
+CCDlgDefaultDB	Default Database:	Base por defecto:	Base par défaut:	Standarddatenbank:	Database di Default:	База данных по-умолчанию:
+CCDlgInbox	Inbox (path):	Entrante (Carpeta):	Réception (chemin):	Posteingang (Pfad):	Posta in Arrivo (percorso):	Входящие (путь):
+CCDlgOutbox	Outbox (path):	Saliente (carpeta):	Envoi (chemin):	Postausgang (Pfad):	Posta in Uscita (percorso):	Исходящие (путь):
+CCDlgXfcc	Xfcc Configuration:	Configuración Xfcc:	Configuration Xfcc:	Xfcc-Einstellungen:	Configurazione di Xfcc:	Конфигурация Xfcc:
+CCDlgFetchTool	Fetch Tool:	Herramienta de traer:	Outil de réception:	Hilfsprogramm zum Abholen:	Strumento per la scansione:	Инструмент для приёма партий:
+CCDlgSendTool	Send Tool:	Herramienta de envío:	Outil d'envoi:	Hilfsprogramm zum Senden:	Strumento per l'invio:	Инструмент для отправки партий:
+CCDlgEmailCommunication	eMail Communication	Comunicación email	Communication eMail	E-Mail-Kommunikation	Comunicazione via eMail	Передача по электронной почте
+CCDlgMailPrg	Mail program:	Programa de correo:	Programme de mail:	E-Mail-Programm:	Programma di posta:	Почтовая программа:
+CCDlgBCCAddr	(B)CC Address:	(B)CC Dirección:	Addresse de copie:	Adresse für Ausgangskopie:	Indirizzo (B)CC:	Адрес (B)CC:
+CCDlgMailerMode	Mode:	Modo:	Mode:	Modus:	Modo:	Режим:
+CCDlgMailUrlEg	e.g. Evolution	p.e. Evolution	p.e. Evolution	z.B. Evolution	p.e. Evolution	например, Evolution
+CCDlgClawsEg	e.g Sylpheed Claws	p.e. Sylpheed Claws	p.e Sylpheed Claws	z.B. Sylpheed Claws	p.e Sylpheed Claws	например, Sylpheed Claws
+CCDlgmailxEg	e.g. mailx, mutt, nail...	p.e. mailx, mutt, nail...	p.e. mailx, mutt, nail...	z.B. mailx, mutt, nail...	p.e. mailx, mutt, nail...	например, mailx, mutt, nail...
+CCDlgAttachementPar	Attachment parameter:	Parámetro Adjunto (Attachment):	Attachement:	Parameter für Anhang:	Parametro per l'allegato:	Параметр вложения:
+CCDlgInternalXfcc	Use internal Xfcc support	Usar soporte interno Xfcc	Utiliser Xfcc interne	Interne Xfcc-Unterstützung verwenden	Usa il supporto interno per Xfcc	Использовать встроенную поддержку Xfcc
+CCDlgConfirmXfcc	Confirm moves	Confirmar jugadas	Confirmer coups	Züge bestätigen	Confirm moves	Подтвердить ходы
+CCDlgSubjectPar	Subject parameter:	Parámetro Sujeto (Subject):	Objet:	Parameter für Betreff:	Parametro per l'oggetto:	Параметр темы:
+CCDlgDeleteBoxes	Empty In-/Outbox	Vaciar Entrante/Saliente	Vider boîtes	Leeren des Postein- und Ausgangs	Empty In-/Outbox	Очистить Входящие/Исходящие
+CCDlgConfirmMove	Confirm move	Confirmar jugada	Confirmer coup	Zug bestätigen	Confirm move	Подтвердить ход
+CCDlgDBGameToLong	Inconsistent Mainline	Línea principal inconsistente	Ligne principale incohérente	Inkonsistente Hauptvariante	Inconsistent Mainline	Противоречивый главный план
+CCDlgStartEmail	Start new eMail game	Empezar nueva partida por email	Commencer nouvelle partie par eMail	Neue E-Mail-Partie	Avvia una nuova partita tramite eMail	Начать новую партию по почте
+CCDlgYourName	Your Name:	Tu nombre:	Votre nom:	Ihr Name:	Il tuo nome:	Ваше имя:
+CCDlgYourMail	Your eMail Address:	Tu dirección email:	Votre adresse mail:	Ihre E-Mail-Adresse:	Il tuo indirizzo eMail:	Ваш адрес электронной почты:
+CCDlgOpponentName	Opponents Name:	Nombre de oponente:	Nom adversaire:	Name des Gegners:	Nome dell'avversario:	Имя соперника:
+CCDlgOpponentMail	Opponents eMail Address:	Dirección email de oponente:	Adresse eMail adversaire:	E-Mail-Adresse des Gegners:	Indirizzo eMail dell'avversario:	Адрес электронной почты соперника:
+CCDlgGameID	Game ID (unique):	Partida ID (único):	Identifiant Partie (unique):	Partiekennung (eineindeutig):	ID (univoco) della partita:	Идентификатор партии (уникальный):
+CCDlgTitNoOutbox	Scid: Correspondence Chess Outbox	Scid: Salida del correo de ajedrez	Scid: Boîte d'envoi	Scid: Fernschach Postausgang	Scid: Posta in uscita del gioco per corrispondenza	Scid: Исходящие шахмат по переписке
+CCDlgTitNoInbox	Scid: Correspondence Chess Inbox	Scid: Entrada del correo de ajedrez	Scid: Boîte de réception	Scid: Fernschach Posteingang	Scid: Posta in arrivo del gioco per corrispondenza	Scid: Входящие шахмат по переписке
+CCErrInboxDir	Correspondence Chess inbox directory:	Carpeta de entrada del correo de ajedrez (Entrante):	Répertoire de la boîte de réception:	Der Posteingang für Fernschachpartien unter:	Directory della posta in arrivo:	Папка Входящие партий в шахматы по переписке:
+CCErrOutboxDir	Correspondence Chess outbox directory:	Carpeta de salida del correo de ajedrez (Saliente):	Répertoire de la boîte d'envoi:	Der Postausgang für Fernschachpartien unter:	Directory della posta in uscita:	Папка Исходящие партий в шахматы по переписке:
+CCDlgTitNoCCDB	Scid: No Correspondence Database	Scid: No es una base de ajedrez por correo	Scid: pas de base par correspondance	Scid: Keine Fernschachdatenbank	Scid: Nessun database per il gioco per corrispondenza	Scid: Нет базы данных переписки
+CCPrevBtn	Goto previous game	Ir a partida anterior	Aller à la partie précédente	Vorhergehende Partie	Goto previous game	Перейти к предыдущей партии
+CCNextBtn	Goto next game	Ir a partida siguiente	Aller à la partie suivante	Nächste Partie	Goto next game	Перейти к следующей партии
+CCSendBtn	Send move	Enviar movimiento	Envoyer coup	Zug versenden	Send move	Послать ход
+CCEmptyBtn	Empty In- and Outbox	Correos entrante y saliente vacíos	Vider les boîtes d'envoi et de réception	Postein- und -ausgang leeren	Empty In- and Outbox	Отчистить папки Входящих и Исходящих
+CCDlgServerName	Server Name	Nombre del servidor	Nom serveur:	Servername:	Server Name:	Имя сервера:
+CCDlgLoginName	Login Name	Nombre de usuario	Login:	Anmeldename:	Login Name:	Логин:
+CCDlgPassword	Password	Contraseña	Mot de passe:	Paßwort:	Password:	Пароль:
+CCDlgURL	Xfcc-URL	Xfcc-URL	Xfcc-URL:	Xfcc-URL:	Xfcc-URL:	Адрес Xfcc:
+CCDlgRatingType	Rating Type	Tipo de puntuación (Rating)	Type classement:	Wertungszahl:	Rating Type:	Тип рейтинга:
+CCDlgDuplicateGame	Non-unique game ID	El ID de la partida no es único	Identifiant de partie non-unique	Nichteindeutige Partie	Non-unique game ID	Не уникальный ID партии
+CCDlgSortOption	Sorting:	Ordenando:	Tri:	Sortierung:	Sorting:	Сортировка:
+CCOrderMyTimeTxt	My Clock	Mi reloj	Ma pendule	Eigene Bedenkzeit	My Clock	Мои часы
+CCOrderStartDate	Start date	Empezar fecha	Date de départ	Startdatum	Start date	Начальная дата
+CCOrderOppTimeTxt	Opponents Clock	Reloj de los oponentes	Pendule adversaire	Gegnerische Bedenkzeit	Opponents Clock	Часы соперника
+CCDlgConfigRelay	Observe games	Configurar observaciones ICCF	Configurer observations ICCF	Partien auf iccf-webchess beobachten	Configure ICCF observations	Настройка наблюдения ICCF
+ExtHWConfigConnection	Configure External Hardware	Configurar tablero externo	Configurer hardware extérieur	Hardware konfigurieren	Configure external hardware	Настройка внешнего оборудования
+ExtHWPort	Port	Puerto	Port	Schnittstelle	Port	Порт
+ExtHWEngineCmd	Engine command	Comando del motor	Commande du moteur	Engine-Kommando	Engine command	Команда движка
+ExtHWEngineParam	Engine parameter	Parámetro del motor	Paramètre du moteur	Engine-Parameter	Engine parameter	Параметры движка
+ExtHWHardware	Hardware	Tablero	Hardware	Hardware	Hardware	Оборудование
+ExtHWNovag	Novag Citrine	Novag Citrine	Novag Citrine	Novag Citrine	Novag Citrine	Шахматный компьютер Novag Citrine
+ExtHWInputEngine	Input Engine	Tablero (Ext)	Autre périphérique	Input Engine	Input Engine	Входной движок
+ExtHWNoBoard	No board	Sin tablero	Pas de plateau	Kein Brett verbunden	No board	Нет доски
+IEConsole	Input Engine Console	Consola tablero (Ext)	Console périphérique	Konsole Input Engine	Input Engine Console	Консоль входного движка
+IESending	Moves sent for	Movimientos enviados por	Les coups ont été envoyés par	Sende Züge für	Moves sent for	Послать ходы в
+IESynchronise	Synchronise	Sincronizar	Synchroniser	Synchronisieren	Synchronise	Синхронизировать
+IERotate	Rotate	Rotar	Retourner	Brett drehen	Rotate	Вращать
+DoneWithPosition	Done with position	Hecho con la posición	Position terminée	Stellungsanalyse beendet	Posizione conclusa	Закончено с позицией
+Board	Board	Tablero	Echiquier	Brett	Board	Доска
+showGameInfo	Show game info	Mostrar información de la partida	Montrer le panneau d'info	Partieinformationen anzeigen	Show game info	Показать информацию о партии
+autoResizeBoard	Automatic resize of board	Tamaño automático del tablero	Redimensionnement automatique	Brettgröße automatisch berechnen	Automatic resize of board	Автоматически изменять размер доски
+DockTop	Move to top	Mover arriba	Déplacer en haut	Nach oben	Move to top	Двигаться вверх
+DockBottom	Move to bottom	Mover abajo	Déplacer en bas	Nach unten	Move to bottom	Двигаться вниз
+DockLeft	Move to left	Mover a la izquierda	Déplacer à gauche	Nach links	Move to left	Двигаться влево
+DockRight	Move to right	Mover a la derecha	Déplacer à droite	Nach rechts	Move to right	Двигаться вправо
+Undock	Undock	Ventana flotante	Détacher	Fenster befreien	Undock	Расстыковать
+ChangeIcon	Change icon	Cambiar icono	Changer icone	Symbol ändern	Change icon	Сменить иконку...
+More	More	Más	Plus...	Mehr	More	More
+EmptyUriList	Drop content is empty.	Descartar. Contenido está vacío.	Le contenu déposé est vide.	Der Drop-Inhalt ist leer.	Gli archivi trascinati sono vuoti.	Принятое содержимое пусто.
+PasteAnal	Paste Analysis	Pegar análisis	Coller l'analyse	Analyse einfügen	Paste Analysis	Paste Analysis
+SortOpcodes	Sort Opcodes	Ordenar códigos de operación	Tri des Opcodes	Opcodes sortieren	Sort Opcodes	Sort Opcodes
+AddPosition	Add Position	Añadir posición	Ajout d'une position	Stellung hinzufügen	Add Position	Add Position
+FindPos	Find Deepest Game Position	Encuentra la posición de juego más profunda	Recherche position profonde	Tiefste Partiestellung finden	Find Deepest Game Position	Find Deepest Game Position
+AnalPosition	Analyze Positions	Analizar posiciones	Analyse des positions	Stellungen analysieren	Analyze Positions	Analyze Positions
+StripOpcodes	Strip Opcodes	Separa códigos de operación	Élimination des Opcodes	Opcodes entfernen	Strip Opcodes	Strip Opcodes
+CountBestMoves	Count Best Moves	Contar los mejores movimientos	Compteur des meilleurs déplacements	Beste Züge zählen	Count Best Moves	Count Best Moves

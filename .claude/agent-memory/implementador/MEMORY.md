@@ -32,3 +32,4 @@
 - [EPD window app lessons](epd-window-app-lessons.md) — M7-5b: sort_cmp/strip da pgn, fixtures in-crate, sync do tabuleiro, Preferences em Box
 - [Opening report GUI lessons](opening-report-gui-lessons.md) — M7-2c: Key typed=None vacuo, TargetNotVisible, contar Action::Widget, camada+cache no sync
 - [Crash FailPoint lessons](crash-failpoint-lessons.md) — M7-1a2/M7-3a fixes: kill mode, stale sn4 frequencies, sink-triggered intrusion tests
+- [Distribution Linux lessons](distribution-linux-lessons.md) — M9-4: bash tilde, glibc of build host, ring SHA-256, no mksquashfs/dpkg-deb

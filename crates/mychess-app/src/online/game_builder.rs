@@ -197,6 +197,10 @@ pub struct OnlineGame {
     pub wtakeback: bool,
     /// Black proposes a takeback.
     pub btakeback: bool,
+    /// The Arena tournament the game belongs to (spec m8-13, D3916): no
+    /// abort, no takeback and no rematch, and the `Event` tag names it
+    /// (section 5.5).
+    pub tournament: Option<String>,
 }
 
 /// Plays `tokens` from `start`.
@@ -279,6 +283,13 @@ impl OnlineGame {
             bdraw: false,
             wtakeback: false,
             btakeback: false,
+            // Only an id of eight alphanumerics is kept: it goes into a tag
+            // and into a comparison, never into a URL built here.
+            tournament: full
+                .tournament_id
+                .as_deref()
+                .filter(|t| t.len() == 8 && t.bytes().all(|b| b.is_ascii_alphanumeric()))
+                .map(str::to_owned),
         };
         game.apply_state(&full.state)
             .map_err(|_| StartError::BadPosition)?;
@@ -487,6 +498,12 @@ impl OnlineGame {
         }
     }
 
+    /// Whether the game belongs to an Arena tournament (D3917).
+    #[must_use]
+    pub fn is_tournament(&self) -> bool {
+        self.tournament.is_some()
+    }
+
     /// The time control as `600+5` (seconds).
     pub fn time_control(&self) -> Option<String> {
         self.clock
@@ -521,11 +538,16 @@ impl OnlineGame {
             (Some((y, m, d)), Some(format!("{hh:02}:{mm:02}:{ss:02}")))
         });
         let tags = game.tags_mut();
-        tags.event = format!(
-            "{} {} game",
-            if self.rated { "Rated" } else { "Casual" },
-            self.speed
-        );
+        let rated = if self.rated { "Rated" } else { "Casual" };
+        // A tournament game names the tournament instead of "game" (spec
+        // m8-13, section 5.5, D3972).
+        tags.event = match &self.tournament {
+            Some(id) => format!(
+                "{rated} {} tournament https://lichess.org/tournament/{id}",
+                self.speed
+            ),
+            None => format!("{rated} {} game", self.speed),
+        };
         tags.site = format!("{SITE_PREFIX}{}", self.id);
         "-".clone_into(&mut tags.round);
         if let Some((y, m, d)) = date {

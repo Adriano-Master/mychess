@@ -469,14 +469,14 @@ fn the_box_stays_inside_the_window(#[case] width: f32, #[case] height: f32, #[ca
 
 fn preferences(language: LanguagePref, theme: ThemePref) -> AppMessage {
     AppMessage::PreferencesLoaded(LoadedPreferences {
-        prefs: Preferences {
+        prefs: Box::new(Preferences {
             general: General {
                 language,
                 theme,
                 ..General::default()
             },
             ..Preferences::default()
-        },
+        }),
         issues: Vec::new(),
     })
 }

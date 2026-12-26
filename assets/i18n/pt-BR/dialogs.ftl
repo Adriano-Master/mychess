@@ -149,3 +149,7 @@ export-games-notice-stopped-appended = { $count ->
    *[other] Exportação interrompida: { $count } partidas já tinham sido acrescentadas ao arquivo
 }
 export-games-notice-nothing = Nenhuma partida para exportar: nada foi gravado
+
+dialog-layout-overwrite-title = Substituir o layout
+dialog-layout-overwrite-message = O { $name } já tem um arranjo. Substituir?
+dialog-layout-overwrite-yes = Substituir

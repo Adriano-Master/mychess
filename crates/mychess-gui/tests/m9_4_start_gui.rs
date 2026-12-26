@@ -204,3 +204,92 @@ fn start_notices_are_translated_with_their_path() {
         }
     }
 }
+
+/// The welcome after the folders were prepared, with the engine offer.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+fn prepared_welcome(dir: &std::path::Path, language: &str) -> Shell {
+    use mychess_app::start::{FolderReport, StartEffect};
+    let mut shell = Shell::new(Some(dir.join("preferences.toml")));
+    let mut effects = Vec::new();
+    for message in [
+        AppMessage::Startup,
+        AppMessage::Start(StartMessage::Configure(Box::new(info(Some(
+            dir.join("MyChess"),
+        ))))),
+        AppMessage::PreferencesLoaded(load_preferences(&format!(
+            "[general]\nlanguage = \"{language}\"\n"
+        ))),
+    ] {
+        effects.extend(mychess_app::update(&mut shell.app, message));
+    }
+    let request = effects
+        .iter()
+        .find_map(|e| match e {
+            mychess_app::Effect::Start(StartEffect::PrepareFolder { request, .. }) => {
+                Some(*request)
+            }
+            _ => None,
+        })
+        .expect("the folders are prepared by an effect");
+    let report = FolderReport {
+        root: dir.join("MyChess"),
+        created: Vec::new(),
+        existing: Vec::new(),
+        problems: Vec::new(),
+        engines: Vec::new(),
+        seeds: mychess_app::seed::SeedReport::default(),
+    };
+    drop(mychess_app::update(
+        &mut shell.app,
+        AppMessage::Start(StartMessage::Prepared {
+            request,
+            report: Box::new(report),
+        }),
+    ));
+    drop(shell.update(Message::Ui(UiMessage::CloseTabMenu)));
+    shell
+}
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[test]
+fn the_welcome_offers_the_engine_with_size_source_and_license_and_downloads_nothing() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let shell = prepared_welcome(dir.path(), "en-US");
+    assert!(has_text(&shell, "Download Stockfish"));
+    // Nothing runs until the button is pressed.
+    assert!(shell.app.start().engine_download().is_none());
+}
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[test]
+fn the_offer_names_the_size_the_host_and_the_license() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let shell = prepared_welcome(dir.path(), "en-US");
+    // One long text: it must carry the size, the host, the license and the
+    // promise that nothing is downloaded by itself.
+    assert!(has_text(
+        &shell,
+        "Stockfish 19 is not installed. You can download it now: 81 MB to download (103 MB on disk) from github.com. Stockfish is free software (GPL-3.0-or-later) by The Stockfish developers. Nothing is downloaded unless you press the button, and the file is checked against a fixed SHA-256 before it is used. MyChess works without it and you can use any other engine."
+    ));
+}
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[test]
+fn pressing_the_button_starts_the_download_and_shows_the_cancel() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let mut shell = prepared_welcome(dir.path(), "pt-BR");
+    assert!(has_text(&shell, "Baixar o Stockfish"));
+    drop(mychess_app::update(
+        &mut shell.app,
+        AppMessage::Start(StartMessage::DownloadEngine),
+    ));
+    drop(shell.update(Message::Ui(UiMessage::CloseTabMenu)));
+    assert!(
+        shell
+            .app
+            .start()
+            .engine_download()
+            .is_some_and(mychess_app::start::EngineDownloadState::is_running)
+    );
+    assert!(has_text(&shell, "Cancelar"));
+}

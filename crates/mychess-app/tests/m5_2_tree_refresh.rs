@@ -611,7 +611,14 @@ fn a_change_between_the_two_passes_drops_the_slow_pass_of_the_old_position() {
     let answer = rig.run_job(first.remove(0));
     let mut queue: VecDeque<Effect> = rig.raw(answer).into();
     // Whatever follows, drain it: the final table is for the cursor.
+    let mut steps = 0_usize;
     while let Some(effect) = queue.pop_front() {
+        steps += 1;
+        assert!(
+            steps <= 5_000,
+            "the queue did not settle after 5000 steps: `update` and its \
+             effects are in a cycle (last: {effect:?})"
+        );
         let answer = rig.perform(effect);
         queue.extend(rig.raw(answer));
     }

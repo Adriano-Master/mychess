@@ -56,6 +56,15 @@ fn the_online_table_round_trips_without_a_token() {
         save_to: SaveTo::Nowhere,
         token_store: TokenStorePref::File,
         base_url: "http://127.0.0.1:9".to_owned(),
+        arena_time_secs: 300,
+        arena_increment_secs: 5,
+        arena_minutes: 90,
+        arena_wait_minutes: 10,
+        arena_rated: true,
+        arena_berserkable: false,
+        arena_streakable: false,
+        arena_join_on_create: false,
+        arena_tournament_scope: false,
     };
     let text = render_preferences(&prefs);
     assert!(text.contains("[online]"), "{text}");

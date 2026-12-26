@@ -9,21 +9,23 @@
 
 use fluent_bundle::FluentArgs;
 use iced::Element;
-use iced::widget::{button, text};
+use iced::widget::{button, text, text_input};
 use mychess_app::{CopyPrompt, CopyScope, DiscardChoice, OverwriteReason};
 
 use crate::app_api;
 use crate::i18n::I18n;
 use crate::shell::{Message, Shell};
 use crate::widgets::modal::{Card, modal};
-use crate::windows::dialog_ui::ActiveDialog;
+use crate::windows::dialog_ui::{
+    ActiveDialog, DialogMessage, LAYOUT_RENAME_FIELD_ID, LayoutRenameDraft,
+};
 use crate::windows::mask::dialogs as mask_dialogs;
 use crate::windows::{
-    annotate_dialog, appearance_view, book_panel, bookmark_editor, eco_browser, eco_dialogs,
-    engine_editor, engine_options, engines_dialog, export_games_dialog, game_chooser, goto_move,
-    header_dialog, import_file_dialog, merge_dialog, online_dialog, paste_pgn, play_dialog,
-    play_panel, prompts, report_dialog, setup_board, status_bar, tournament_dialog,
-    variation_picker,
+    annotate_dialog, appearance_view, arena_create, arena_dialog, book_panel, bookmark_editor,
+    eco_browser, eco_dialogs, engine_editor, engine_options, engines_dialog, export_games_dialog,
+    game_chooser, goto_move, header_dialog, import_file_dialog, merge_dialog, online_dialog,
+    paste_pgn, play_dialog, play_panel, prompts, report_dialog, setup_board, status_bar,
+    tournament_dialog, variation_picker,
 };
 
 /// Id of the "save changes?" box.
@@ -32,6 +34,10 @@ pub const DISCARD_BOX_ID: &str = "discard-prompt";
 pub const OVERWRITE_BOX_ID: &str = "overwrite-prompt";
 /// Id of the "copy games?" box.
 pub const COPY_BOX_ID: &str = "copy-games-prompt";
+/// Id of the "replace the arrangement of the slot?" box (spec M9-8).
+pub const LAYOUT_OVERWRITE_BOX_ID: &str = "layout-overwrite-prompt";
+/// Id of the "name of layout N" box.
+pub const LAYOUT_RENAME_BOX_ID: &str = "layout-rename-box";
 
 fn answer_button<'a>(label: String, message: Message, is_default: bool) -> Element<'a, Message> {
     let button = button(text(label)).on_press(message);
@@ -114,6 +120,62 @@ fn overwrite_box<'a>(
     })
 }
 
+/// The "replace the arrangement of layout N?" box: Replace or Cancel (spec
+/// M9-8 Q5, provisional: the Scid replaces without asking).
+fn layout_overwrite_box<'a>(i18n: &I18n, slot: u8, name: &str) -> Element<'a, Message> {
+    let mut args = FluentArgs::new();
+    args.set("slot", i64::from(slot));
+    args.set("name", name);
+    modal(Card {
+        id: LAYOUT_OVERWRITE_BOX_ID,
+        title: i18n.tr("dialog-layout-overwrite-title"),
+        body: text(i18n.tr_args("dialog-layout-overwrite-message", &args)).into(),
+        buttons: vec![
+            answer_button(
+                i18n.tr("dialog-layout-overwrite-yes"),
+                Message::Ui(crate::shell::UiMessage::AnswerLayoutOverwrite(true)),
+                false,
+            ),
+            answer_button(
+                i18n.tr("dialog-cancel"),
+                Message::Ui(crate::shell::UiMessage::AnswerLayoutOverwrite(false)),
+                true,
+            ),
+        ],
+        width: 480.0,
+    })
+}
+
+/// The "name of layout N" box: a field with the current name, OK or Cancel
+/// (spec M9-8, slice c). An empty name goes back to the default label.
+fn layout_rename_box<'a>(i18n: &I18n, draft: &LayoutRenameDraft) -> Element<'a, Message> {
+    let mut args = FluentArgs::new();
+    args.set("n", i64::from(draft.slot));
+    let field = text_input("", &draft.text)
+        .id(LAYOUT_RENAME_FIELD_ID)
+        .on_input(|t| Message::Dialog(DialogMessage::LayoutRenameEdited(t)))
+        .on_submit(Message::Dialog(DialogMessage::LayoutRenameSubmit))
+        .padding(5);
+    modal(Card {
+        id: LAYOUT_RENAME_BOX_ID,
+        title: i18n.tr_args("layout-rename-title", &args),
+        body: field.into(),
+        buttons: vec![
+            answer_button(
+                i18n.tr("dialog-cancel"),
+                Message::Dialog(DialogMessage::CloseLayoutRename),
+                false,
+            ),
+            answer_button(
+                i18n.tr("dialog-ok"),
+                Message::Dialog(DialogMessage::LayoutRenameSubmit),
+                true,
+            ),
+        ],
+        width: 420.0,
+    })
+}
+
 /// The "copy N games from X to Y?" box (Scid `copyFilter`): Copy or Cancel.
 fn copy_box<'a>(i18n: &I18n, prompt: &CopyPrompt) -> Element<'a, Message> {
     let mut args = FluentArgs::new();
@@ -166,6 +228,15 @@ pub fn view(shell: &Shell) -> Option<Element<'_, Message>> {
             Some(overwrite_box(i18n, &name, prompt.games, prompt.reason))
         }
         ActiveDialog::CopyGames => app_api::copy_prompt(app).map(|p| copy_box(i18n, p)),
+        ActiveDialog::LayoutOverwrite => {
+            let slot = ui.layout_overwrite?;
+            let name = crate::windows::menu_bar::layout_slot_label(app, i18n, slot);
+            Some(layout_overwrite_box(i18n, slot, &name))
+        }
+        ActiveDialog::LayoutRename => ui
+            .layout_rename
+            .as_ref()
+            .map(|draft| layout_rename_box(i18n, draft)),
         ActiveDialog::Prompt => {
             app_api::session_prompt(app).map(|p| prompts::view(p, i18n, ui.dont_ask))
         }
@@ -230,6 +301,14 @@ pub fn view(shell: &Shell) -> Option<Element<'_, Message>> {
             .online
             .confirm
             .map(|kind| online_dialog::confirm(kind, i18n)),
+        ActiveDialog::ArenaCreate => Some(arena_create::create(app, &ui.arena, i18n)),
+        ActiveDialog::ArenaCreated => Some(arena_create::created(app, i18n)),
+        ActiveDialog::ArenaOpen => Some(arena_dialog::open(app, &ui.arena, i18n)),
+        ActiveDialog::ArenaPassword => Some(arena_dialog::password(app, &ui.arena, i18n)),
+        ActiveDialog::ArenaConfirm => ui
+            .arena
+            .confirm
+            .map(|kind| arena_dialog::confirm(kind, i18n)),
         ActiveDialog::FicsConfirm => Some(crate::windows::fics_dialog::confirm_resign(i18n)),
         ActiveDialog::Engines => engines_dialog::view_with(
             app,
@@ -274,9 +353,13 @@ pub fn view(shell: &Shell) -> Option<Element<'_, Message>> {
                 window,
             )
         }),
-        ActiveDialog::PlayerInfo => app
-            .player_info_view()
-            .map(|v| crate::windows::player_tools::info_view::view(&v, i18n, window)),
+        ActiveDialog::PlayerInfo => app.player_info_view().map(|v| {
+            let photo = v
+                .photo
+                .as_ref()
+                .and_then(|photo| shell.ui.photos.get(&photo.bytes));
+            crate::windows::player_tools::info_view::view(&v, photo, i18n, window)
+        }),
         ActiveDialog::SpellCheck => app.spell_view().map(|v| {
             crate::windows::player_tools::spell_view::check_view(&ui.player_tools, &v, i18n, window)
         }),
@@ -285,6 +368,14 @@ pub fn view(shell: &Shell) -> Option<Element<'_, Message>> {
             .map(|v| crate::windows::player_tools::spell_view::add_elo_view(&v, i18n, window)),
         ActiveDialog::AdvancedSearch => app.advanced_search_view().map(|view| {
             crate::windows::advanced_search_dialog::view(&ui.advanced, &view, i18n, window.height)
+        }),
+        ActiveDialog::HeaderSearch => app.header_search_view().map(|view| {
+            crate::windows::header_search_dialog::view(
+                &ui.header_search,
+                &view,
+                i18n,
+                window.height,
+            )
         }),
         ActiveDialog::PatternSearch => app.pattern_search_view().map(|view| {
             crate::windows::pattern_search_dialog::view(&ui.pattern, &view, i18n, window.height)

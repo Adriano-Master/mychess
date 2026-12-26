@@ -22,8 +22,9 @@ use crate::error::RequestId;
 use crate::export_docs::{
     ConfirmNeeded, ConfirmPrompt, CsvHeaders, ExportAssets, ExportConfirmView, ExportDocsJob,
     ExportDocsMessage, ExportDocsView, ExportEdit, ExportFormat, ExportImageView, ExportPrefs,
-    ImageFailure, ImageJob, ImageOutcome, ImageStep, ImageStepView, ImageWindow, MAX_DIAGRAM_PX,
-    MAX_PER_FILE, TemplateKind, fix_destination_ext,
+    ExportTemplateView, ImageFailure, ImageJob, ImageOutcome, ImageStep, ImageStepView,
+    ImageWindow, LIST_PREVIEW_LINES, ListPreviewState, MAX_DIAGRAM_PX, MAX_PER_FILE, TemplateKind,
+    fix_destination_ext,
 };
 use crate::flow::AppNotice;
 use crate::games_export::{
@@ -152,6 +153,19 @@ impl AppState {
             ExportDocsMessage::Edit(edit) => self.export_edit(edit, effects),
             ExportDocsMessage::Confirm(yes) => self.export_confirm(yes, effects),
             ExportDocsMessage::OpenImage => self.export_image_open(effects),
+            ExportDocsMessage::ListPreview { request, lines } => {
+                let state = &mut self.export_docs.list_preview;
+                if state.request == Some(request) {
+                    state.request = None;
+                    state.lines = lines;
+                }
+            }
+            ExportDocsMessage::OpenTemplate(format) => {
+                if !self.modal_open() {
+                    self.export_docs.template = Some(format);
+                }
+            }
+            ExportDocsMessage::CloseTemplate => self.export_docs.template = None,
             ExportDocsMessage::ImageSave => self.export_image_save(effects),
             ExportDocsMessage::ImageClose => {
                 // While the file is written only the answer closes it.
@@ -173,6 +187,66 @@ impl AppState {
                 }
             }
         }
+    }
+
+    /// Asks for the preview of the game list when what it shows changed: the
+    /// format, or the first games of the scope (D3719: the file is made by
+    /// the same function). An older answer is dropped (D3728).
+    pub(crate) fn export_list_preview(&mut self, effects: &mut Vec<Effect>) {
+        let wanted = self.export_list_preview_key();
+        let state = &mut self.export_docs.list_preview;
+        let Some((format, numbers, source)) = wanted else {
+            *state = ListPreviewState::default();
+            return;
+        };
+        let key = (format.clone(), numbers.clone());
+        if state.key.as_ref() == Some(&key) {
+            return;
+        }
+        state.key = Some(key);
+        state.lines.clear();
+        if numbers.is_empty() || !mychess_db::export::game_list::format_has_fields(&format) {
+            state.request = None;
+            return;
+        }
+        let request = self.new_request();
+        self.export_docs.list_preview.request = Some(request);
+        effects.push(Effect::ExportListPreview {
+            request,
+            source,
+            numbers,
+            format,
+        });
+    }
+
+    /// The format, the first games and the database of the preview, when
+    /// the dialog is open on the game list.
+    fn export_list_preview_key(&self) -> Option<(String, Vec<u32>, SharedSource)> {
+        if self.prefs.export_docs.format != ExportFormat::List {
+            return None;
+        }
+        let window = self.games_export.window.as_ref()?;
+        let slot = self.bases.slot(self.bases.current())?;
+        let mut numbers: Vec<u32> = match window.draft.scope {
+            ExportScope::All => (0..slot
+                .total()
+                .min(u32::try_from(LIST_PREVIEW_LINES).unwrap_or(5)))
+                .collect(),
+            ExportScope::Filter => slot.filter.iter_games().take(LIST_PREVIEW_LINES).collect(),
+            ExportScope::Selection => {
+                let mut all: Vec<u32> = slot.list.selection.iter().copied().collect();
+                all.sort_unstable();
+                all.truncate(LIST_PREVIEW_LINES);
+                all
+            }
+            ExportScope::Current => Vec::new(),
+        };
+        numbers.dedup();
+        Some((
+            self.prefs.export_docs.list_format.clone(),
+            numbers,
+            slot.source.clone(),
+        ))
     }
 
     /// Applies one change to the preferences and saves them. While the file
@@ -259,7 +333,13 @@ impl AppState {
             self.export_image_preview(effects);
             return;
         }
-        if !self.export_options_open() {
+        // The window of the document text edits its texts without the
+        // dialog of the export.
+        let template_edit = matches!(
+            edit,
+            ExportEdit::Template(..) | ExportEdit::ResetTemplate(_)
+        ) && self.export_docs.template.is_some();
+        if !template_edit && !self.export_options_open() {
             return;
         }
         self.export_change(edit, effects);
@@ -437,6 +517,10 @@ impl AppState {
         ExportDocsView {
             prefs: &self.prefs.export_docs,
             has_assets: self.export_docs.assets.is_some(),
+            list_preview: &self.export_docs.list_preview.lines,
+            list_format_ok: mychess_db::export::game_list::format_has_fields(
+                &self.prefs.export_docs.list_format,
+            ),
             confirm: self
                 .export_docs
                 .confirm
@@ -447,6 +531,24 @@ impl AppState {
                     files: &prompt.needed.files,
                 }),
         }
+    }
+
+    /// What the window of the document template shows, if it is open.
+    pub fn export_template_view(&self) -> Option<ExportTemplateView<'_>> {
+        let format = self.export_docs.template?;
+        let prefs = &*self.prefs.export_docs;
+        let (start, end) = format.kinds();
+        let text = |kind| match kind {
+            TemplateKind::HtmlStart => prefs.html_start.as_str(),
+            TemplateKind::HtmlEnd => prefs.html_end.as_str(),
+            TemplateKind::LatexStart => prefs.latex_start.as_str(),
+            _ => prefs.latex_end.as_str(),
+        };
+        Some(ExportTemplateView {
+            format,
+            start: (start, text(start)),
+            end: (end, text(end)),
+        })
     }
 
     /// What the window of the board image shows, if it is open.

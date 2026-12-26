@@ -86,6 +86,30 @@ impl Shell {
         self.app.export_image_view().is_some()
     }
 
+    /// Whether the window of the document text covers the main window.
+    pub(super) fn export_template_layer_open(&self) -> bool {
+        self.app.export_template_view().is_some()
+    }
+
+    /// A key while the document text window is open: Esc closes it; the
+    /// keys of the program window act (Enter belongs to the editors).
+    pub(super) fn export_template_key(
+        &mut self,
+        input: &KeyInput,
+        text_focused: bool,
+    ) -> Task<Message> {
+        use mychess_app::{Action, Key, Modifiers, NamedKey};
+        if (input.key, input.modifiers) == (Key::Named(NamedKey::Escape), Modifiers::NONE) {
+            return self.dispatch(AppMessage::ExportDocs(
+                mychess_app::ExportDocsMessage::CloseTemplate,
+            ));
+        }
+        match self.app.shortcuts.lookup_in(input, text_focused) {
+            Some(action @ (Action::Quit | Action::FullScreen)) => self.run_action(action),
+            _ => Task::none(),
+        }
+    }
+
     /// Gives the application the assets of the piece set and the theme in
     /// use (when they change) and redraws the preview of the image window.
     pub(super) fn sync_export(&mut self) {
@@ -99,6 +123,8 @@ impl Shell {
         }
         let view = self.app.export_image_view();
         self.ui.dialogs.export_image.sync_preview(view.as_ref());
+        let template = self.app.export_template_view();
+        self.ui.dialogs.export_template.sync(template.as_ref());
     }
 
     /// A key while the image window is open: Esc closes (or answers "no"),

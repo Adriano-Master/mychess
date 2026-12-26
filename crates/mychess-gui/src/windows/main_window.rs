@@ -4,9 +4,9 @@ use iced::widget::{button, column, container, pane_grid, stack, text};
 use iced::{Element, Length};
 
 use super::{
-    analysis, annotate_dialog, book_panel, browser, dialogs, game_list, graph, menu_bar, notation,
-    notation_panel, online_panel, pane_tabs, panes, report_panel, ribbon, status_bar,
-    tablebase_panel, tournament_panel, tree,
+    analysis, annotate_dialog, arena_panel, book_panel, browser, dialogs, game_list, graph,
+    menu_bar, notation, notation_panel, online_panel, pane_tabs, panes, report_panel, ribbon,
+    status_bar, tablebase_panel, tournament_panel, tree,
 };
 use super::{crosstable_panel, epd, filter_stats_panel, ptracker_panel, rating_panel};
 use crate::app_api;
@@ -74,6 +74,7 @@ fn grid(shell: &Shell) -> Element<'_, Message> {
                 "pane-bar-piece-tracker",
             ),
             PaneKind::Epd => bar_if(shell, with_bar, epd::view(shell), "pane-bar-epd"),
+            PaneKind::Arena => bar_if(shell, with_bar, arena_panel::view(shell), "pane-bar-arena"),
             PaneKind::Tournament => bar_if(
                 shell,
                 with_bar,
@@ -199,6 +200,7 @@ fn opening_bar(shell: &Shell) -> Option<status_bar::OpeningBar> {
             )),
         })
         .or_else(|| tournament_panel::status_progress(shell))
+        .or_else(|| spelling_load_bar(shell))
         .or_else(|| {
             app_api::base_opening(&shell.app).map(|(name, fraction)| status_bar::OpeningBar {
                 text: status_bar::opening_text(&shell.i18n, &name, fraction),
@@ -218,6 +220,23 @@ fn opening_bar(shell: &Shell) -> Option<status_bar::OpeningBar> {
                 cancel: Message::PlayUi(crate::windows::play_dialog::PlayUiMessage::Quit),
             })
         })
+}
+
+/// The read of the spelling file the user asked for (menu or reload): there
+/// may be no window open, so it goes in the status bar, with a stop button.
+/// The silent load of the start-up shows nothing.
+fn spelling_load_bar(shell: &Shell) -> Option<status_bar::OpeningBar> {
+    let (done, total) = shell.app.spelling_load_progress()?;
+    #[allow(clippy::cast_precision_loss)] // a progress bar needs no precision
+    let fraction = (total > 0).then(|| (done as f32 / total as f32).clamp(0.0, 1.0));
+    Some(status_bar::OpeningBar {
+        text: shell.i18n.tr("spell-reading"),
+        fraction,
+        cancel_label: shell.i18n.tr("dialog-cancel"),
+        cancel: Message::App(mychess_app::Message::Spelling(
+            mychess_app::SpellingMessage::CancelLoad,
+        )),
+    })
 }
 
 /// The whole window.
@@ -292,6 +311,10 @@ pub fn view(shell: &Shell) -> Element<'_, Message> {
     }
     // The window of the board image (spec M7-4c).
     if let Some(card) = super::export_image::layer(shell) {
+        layers = layers.push(card);
+    }
+    // The window of the document text (spec M7-4d).
+    if let Some(card) = super::export_template_dialog::layer(shell) {
         layers = layers.push(card);
     }
     // The manual (spec M9-5) is above the report and below the dialogs.

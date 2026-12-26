@@ -34,6 +34,7 @@ pub fn account() -> AccountView {
         title: None,
         ratings: vec![("rapid".to_owned(), 1800, false)],
         can_challenge: true,
+        can_tournament: true,
     }
 }
 

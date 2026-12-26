@@ -72,6 +72,22 @@ impl AppState {
         self.player_info.refresh.progress()
     }
 
+    /// The photo on show in the open window, borrowed (nothing is cloned).
+    ///
+    /// Same filter as [`Self::player_info_view`]: only the result computed
+    /// for the name currently typed counts. The front-end calls this after
+    /// every `update` to follow the photo, so it must stay cheap.
+    pub fn player_info_photo(&self) -> Option<&crate::player_info_ui::PlayerPhoto> {
+        let ui = &self.player_info;
+        if !ui.open {
+            return None;
+        }
+        ui.shown
+            .as_ref()
+            .filter(|s| s.key.name == ui.name)
+            .and_then(|s| s.done.photo.as_ref())
+    }
+
     /// The window, when open.
     pub fn player_info_view(&self) -> Option<PlayerInfoView> {
         let ui = &self.player_info;

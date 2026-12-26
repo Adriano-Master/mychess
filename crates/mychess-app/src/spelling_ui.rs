@@ -279,6 +279,24 @@ impl SpellingUi {
         self.load.is_some()
     }
 
+    /// The fingerprint of the loaded checker of players, `0` when no file is
+    /// loaded (a real fingerprint is never 0).
+    pub fn player_fingerprint(&self) -> u64 {
+        self.set.as_ref().map_or(0, |set| {
+            set.checker(mychess_db::si4::NameKind::Player).fingerprint()
+        })
+    }
+
+    /// The progress of the read of the file (bytes done and total) of a load
+    /// the user can see; `None` when idle or when the load is the silent one
+    /// of the start-up.
+    pub fn load_progress(&self) -> Option<(u64, u64)> {
+        self.load
+            .as_ref()
+            .filter(|l| !l.quiet)
+            .map(|l| l.run.control.progress())
+    }
+
     /// Stops what runs (the program is ending).
     pub(crate) fn cancel(&self) {
         let runs = [

@@ -50,6 +50,9 @@ pub struct FolderReport {
     pub problems: Vec<FolderProblem>,
     /// The engines found in `Engine/` (not probed).
     pub engines: Vec<FoundEngine>,
+    /// What the copy of the initial content did (empty when the package
+    /// carries none).
+    pub seeds: crate::seed::SeedReport,
 }
 
 impl FolderReport {
@@ -63,7 +66,7 @@ impl FolderReport {
 /// The subfolder `name` of `parent`: an existing directory whose name
 /// differs only in case (so `engine/` is reused and `Engine/` is not created
 /// beside it, D4001), else `parent/name`.
-fn child_dir(parent: &Path, name: &str) -> PathBuf {
+pub(crate) fn child_dir(parent: &Path, name: &str) -> PathBuf {
     if let Ok(entries) = std::fs::read_dir(parent) {
         let mut same: Vec<PathBuf> = entries
             .flatten()
@@ -120,6 +123,7 @@ pub fn prepare_user_folder(root: &Path) -> FolderReport {
         existing: Vec::new(),
         problems: Vec::new(),
         engines: Vec::new(),
+        seeds: crate::seed::SeedReport::default(),
     };
     if root.exists() && !root.is_dir() {
         report

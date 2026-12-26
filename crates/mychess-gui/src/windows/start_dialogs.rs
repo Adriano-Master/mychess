@@ -7,15 +7,16 @@
 //! `assets/i18n/*/start.ftl`.
 
 use fluent_bundle::FluentArgs;
-use iced::widget::{button, checkbox, column, row, text};
+use iced::widget::{button, checkbox, column, progress_bar, row, text};
 use iced::{Element, Length};
+use mychess_app::engine_download::{DownloadPhase, engine_source};
 use mychess_app::start::{
     FolderProblem, LayoutMode, StartMessage, StartNotice, TIP_COUNT, WelcomeState, tip_key,
 };
 use mychess_app::{AppState, Message as AppMessage};
 
 use crate::app_api;
-use crate::i18n::{I18n, LanguagePref};
+use crate::i18n::{I18n, LanguagePref, language_menu_key};
 use crate::shell::{Message, Shell};
 use crate::widgets::modal::{Card, modal};
 
@@ -103,15 +104,11 @@ fn language_choice<'a>(app: &AppState, i18n: &I18n) -> Element<'a, Message> {
             b.style(button::secondary)
         }
     };
-    row![
-        text(i18n.tr("start-welcome-language")),
-        choice(i18n.tr("menu-view-language-system"), LanguagePref::System),
-        choice(i18n.tr("menu-view-language-en-us"), LanguagePref::EnUs),
-        choice(i18n.tr("menu-view-language-pt-br"), LanguagePref::PtBr),
-    ]
-    .spacing(8)
-    .align_y(iced::Alignment::Center)
-    .into()
+    let mut buttons = row![text(i18n.tr("start-welcome-language"))];
+    for pref in LanguagePref::ALL {
+        buttons = buttons.push(choice(i18n.tr(language_menu_key(pref)), pref));
+    }
+    buttons.spacing(8).align_y(iced::Alignment::Center).into()
 }
 
 fn show_tip_box<'a>(app: &AppState, i18n: &I18n) -> Element<'a, Message> {
@@ -121,6 +118,97 @@ fn show_tip_box<'a>(app: &AppState, i18n: &I18n) -> Element<'a, Message> {
         .into()
 }
 
+const MB: f64 = 1_000_000.0;
+
+/// Megabytes as text, rounded (`81`), for the sizes in the messages.
+fn mb(bytes: u64) -> String {
+    #[allow(clippy::cast_precision_loss)]
+    let value = bytes as f64 / MB;
+    format!("{value:.0}")
+}
+
+/// The engine download of the welcome: the offer (what, from where, license,
+/// size), the progress with a cancel button, or the result. Empty when this
+/// system has nothing to offer or an engine is already there.
+fn download_lines<'a>(
+    app: &AppState,
+    welcome: &WelcomeState,
+    i18n: &I18n,
+) -> Vec<Element<'a, Message>> {
+    let mut lines: Vec<Element<'a, Message>> = Vec::new();
+    let (Some(source), Some(report)) = (engine_source(), welcome.report.as_ref()) else {
+        return lines;
+    };
+    let state = app.start().engine_download();
+    if state.is_none()
+        && (!report.engines.is_empty() || welcome.root.is_none() || !report.is_complete())
+    {
+        return lines;
+    }
+    let mut args = FluentArgs::new();
+    args.set("name", source.name);
+    args.set("version", source.version);
+    args.set("license", source.license);
+    args.set("authors", source.authors);
+    args.set("host", source.host());
+    args.set("archive", mb(source.archive_size));
+    args.set("disk", mb(source.binary_size));
+    let Some(state) = state else {
+        lines.push(
+            text(i18n.tr_args("start-download-offer", &args))
+                .size(14)
+                .into(),
+        );
+        lines.push(
+            button(text(i18n.tr_args("start-download-button", &args)))
+                .on_press(start(StartMessage::DownloadEngine))
+                .style(button::secondary)
+                .into(),
+        );
+        return lines;
+    };
+    match &state.result {
+        None => {
+            let control = &state.control;
+            if control.phase() == DownloadPhase::Verifying {
+                lines.push(text(i18n.tr_args("start-download-verifying", &args)).into());
+            } else {
+                args.set("done", mb(control.done()));
+                match control.total() {
+                    Some(total) => {
+                        args.set("total", mb(total));
+                        lines.push(text(i18n.tr_args("start-download-progress", &args)).into());
+                        #[allow(clippy::cast_precision_loss)]
+                        let (done, total) = (control.done() as f32, total as f32);
+                        lines.push(progress_bar(0.0..=total, done).into());
+                    }
+                    None => lines
+                        .push(text(i18n.tr_args("start-download-progress-unknown", &args)).into()),
+                }
+            }
+            lines.push(
+                button(text(i18n.tr("start-download-cancel")))
+                    .on_press(start(StartMessage::CancelEngineDownload))
+                    .style(button::secondary)
+                    .into(),
+            );
+        }
+        Some(Ok(_)) => lines.push(text(i18n.tr_args("start-download-done", &args)).into()),
+        Some(Err(error)) => {
+            args.set("reason", i18n.tr(error.message_key()));
+            lines.push(text(i18n.tr_args("start-download-failed", &args)).into());
+            // Another try is the user's choice, never automatic.
+            lines.push(
+                button(text(i18n.tr_args("start-download-button", &args)))
+                    .on_press(start(StartMessage::DownloadEngine))
+                    .style(button::secondary)
+                    .into(),
+            );
+        }
+    }
+    lines
+}
+
 fn welcome_card<'a>(app: &AppState, welcome: &WelcomeState, i18n: &I18n) -> Element<'a, Message> {
     let mut body = column![
         text(i18n.tr("start-welcome-intro")),
@@ -128,6 +216,9 @@ fn welcome_card<'a>(app: &AppState, welcome: &WelcomeState, i18n: &I18n) -> Elem
     ]
     .spacing(10);
     for line in folder_lines(welcome, i18n) {
+        body = body.push(line);
+    }
+    for line in download_lines(app, welcome, i18n) {
         body = body.push(line);
     }
     body = body.push(show_tip_box(app, i18n));

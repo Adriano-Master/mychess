@@ -73,11 +73,19 @@ pub struct UiState {
     pub window_size: Option<Size>,
     /// Whether the window is full screen (toggled by the shortcut).
     pub fullscreen: bool,
+    /// Whether the window is maximized (asked of the window system after
+    /// each resize; spec M9-8, slice c).
+    pub window_maximized: bool,
     /// The last remark of the application (file, clipboard, preferences),
     /// shown in the status bar until the user does something else.
     pub status_notice: Option<mychess_app::AppNotice>,
     /// The visual state of the dialogs, the move field and the status clock.
     pub dialogs: crate::windows::dialog_ui::DialogUi,
+    /// The decoded photos: the information window (M6-3e), the strips, the
+    /// tournament table and the player report (M9-9d).
+    pub photos: crate::photo::PhotoCache,
+    /// The names already resolved to the photo they have (M9-9d).
+    pub names: crate::player_photos::NamePhotos,
     /// The notation panel and the comment editor.
     pub notation: crate::windows::notation::NotationPanel,
     /// The running animation.
@@ -114,8 +122,11 @@ impl UiState {
             ribbon: crate::windows::ribbon::RibbonUi::default(),
             window_size: None,
             fullscreen: false,
+            window_maximized: false,
             status_notice: None,
             dialogs: crate::windows::dialog_ui::DialogUi::default(),
+            photos: crate::photo::PhotoCache::default(),
+            names: crate::player_photos::NamePhotos::default(),
             notation: crate::windows::notation::NotationPanel::default(),
             animation: None,
             caches: BoardCaches::default(),
@@ -433,8 +444,14 @@ impl UiState {
 
     /// Takes the tab out of its group into a split of its own (D1006).
     pub fn detach_tab(&mut self, kind: PaneKind) {
+        self.move_tab(kind, mychess_app::DockSide::Right);
+    }
+
+    /// Takes the tab out of its group into a new group on `side` of the old
+    /// one (spec M9-8 slice d; Scid: `::docking::ctx_cmd`).
+    pub fn move_tab(&mut self, kind: PaneKind, side: mychess_app::DockSide) {
         let current = self.layout();
-        let next = current.detach(kind);
+        let next = current.move_to(kind, side);
         if next != current {
             self.adopt(&next);
         }

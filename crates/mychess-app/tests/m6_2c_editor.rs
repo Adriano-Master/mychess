@@ -845,7 +845,7 @@ fn the_operation_the_scope_and_the_last_preset_are_remembered() {
     // A new window of a state built from those preferences shows them.
     let loaded = mychess_app::load_preferences(&text);
     let mut fresh = Rig::new(dir.path());
-    fresh.state.prefs = loaded.prefs;
+    fresh.state.prefs = *loaded.prefs;
     fresh.pat(Pat::Open);
     let view = fresh.view();
     assert_eq!(view.op, SearchOp::Or);

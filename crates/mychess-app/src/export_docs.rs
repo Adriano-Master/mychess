@@ -29,7 +29,7 @@ pub use prefs::{
     ImageFormat, ImagePrefs, LatexPrefs, MAX_DIAGRAM_PX, MAX_LIST_FORMAT_CHARS, MAX_PER_FILE,
     MAX_TEMPLATE_BYTES, ViewerPrefs,
 };
-pub(crate) use run::{docs_run, fix_destination_ext};
+pub(crate) use run::{docs_run, fix_destination_ext, list_preview_lines};
 
 use crate::bases::SharedSource;
 
@@ -105,6 +105,26 @@ pub enum TemplateKind {
     LatexStart,
     /// The end of a LaTeX file.
     LatexEnd,
+}
+
+/// The document whose template the window edits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum TemplateFormat {
+    /// The HTML file.
+    Html,
+    /// The LaTeX file.
+    Latex,
+}
+
+impl TemplateFormat {
+    /// The templates of the start and of the end of the file.
+    pub fn kinds(self) -> (TemplateKind, TemplateKind) {
+        match self {
+            TemplateFormat::Html => (TemplateKind::HtmlStart, TemplateKind::HtmlEnd),
+            TemplateFormat::Latex => (TemplateKind::LatexStart, TemplateKind::LatexEnd),
+        }
+    }
 }
 
 /// One change of an option of the export or of the image.
@@ -189,6 +209,18 @@ pub enum ExportDocsMessage {
     Confirm(bool),
     /// "Export position as image...": opens the dialog of the image.
     OpenImage,
+    /// The answer of [`Effect::ExportListPreview`](crate::Effect::ExportListPreview).
+    ListPreview {
+        /// The request.
+        request: RequestId,
+        /// The first lines of the list, as the file will have them.
+        lines: Vec<String>,
+    },
+    /// "Document template...": opens the window of the start and end text of
+    /// an HTML or LaTeX file.
+    OpenTemplate(TemplateFormat),
+    /// Closes the window of the template.
+    CloseTemplate,
     /// "Save...": asks for the file and writes the image.
     ImageSave,
     /// Closes the dialog of the image.
@@ -400,16 +432,33 @@ pub struct ExportDocsUi {
     pub(crate) last_job: Option<Box<ExportDocsJob>>,
     pub(crate) confirm: Option<ConfirmPrompt>,
     pub(crate) image: Option<ImageWindow>,
+    /// The window of the document template, if open.
+    pub(crate) template: Option<TemplateFormat>,
+    /// The preview of the game list (D3719, D3728).
+    pub(crate) list_preview: ListPreviewState,
     /// Changes made while the preferences file was still being read; they
     /// are applied over the loaded values (D3751), one field at a time so
     /// the other values of the file stay.
     pub(crate) early_edits: Vec<ExportEdit>,
 }
 
+/// How many lines the preview of the game list shows (spec section 7).
+pub const LIST_PREVIEW_LINES: usize = 5;
+
+/// What the preview of the game list was asked for and what it answered.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct ListPreviewState {
+    /// The format and games the last request was made for.
+    pub(crate) key: Option<(String, Vec<u32>)>,
+    /// The request whose answer is wanted; an older one is dropped (D3728).
+    pub(crate) request: Option<RequestId>,
+    pub(crate) lines: Vec<String>,
+}
+
 impl ExportDocsUi {
     /// Whether a question or the image window is open.
     pub fn is_open(&self) -> bool {
-        self.confirm.is_some() || self.image.is_some()
+        self.confirm.is_some() || self.image.is_some() || self.template.is_some()
     }
 }
 
@@ -434,6 +483,23 @@ pub struct ExportDocsView<'a> {
     pub has_assets: bool,
     /// The question to answer, if one is open.
     pub confirm: Option<ExportConfirmView<'a>>,
+    /// The first lines of the game list, as the file would have them (empty
+    /// until the answer arrives, and for a format without fields).
+    pub list_preview: &'a [String],
+    /// Whether the format of the game list has at least one field; without
+    /// one nothing can be written (criterion 24).
+    pub list_format_ok: bool,
+}
+
+/// What the window of the document template shows.
+#[derive(Debug, Clone, Copy)]
+pub struct ExportTemplateView<'a> {
+    /// The document.
+    pub format: TemplateFormat,
+    /// The template of the start of the file.
+    pub start: (TemplateKind, &'a str),
+    /// The template of the end of the file.
+    pub end: (TemplateKind, &'a str),
 }
 
 /// The step of the image window.

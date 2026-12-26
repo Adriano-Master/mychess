@@ -21,8 +21,11 @@ use mychess_core::Color;
 use crate::i18n::I18n;
 use crate::shell::Message;
 use crate::theme;
+use crate::widgets::icon::{Icon, IconTone, icon};
+use crate::windows::arena_ui::ArenaUiMessage;
 use crate::windows::online_text;
 use crate::windows::online_ui::{OnlineUi, OnlineUiMessage};
+use crate::windows::panel_kit;
 
 /// Id of the panel under the board.
 pub const ONLINE_BAR_ID: &str = "online-bar";
@@ -75,6 +78,22 @@ pub struct PanelView {
     pub can_restore: bool,
     /// Rated or casual, and the clock.
     pub info: String,
+    /// The game belongs to a tournament: its name and the place of the user
+    /// (spec m8-13, D3967).
+    pub tournament: Option<TournamentLine>,
+    /// The Berserk button belongs on the bar (D3918).
+    pub can_berserk: bool,
+    /// Seconds left for the first move of a tournament game (D3915).
+    pub first_move_secs: Option<u64>,
+}
+
+/// The tournament of the game on the bar.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TournamentLine {
+    /// The name of the tournament, when it is followed and described.
+    pub name: Option<String>,
+    /// The place of the user in it, when known.
+    pub rank: Option<u32>,
 }
 
 fn describe(player: &PlayerInfo) -> String {
@@ -164,7 +183,26 @@ pub fn panel_view(app: &AppState, now: Instant, i18n: &I18n) -> Option<PanelView
         premove: online.premove.is_set(),
         can_restore: app.online_has_parked_game(),
         info: i18n.tr_args(kind, &args),
+        tournament: game.is_tournament().then(|| tournament_line(app, game)),
+        can_berserk: live && online.can_berserk(),
+        first_move_secs: online
+            .first_move_left(now)
+            .filter(|_| live)
+            .map(|left| left.as_secs() + u64::from(left.subsec_nanos() > 0)),
     })
+}
+
+/// The name and the place of the tournament of `game`, from the tournament
+/// the application follows (it follows the one of the game, D3977).
+fn tournament_line(app: &AppState, game: &mychess_app::online::OnlineGame) -> TournamentLine {
+    let followed = app
+        .arena()
+        .view()
+        .filter(|v| game.tournament.as_deref() == Some(v.header.id.as_str()));
+    TournamentLine {
+        name: followed.as_ref().map(|v| v.header.name.clone()),
+        rank: followed.and_then(|v| v.me.map(|me| me.rank)),
+    }
 }
 
 /// The visible premove switch of the game on Lichess (D4452): the
@@ -212,6 +250,28 @@ fn link_key(link: Link) -> &'static str {
     }
 }
 
+/// The Berserk button (D3918): the zap icon of Lucide and a tooltip.
+fn berserk_button<'a>(i18n: &I18n) -> Element<'a, Message> {
+    let b = button(
+        row![
+            icon(Icon::Analysis, 14.0, IconTone::Text),
+            text(i18n.tr("arena-berserk")).size(13)
+        ]
+        .spacing(4)
+        .align_y(Alignment::Center),
+    )
+    .padding([4, 10])
+    .style(button::secondary)
+    .on_press(Message::Arena(ArenaUiMessage::Berserk));
+    tooltip(
+        b,
+        text(i18n.tr("arena-berserk-tip")).size(12),
+        tooltip::Position::Top,
+    )
+    .style(theme::tooltip_box)
+    .into()
+}
+
 /// The panel under the board.
 #[allow(clippy::too_many_lines)] // one flat list of buttons per state
 pub fn bar<'a>(view: &PanelView, i18n: &I18n) -> Element<'a, Message> {
@@ -253,6 +313,9 @@ pub fn bar<'a>(view: &PanelView, i18n: &I18n) -> Element<'a, Message> {
                     Some(OnlineUiMessage::AnswerTakeback(false)),
                     false,
                 ));
+        }
+        if view.can_berserk {
+            buttons = buttons.push(berserk_button(i18n));
         }
         if view.can_propose_takeback {
             buttons = buttons.push(action(
@@ -333,6 +396,37 @@ pub fn bar<'a>(view: &PanelView, i18n: &I18n) -> Element<'a, Message> {
         .style(theme::muted_text),
     ]
     .spacing(2);
+    if let Some(tournament) = &view.tournament {
+        let mut args = FluentArgs::new();
+        let key = match (&tournament.name, tournament.rank) {
+            (Some(name), Some(rank)) => {
+                args.set("name", name.as_str());
+                args.set("rank", i64::from(rank));
+                Some("arena-bar-tournament")
+            }
+            (Some(name), None) => {
+                args.set("name", name.as_str());
+                Some("arena-bar-tournament-nopos")
+            }
+            _ => None,
+        };
+        if let Some(key) = key {
+            info = info.push(
+                text(i18n.tr_args(key, &args))
+                    .size(12)
+                    .font(panel_kit::bold()),
+            );
+        }
+    }
+    if let Some(secs) = view.first_move_secs {
+        let mut args = FluentArgs::new();
+        args.set("secs", i64::try_from(secs).unwrap_or(i64::MAX));
+        info = info.push(
+            text(i18n.tr_args("arena-first-move", &args))
+                .size(12)
+                .style(text::danger),
+        );
+    }
     if let Some(gone) = view.gone {
         let mut args = FluentArgs::new();
         args.set("secs", i64::try_from(gone.wait_secs).unwrap_or(i64::MAX));

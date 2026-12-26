@@ -78,7 +78,11 @@ impl Harness {
     }
 
     fn account(&mut self, secs: u64, message: StreamMessage<Event>) -> Vec<Out> {
-        self.update(self.account_epoch, secs, StreamKind::Account(message))
+        self.update(
+            self.account_epoch,
+            secs,
+            StreamKind::Account(Box::new(message)),
+        )
     }
 
     fn event(&mut self, secs: u64, json: &str) -> Vec<Out> {
@@ -115,6 +119,7 @@ impl Harness {
                 title: None,
                 ratings: vec![("rapid".to_owned(), 1500, false)],
                 can_challenge: true,
+                can_tournament: true,
             }),
         });
         h.account(0, StreamMessage::Connected);
@@ -227,6 +232,7 @@ fn connecting_goes_through_connecting_to_idle_and_ignores_a_stale_answer() {
         title: None,
         ratings: Vec::new(),
         can_challenge: true,
+        can_tournament: true,
     };
     let outs = h.send(OnlineMessage::Connected {
         epoch: h.account_epoch,

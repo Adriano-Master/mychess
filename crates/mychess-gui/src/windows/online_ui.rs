@@ -43,6 +43,19 @@ pub const ONLINE_WATCH_ID: &str = "online-watch-input";
 /// (spec D1305). The token itself is never part of an address.
 pub const TOKEN_PAGE: &str = "https://lichess.org/account/oauth/token/create?scopes[]=board:play&scopes[]=challenge:read&scopes[]=challenge:write&description=MyChess";
 
+/// The same page with the fourth scope, `tournament:write`, that lets the
+/// program join and create Arena tournaments (spec m8-13, D3901).
+pub const TOKEN_PAGE_ARENA: &str = "https://lichess.org/account/oauth/token/create?scopes[]=board:play&scopes[]=challenge:read&scopes[]=challenge:write&scopes[]=tournament:write&description=MyChess";
+
+/// The page of the personal token for the preference of the scope box.
+pub fn token_page(arena_scope: bool) -> &'static str {
+    if arena_scope {
+        TOKEN_PAGE_ARENA
+    } else {
+        TOKEN_PAGE
+    }
+}
+
 /// The time controls offered as buttons (minutes, increment in seconds).
 pub const PRESETS: [(u32, u32); 5] = [(10, 0), (10, 5), (15, 10), (30, 0), (30, 20)];
 

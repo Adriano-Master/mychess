@@ -45,6 +45,6 @@ Alguns cuidados ao ler:
 
 Este manual acompanha o programa. Ele pode ser lido no repositório do projeto, na pasta `assets/manual`, e deve poder ser aberto dentro do programa, no menu **Ajuda**.
 
-*Estado: previsto. O visualizador do manual dentro do programa ainda não existe; por enquanto, leia os arquivos diretamente.*
+O manual abre numa janela própria, com o índice dos capítulos ao lado: use **Ajuda > Manual** ou a tecla `F1`, que abre o capítulo do que você está fazendo.
 
 O manual descreve a versão em desenvolvimento do MyChess; algumas partes mudam conforme o programa evolui.

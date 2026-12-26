@@ -1,0 +1,35 @@
+# Piece tracker (spec M6-4, D3392, M6-4d). Scid: tcl/tools/ptracker.tcl.
+action-toggle-piece-tracker-pane = Afficher ou masquer le panneau de suivi de pièce
+menu-stats-piece-tracker = Suivi de pièce
+pane-piece-tracker = Suivi de pièce
+pane-close-piece-tracker = Fermer le panneau de suivi de pièce
+
+ptracker-notice-failed = Le suivi de pièce n'a pas pu compter les parties.
+ptracker-notice-not-a-piece = Cette case ne porte aucune pièce au départ.
+ptracker-color-black = Noir
+ptracker-color-red = Rouge
+ptracker-color-yellow = Jaune
+ptracker-color-cyan = Cyan
+ptracker-color-blue = Bleu
+ptracker-color-xblack = Noir (inversé)
+ptracker-color-xred = Rouge (inversé)
+ptracker-color-xyellow = Jaune (inversé)
+ptracker-color-xcyan = Cyan (inversé)
+ptracker-color-xblue = Bleu (inversé)
+ptracker-pick-hint = Clic gauche : une pièce. Clic droit : aussi son pendant. Double clic : mettre à jour.
+ptracker-hover = { $square } : { $count } ({ $percent } %)  { $position }/64
+ptracker-stat = Statistique :
+ptracker-mode-games = % de parties avec un déplacement sur la case
+ptracker-mode-time = % du temps passé sur chaque case
+ptracker-moves = Coups :
+ptracker-moves-to = à
+ptracker-color = Couleur :
+ptracker-update = Mettre à jour
+ptracker-stop = Arrêter
+ptracker-no-base = Aucune base n'est ouverte.
+ptracker-nothing-yet = Appuyez sur Mettre à jour pour lancer le comptage.
+ptracker-empty-filter = Le filtre est vide.
+ptracker-counted = { $used } parties suivies sur { $games }.
+ptracker-skipped = { $n } parties ont été écartées (position de départ particulière, trop courtes ou illisibles).
+ptracker-interrupted = Interrompu : les comptes sont partiels.
+ptracker-ranking = Cases par nombre d'occurrences

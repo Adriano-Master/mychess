@@ -160,6 +160,8 @@ fn the_search_menu_has_the_items_that_open_the_windows() {
     assert_eq!(
         items,
         [
+            // Spec M3-10c.
+            ("menu-search-header", true),
             ("menu-search-board", true),
             ("menu-search-material", true),
             ("menu-search-moves", true),

@@ -30,6 +30,9 @@ pub(super) const PLAY_TICK: Duration = Duration::from_millis(100);
 /// from `PLAY_TICK`: two `time::every` with the same one would be the same
 /// subscription.
 const ONLINE_TICK: Duration = Duration::from_millis(125);
+/// How often the panel of a tournament redraws its counters (a period of
+/// its own: see `ONLINE_TICK`).
+const ARENA_TICK: Duration = Duration::from_millis(1100);
 /// How often an open engine log reads the new entries (spec M4-4, D447).
 const LOG_CHECK: Duration = Duration::from_millis(250);
 
@@ -198,6 +201,12 @@ pub(super) fn subscription(shell: &Shell) -> Subscription<Message> {
         || shell.app.book().export_progress().is_some()
         // The progress of a job of the masks (D1876 5).
         || shell.app.mask_busy().is_some()
+        // The progress bar of the engine download of the welcome.
+        || shell
+            .app
+            .start()
+            .engine_download()
+            .is_some_and(mychess_app::start::EngineDownloadState::is_running)
         || shell
             .app
             .browser
@@ -238,6 +247,14 @@ pub(super) fn subscription(shell: &Shell) -> Subscription<Message> {
         all.push(time::every(Duration::from_millis(100)).map(|_| {
             Message::App(AppMessage::AdvancedSearch(
                 mychess_app::AdvancedSearchMessage::Progress,
+            ))
+        }));
+    }
+    // The progress of a header search (spec M3-10): same as the advanced one.
+    if shell.app.header_search().is_running() {
+        all.push(time::every(Duration::from_millis(100)).map(|_| {
+            Message::App(AppMessage::HeaderSearch(
+                mychess_app::HeaderSearchMessage::Progress,
             ))
         }));
     }
@@ -285,6 +302,13 @@ pub(super) fn subscription(shell: &Shell) -> Subscription<Message> {
         all.push(
             time::every(ONLINE_TICK)
                 .map(|at| Message::Online(crate::windows::online_ui::OnlineUiMessage::Tick(at))),
+        );
+    }
+    // The wait counter and the "updated ago" line of the tournament panel.
+    if crate::windows::arena_panel::wants_ticks(shell) && !shell.app.online.phase.is_live() {
+        all.push(
+            time::every(ARENA_TICK)
+                .map(|at| Message::Arena(crate::windows::arena_ui::ArenaUiMessage::Tick(at))),
         );
     }
     // The clocks of a FICS game (D2613): no timer unless one is on.

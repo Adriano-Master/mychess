@@ -17,7 +17,7 @@ import zipfile
 
 EPOCH = int(os.environ.get("SOURCE_DATE_EPOCH", "1767225600"))  # 2026-01-01
 TEXT_EXT = {".txt", ".md"}
-EXEC_NAMES = {"mychess", "stockfish_10_x64_modern_official"}
+EXEC_NAMES = {"mychess", "stockfish_10_x64_modern_official", "desktop-integration.sh"}
 
 
 def entries(root):

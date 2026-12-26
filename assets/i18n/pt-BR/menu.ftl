@@ -67,7 +67,9 @@ menu-view-status-bar = Barra de status
 menu-view-language = Idioma
 menu-view-language-system = Sistema
 menu-view-language-en-us = English
-menu-view-language-pt-br = Português
+menu-view-language-pt-br = Português (Brasil)
+menu-view-language-es-es = Español
+menu-view-language-fr-fr = Français
 
 menu-help-manual = Manual
 menu-help-about = Sobre o MyChess
@@ -173,3 +175,13 @@ action-search-material = Buscar por material e padrões
 action-search-moves = Buscar por sequência de lances
 
 action-pattern-search = Buscar táticas e padrões
+
+# Layouts de janelas (spec M9-8)
+menu-view-save-layout = Salvar layout
+menu-view-restore-layout = Restaurar layout salvo
+menu-view-rename-layout = Renomear layout
+menu-view-clear-layout = Esvaziar layout
+menu-view-layout-auto-load = Carregar o layout 1 ao iniciar
+menu-view-layout-slot = Layout { $slot }
+menu-view-layout-slot-empty = { $name } (vazio)
+menu-view-full-screen = Tela cheia

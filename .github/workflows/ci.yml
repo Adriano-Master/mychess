@@ -45,6 +45,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - run: cargo xtask arch
+      # Testes dos arquivos de empacotamento (.desktop, MIME, NSIS, .ico). No Linux
+      # precisam de desktop-file-utils e shared-mime-info para os testes que usam
+      # `desktop-file-validate` e `update-mime-database` não serem pulados.
+      - name: Ferramentas de integração com o desktop (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y desktop-file-utils shared-mime-info
+      - run: cargo xtask packaging
 
   test:
     name: Testes (${{ matrix.os }})

@@ -1,0 +1,12 @@
+appearance-title = Apariencia
+appearance-tab-theme = Tema
+appearance-tab-board = Tablero
+appearance-tab-pieces = Piezas
+appearance-tab-players = Jugadores
+appearance-tab-changed = Cambiado, aún sin aplicar
+appearance-section-mode = Modo
+appearance-apply = Aplicar
+appearance-footer-hint = Las opciones solo se aplican al pulsar Aplicar.
+appearance-sample-white = Jugador de blancas
+appearance-sample-black = Jugador de negras
+appearance-strips-hidden = Las franjas de jugador están ocultas.

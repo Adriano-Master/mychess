@@ -9,9 +9,10 @@ use std::sync::Arc;
 use fluent_bundle::FluentArgs;
 use iced::alignment::Horizontal;
 use iced::widget::{
-    Id, button, column, container, row, scrollable, space, text, text_input, tooltip,
+    Id, button, column, container, image, responsive, row, scrollable, space, text, text_input,
+    tooltip,
 };
-use iced::{Alignment, Color, Element, Length};
+use iced::{Alignment, Color, ContentFit, Element, Length};
 use mychess_app::Message as AppMessage;
 use mychess_app::crosstable::{
     ClashView, CrossCellView, CrossFlag, CrossFormat, CrossLabels, CrossMode, CrossOutcome,
@@ -23,12 +24,16 @@ use mychess_core::{Color as Side, PartialDate};
 use super::data_panels::{CROSS_COLOR_ID, DataPanelsMessage, DataPanelsUi};
 use super::panel_kit::{self, BODY_TEXT, action, bold, cell, check, choice, danger, flow, muted};
 use crate::i18n::I18n;
+use crate::player_photos::PhotoLookup;
 use crate::shell::{Message, Shell};
 use crate::theme::{self, Tokens};
 use crate::windows::panes;
 
 /// Id of the body of the panel (for tests and automation).
 pub const CROSSTABLE_PANE_ID: &str = "crosstable-pane";
+/// Id of the scrollable that holds the grid (the shell takes it back to the
+/// top when another table comes, D4830).
+pub const CROSS_SCROLL_ID: &str = "crosstable-scroll";
 
 const NUMBER_W: f32 = 30.0;
 const NAME_W: f32 = 170.0;
@@ -42,6 +47,11 @@ const CLASH_W: f32 = 22.0;
 const ROUND_W: f32 = 64.0;
 const PERF_W: f32 = 84.0;
 const TALLY_W: f32 = 90.0;
+/// Width of the thumbnail of the photo column (spec M9-9, F2).
+const PHOTO_W: f32 = 32.0;
+/// Height of that thumbnail. A row with photos is this tall plus its
+/// padding, so the picture fits inside it (spec M9-9, F2).
+const PHOTO_H: f32 = 40.0;
 
 fn app(message: CrosstableMessage) -> Message {
     Message::App(AppMessage::Crosstable(message))
@@ -183,7 +193,7 @@ fn shorten(name: &str, width: f32) -> String {
     name.chars().take(room).collect()
 }
 
-struct Grid {
+struct Grid<'a> {
     table: Arc<CrossTableView>,
     labels: CrossLabels,
     colors: bool,
@@ -195,6 +205,146 @@ struct Grid {
     scroll: f32,
     /// The height of the viewport (`0.0`: unknown).
     view_height: f32,
+    /// Pixels the grid is scrolled to the right.
+    scroll_x: f32,
+    /// The width of the viewport (`0.0`: unknown).
+    view_width: f32,
+    /// The heights of the rows (or blocks of the knockout) of `table`.
+    layout: Arc<CrossLayout>,
+    /// The photos of the players, when they are shown (spec M9-9, F2): the
+    /// rows then get a thumbnail column before the name.
+    photos: Option<PhotoLookup<'a>>,
+}
+
+/// The width assumed for the viewport of the grid when it is not known.
+const MIN_VIEW_W: f32 = 1600.0;
+/// The space the `row!` of the grid leaves between two cells.
+const COL_GAP: f32 = 6.0;
+/// The padding of a row of the grid on each side.
+const ROW_PAD_X: f32 = 8.0;
+/// The padding of a row of the grid above and below.
+const ROW_PAD_Y: f32 = 2.0;
+/// The height of the title of a round of the knockout (button with its
+/// padding).
+pub const KNOCKOUT_ROUND_H: f32 = 21.0;
+/// The height of a match of the knockout.
+pub const KNOCKOUT_MATCH_H: f32 = 19.0;
+/// The space under each block of the knockout.
+pub const KNOCKOUT_GAP: f32 = 6.0;
+
+/// A block of the knockout: the title of a round or one of its matches.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum KnockoutItem {
+    Round(usize),
+    Match(usize, usize),
+}
+
+/// What is calculated once for a table (D4834): the heights of its rows, or
+/// of the blocks of the knockout, so `view` does not build them every frame.
+#[derive(Debug)]
+pub struct CrossLayout {
+    table: Arc<CrossTableView>,
+    heights: Vec<f32>,
+    items: Vec<KnockoutItem>,
+    photos: bool,
+}
+
+impl PartialEq for CrossLayout {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.table, &other.table) && self.photos == other.photos
+    }
+}
+
+impl CrossLayout {
+    /// The layout of `table`, with taller rows when `photos` says the
+    /// thumbnail column is drawn (spec M9-9, F2).
+    pub fn new(table: &Arc<CrossTableView>, photos: bool) -> Self {
+        let mut items = Vec::new();
+        let heights = if table.mode == CrossMode::Knockout {
+            let mut heights = Vec::new();
+            for (r, round) in table.knockout.iter().enumerate() {
+                items.push(KnockoutItem::Round(r));
+                heights.push(KNOCKOUT_ROUND_H + KNOCKOUT_GAP);
+                for m in 0..round.matches.len() {
+                    items.push(KnockoutItem::Match(r, m));
+                    heights.push(KNOCKOUT_MATCH_H + KNOCKOUT_GAP);
+                }
+            }
+            heights
+        } else {
+            table
+                .rows
+                .iter()
+                .map(|r| slot_height(r.group_break, photos))
+                .collect()
+        };
+        Self {
+            table: Arc::clone(table),
+            heights,
+            items,
+            photos,
+        }
+    }
+
+    /// Whether this was calculated for `table` (the very same `Arc`) with
+    /// the same answer for the photo column.
+    pub fn is_of(&self, table: &Arc<CrossTableView>, photos: bool) -> bool {
+        Arc::ptr_eq(&self.table, table) && self.photos == photos
+    }
+
+    /// The height each row (or block of the knockout) takes, gaps included.
+    pub fn heights(&self) -> &[f32] {
+        &self.heights
+    }
+}
+
+/// The columns of results to build for `count` cells `width` wide, in a row
+/// that starts them `lead` pixels from its left edge, scrolled `scroll_x`
+/// pixels to the right in a viewport `view_width` wide: the first one, how
+/// many, the width of the space that stands for the ones before and the one
+/// for the ones after (`0.0`: none). The `row!` puts `COL_GAP` between two
+/// widgets, so `n` cells take `n * width + (n - 1) * COL_GAP`, and a space
+/// that stands for `n` cells is that wide too.
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss // the counts are a few hundred at most
+)]
+pub fn col_window(
+    count: usize,
+    width: f32,
+    scroll_x: f32,
+    view_width: f32,
+    lead: f32,
+) -> (usize, usize, f32, f32) {
+    if count == 0 || width.is_nan() || width <= 0.0 {
+        return (0, 0, 0.0, 0.0);
+    }
+    let step = width + COL_GAP;
+    let view = if view_width.is_finite() && view_width > 0.0 {
+        view_width
+    } else {
+        MIN_VIEW_W
+    };
+    let scroll = if scroll_x.is_finite() {
+        scroll_x.max(0.0)
+    } else {
+        0.0
+    };
+    let from = scroll - MARGIN_PX;
+    let to = scroll + view + MARGIN_PX;
+    let last = (count - 1) as f32;
+    let first = (((from - lead - width) / step).floor() + 1.0).clamp(0.0, last);
+    let end = ((to - lead) / step).ceil().clamp(first + 1.0, count as f32);
+    let (first, end) = (first as usize, end as usize);
+    let space = |cells: usize| {
+        if cells == 0 {
+            0.0
+        } else {
+            cells as f32 * step - COL_GAP
+        }
+    };
+    (first, end - first, space(first), space(count - end))
 }
 
 /// The height of the header of the grid.
@@ -205,14 +355,24 @@ pub const ROW_H: f32 = 26.0;
 const ROW_GAP: f32 = 1.0;
 /// The space above the first row of a group (D3419).
 const GROUP_GAP: f32 = 8.0;
-/// The viewport height assumed until the grid is scrolled once.
+/// The viewport height assumed when it is not known (`0.0`).
 const MIN_VIEW_H: f32 = 1200.0;
 /// Pixels built above and below the viewport.
 const MARGIN_PX: f32 = 120.0;
 
+/// The height of a row of the grid: taller while the thumbnails of the
+/// photos are drawn, so the picture fits inside it (spec M9-9, F2).
+pub fn row_height(photos: bool) -> f32 {
+    if photos {
+        PHOTO_H + 2.0 * ROW_PAD_Y
+    } else {
+        ROW_H
+    }
+}
+
 /// The height a row takes in the grid, gap included.
-pub fn slot_height(group_break: bool) -> f32 {
-    ROW_H + ROW_GAP + if group_break { GROUP_GAP } else { 0.0 }
+pub fn slot_height(group_break: bool, photos: bool) -> f32 {
+    row_height(photos) + ROW_GAP + if group_break { GROUP_GAP } else { 0.0 }
 }
 
 /// The rows to build for a grid whose rows take `heights` pixels, scrolled
@@ -221,7 +381,11 @@ pub fn slot_height(group_break: bool) -> f32 {
 /// the pixels below.
 pub fn row_window(heights: &[f32], scroll: f32, view_height: f32) -> (usize, usize, f32, f32) {
     let total: f32 = heights.iter().sum();
-    let view = view_height.max(MIN_VIEW_H);
+    let view = if view_height.is_finite() && view_height > 0.0 {
+        view_height
+    } else {
+        MIN_VIEW_H
+    };
     let scroll = if scroll.is_finite() { scroll } else { 0.0 };
     let scroll = scroll.clamp(0.0, (HEADER_H + total - view).max(0.0));
     let from = scroll - HEADER_H - MARGIN_PX;
@@ -249,22 +413,94 @@ pub fn row_window(heights: &[f32], scroll: f32, view_height: f32) -> (usize, usi
     }
 }
 
-impl Grid {
+impl<'a> Grid<'a> {
     fn clash_width(&self) -> f32 {
         let per = u16::try_from(self.table.max_clashes.max(1)).unwrap_or(1);
         CLASH_W * f32::from(per)
     }
 
-    fn header<'a>(&self) -> Element<'a, Message> {
+    /// The width of the columns before the cells of results, from the left
+    /// edge of a row: its padding, then each column with the gap after it.
+    fn lead_width(&self) -> f32 {
+        let c = self.table.columns;
+        let mut widths = vec![NUMBER_W, NAME_W, SCORE_W];
+        if self.photos.is_some() {
+            widths.push(PHOTO_W);
+        }
+        for (on, w) in [
+            (c.ratings, ELO_W),
+            (c.titles, TITLE_W),
+            (c.ages, AGE_W),
+            (c.countries, NATION_W),
+            (c.tiebreaks, TIE_W),
+        ] {
+            if on {
+                widths.push(w);
+            }
+        }
+        ROW_PAD_X + widths.iter().map(|w| w + COL_GAP).sum::<f32>()
+    }
+
+    /// How many cells of results a row has, and how wide each is.
+    fn cell_grid(&self) -> (usize, f32) {
+        match self.table.mode {
+            CrossMode::AllPlayAll => (self.table.rows.len(), self.clash_width()),
+            CrossMode::Swiss => (self.table.max_round as usize, ROUND_W),
+            CrossMode::Knockout => (0, 0.0),
+        }
+    }
+
+    /// The window of columns the header and every row build (they must use
+    /// the same one, or the columns would not line up).
+    fn col_window(&self) -> (usize, usize, f32, f32) {
+        let (count, width) = self.cell_grid();
+        col_window(
+            count,
+            width,
+            self.scroll_x,
+            self.view_width,
+            self.lead_width(),
+        )
+    }
+
+    /// Pushes the cells of `window` into `r`, with a space for the ones left
+    /// out on each side.
+    fn push_window(
+        r: iced::widget::Row<'a, Message>,
+        window: (usize, usize, f32, f32),
+        mut cell: impl FnMut(usize) -> Element<'a, Message>,
+    ) -> iced::widget::Row<'a, Message> {
+        let (first, count, before, after) = window;
+        let mut r = r;
+        if before > 0.0 {
+            r = r.push(space::horizontal().width(Length::Fixed(before)));
+        }
+        for index in first..first + count {
+            r = r.push(cell(index));
+        }
+        if after > 0.0 {
+            r = r.push(space::horizontal().width(Length::Fixed(after)));
+        }
+        r
+    }
+
+    fn header(&self, window: (usize, usize, f32, f32)) -> Element<'a, Message> {
         let t = &*self.table;
         let l = &self.labels;
         let c = t.columns;
-        let mut r = row![
-            cell("#".into(), NUMBER_W, Horizontal::Right),
-            header_cell(&l.player, NAME_W, Horizontal::Left, Some(CrossSort::Name)),
-        ]
-        .spacing(6)
-        .align_y(Alignment::Center);
+        let mut r = row![cell("#".into(), NUMBER_W, Horizontal::Right)];
+        if self.photos.is_some() {
+            r = r.push(space::horizontal().width(Length::Fixed(PHOTO_W)));
+        }
+        let mut r = r
+            .push(header_cell(
+                &l.player,
+                NAME_W,
+                Horizontal::Left,
+                Some(CrossSort::Name),
+            ))
+            .spacing(6)
+            .align_y(Alignment::Center);
         if c.ratings {
             r = r.push(header_cell(
                 &l.rating,
@@ -299,14 +535,17 @@ impl Grid {
         match t.mode {
             CrossMode::AllPlayAll => {
                 let width = self.clash_width();
-                for (i, player) in t.rows.iter().enumerate() {
+                r = Self::push_window(r, window, |i| {
+                    let Some(player) = t.rows.get(i) else {
+                        return space::horizontal().width(Length::Fixed(width)).into();
+                    };
                     let label = if self.numbered {
                         player.rank.to_string()
                     } else {
                         shorten(&player.name, width)
                     };
                     let head = cell(label, width, Horizontal::Center);
-                    let head: Element<'a, Message> = if self.numbered {
+                    if self.numbered {
                         head.into()
                     } else {
                         tooltip(
@@ -316,19 +555,18 @@ impl Grid {
                         )
                         .style(theme::tooltip_box)
                         .into()
-                    };
-                    r = r.push(head);
-                }
+                    }
+                });
             }
             CrossMode::Swiss => {
-                for round in 1..=t.max_round {
-                    r = r.push(
-                        button(cell(round.to_string(), ROUND_W, Horizontal::Center))
-                            .padding(0)
-                            .style(button::text)
-                            .on_press(app(CrosstableMessage::SetFilter(Some(round)))),
-                    );
-                }
+                r = Self::push_window(r, window, |i| {
+                    let round = u32::try_from(i + 1).unwrap_or(u32::MAX);
+                    button(cell(round.to_string(), ROUND_W, Horizontal::Center))
+                        .padding(0)
+                        .style(button::text)
+                        .on_press(app(CrosstableMessage::SetFilter(Some(round))))
+                        .into()
+                });
             }
             CrossMode::Knockout => {}
         }
@@ -348,7 +586,7 @@ impl Grid {
             .into()
     }
 
-    fn cell_of<'a>(&self, player: &CrossRowView, index: usize) -> Element<'a, Message> {
+    fn cell_of(&self, player: &CrossRowView, index: usize) -> Element<'a, Message> {
         let t = &*self.table;
         match t.mode {
             CrossMode::AllPlayAll => {
@@ -397,14 +635,39 @@ impl Grid {
         }
     }
 
-    fn row<'a>(&self, i: usize, player: &CrossRowView) -> Element<'a, Message> {
+    /// The thumbnail of the photo of `player`, or the empty space of the
+    /// same width when the player has none or it is not decoded yet: the
+    /// rows of the table must not dance (spec M9-9, F2).
+    fn photo_cell(&self, player: &CrossRowView) -> Element<'a, Message> {
+        match self.photos.and_then(|photos| photos.handle(&player.name)) {
+            Some(handle) => image(handle.clone())
+                .width(Length::Fixed(PHOTO_W))
+                .height(Length::Fixed(PHOTO_H))
+                .content_fit(ContentFit::Contain)
+                .into(),
+            None => space::horizontal().width(Length::Fixed(PHOTO_W)).into(),
+        }
+    }
+
+    fn row(
+        &self,
+        i: usize,
+        player: &CrossRowView,
+        window: (usize, usize, f32, f32),
+    ) -> Element<'a, Message> {
         let c = self.table.columns;
-        let mut r = row![
-            cell(format!("{}:", player.rank), NUMBER_W, Horizontal::Right),
-            cell(player.name.clone(), NAME_W, Horizontal::Left),
-        ]
-        .spacing(6)
-        .align_y(Alignment::Center);
+        let mut r = row![cell(
+            format!("{}:", player.rank),
+            NUMBER_W,
+            Horizontal::Right
+        )];
+        if self.photos.is_some() {
+            r = r.push(self.photo_cell(player));
+        }
+        let mut r = r
+            .push(cell(player.name.clone(), NAME_W, Horizontal::Left))
+            .spacing(6)
+            .align_y(Alignment::Center);
         if c.ratings {
             let elo = if player.elo > 0 {
                 player.elo.to_string()
@@ -431,9 +694,7 @@ impl Grid {
         if c.tiebreaks {
             r = r.push(cell(player.tiebreak.clone(), TIE_W, Horizontal::Right));
         }
-        for index in 0..player.cells.len() {
-            r = r.push(self.cell_of(player, index));
-        }
+        r = Self::push_window(r, window, |index| self.cell_of(player, index));
         if c.ratings {
             let perf = player
                 .performance
@@ -456,13 +717,13 @@ impl Grid {
             None
         };
         let line = container(r)
-            .padding([2, 8])
-            .height(Length::Fixed(ROW_H))
+            .padding([ROW_PAD_Y, ROW_PAD_X])
+            .height(Length::Fixed(row_height(self.photos.is_some())))
             .style(move |_theme: &iced::Theme| container::Style {
                 background: tint.map(|c| c.scale_alpha(0.30).into()),
                 ..container::Style::default()
             });
-        let slot = slot_height(player.group_break);
+        let slot = slot_height(player.group_break, self.photos.is_some());
         let content: Element<'a, Message> = if player.group_break {
             column![space::vertical().height(GROUP_GAP), line].into()
         } else {
@@ -471,63 +732,87 @@ impl Grid {
         container(content).height(Length::Fixed(slot)).into()
     }
 
-    fn knockout<'a>(&self) -> Element<'a, Message> {
+    fn knockout_item(&self, item: KnockoutItem) -> Element<'a, Message> {
         let t = &*self.table;
         let name = |i: usize| t.rows.get(i).map(|r| r.name.clone()).unwrap_or_default();
-        let mut blocks = column![].spacing(6);
-        for round in &t.knockout {
-            blocks = blocks.push(
-                button(
-                    text(format!("{}:", round.round))
-                        .size(BODY_TEXT)
-                        .font(bold()),
+        match item {
+            KnockoutItem::Round(r) => {
+                let Some(round) = t.knockout.get(r) else {
+                    return space::vertical().into();
+                };
+                container(
+                    button(
+                        text(format!("{}:", round.round))
+                            .size(BODY_TEXT)
+                            .font(bold()),
+                    )
+                    .padding([2, 8])
+                    .style(button::text)
+                    .on_press(app(CrosstableMessage::SetFilter(Some(round.round)))),
                 )
-                .padding([2, 8])
-                .style(button::text)
-                .on_press(app(CrosstableMessage::SetFilter(Some(round.round)))),
-            );
-            for m in &round.matches {
-                let mut r = row![cell(name(m.first), NAME_W, Horizontal::Left)]
+                .height(Length::Fixed(KNOCKOUT_ROUND_H + KNOCKOUT_GAP))
+                .into()
+            }
+            KnockoutItem::Match(r, k) => {
+                let Some(m) = t.knockout.get(r).and_then(|round| round.matches.get(k)) else {
+                    return space::vertical().into();
+                };
+                let mut line = row![cell(name(m.first), NAME_W, Horizontal::Left)]
                     .spacing(4)
                     .align_y(Alignment::Center);
                 for clash in &m.games {
-                    r = r.push(clash_button(
+                    line = line.push(clash_button(
                         grid_symbol(clash.outcome).to_owned(),
                         clash,
                         self.selected,
                     ));
                 }
-                r = r.push(cell(
+                line = line.push(cell(
                     format!(" {} / {}", m.score, m.games.len()),
                     SCORE_W,
                     Horizontal::Right,
                 ));
-                r = r.push(cell(name(m.second), NAME_W, Horizontal::Left));
-                blocks = blocks.push(container(r).padding([0, 16]));
+                line = line.push(cell(name(m.second), NAME_W, Horizontal::Left));
+                container(line)
+                    .padding([0, 16])
+                    .height(Length::Fixed(KNOCKOUT_MATCH_H + KNOCKOUT_GAP))
+                    .into()
             }
         }
-        blocks.into()
     }
 
-    fn view<'a>(&self) -> Element<'a, Message> {
+    /// The knockout has no header: its blocks start at the top, so the
+    /// window is asked for with the height of the header added to the scroll.
+    fn knockout(&self) -> Element<'a, Message> {
+        let (first, count, before, after) = row_window(
+            &self.layout.heights,
+            self.scroll + HEADER_H,
+            self.view_height,
+        );
+        let mut blocks = column![space::vertical().height(Length::Fixed(before))];
+        for item in self.layout.items.iter().skip(first).take(count) {
+            blocks = blocks.push(self.knockout_item(*item));
+        }
+        blocks
+            .push(space::vertical().height(Length::Fixed(after)))
+            .into()
+    }
+
+    fn view(&self) -> Element<'a, Message> {
         if self.table.mode == CrossMode::Knockout {
             return self.knockout();
         }
-        // Only the rows near the viewport become widgets: a table of 300
-        // players has 90 000 cells.
-        let heights: Vec<f32> = self
-            .table
-            .rows
-            .iter()
-            .map(|r| slot_height(r.group_break))
-            .collect();
-        let (first, count, before, after) = row_window(&heights, self.scroll, self.view_height);
+        // Only the rows and the columns near the viewport become widgets: a
+        // table of 300 players has 90 000 cells.
+        let (first, count, before, after) =
+            row_window(&self.layout.heights, self.scroll, self.view_height);
+        let window = self.col_window();
         let mut rows = column![
-            container(self.header()).height(Length::Fixed(HEADER_H)),
+            container(self.header(window)).height(Length::Fixed(HEADER_H)),
             space::vertical().height(Length::Fixed(before)),
         ];
         for (i, player) in self.table.rows.iter().enumerate().skip(first).take(count) {
-            rows = rows.push(self.row(i, player));
+            rows = rows.push(self.row(i, player, window));
         }
         rows.push(space::vertical().height(Length::Fixed(after)))
             .into()
@@ -537,7 +822,8 @@ impl Grid {
 fn flag_row<'a>(view: &CrosstableView, i18n: &I18n) -> Element<'a, Message> {
     let p = &view.prefs;
     // Titles, ages and countries need the spelling file of the players
-    // (M6-3): their items stay disabled until a provider exists (D3365).
+    // (M6-3): their items are disabled while none is loaded (D3365).
+    let bio = view.bio_available;
     let flags: [(CrossFlag, &str, bool, bool); 14] = [
         (
             CrossFlag::Ratings,
@@ -545,18 +831,13 @@ fn flag_row<'a>(view: &CrosstableView, i18n: &I18n) -> Element<'a, Message> {
             p.show_ratings,
             true,
         ),
-        (
-            CrossFlag::Titles,
-            "crosstab-opt-titles",
-            p.show_titles,
-            false,
-        ),
-        (CrossFlag::Ages, "crosstab-opt-ages", p.show_ages, false),
+        (CrossFlag::Titles, "crosstab-opt-titles", p.show_titles, bio),
+        (CrossFlag::Ages, "crosstab-opt-ages", p.show_ages, bio),
         (
             CrossFlag::Countries,
             "crosstab-opt-countries",
             p.show_countries,
-            false,
+            bio,
         ),
         (
             CrossFlag::Tallies,
@@ -789,9 +1070,9 @@ fn game_strip<'a>(
             // Spec M7-6d: merge the game into the game of the editor.
             action(
                 i18n.tr("merge-button"),
-                merge.map(
-                    |slot| Message::App(crate::windows::merge_dialog::open_message_app(slot, game))
-                )
+                // The application checks the game is one of the table on
+                // screen and merges it from that table's database (D4831).
+                merge.map(|_| app(CrosstableMessage::MergeGame(game)))
             ),
             action(
                 i18n.tr("crosstab-close-strip"),
@@ -811,20 +1092,26 @@ fn body<'a>(
     state: &DataPanelsUi,
     i18n: &I18n,
     merge: Option<mychess_app::SlotId>,
+    photos: Option<PhotoLookup<'a>>,
 ) -> Element<'a, Message> {
     match &view.body {
         CrosstableBody::Table(table) => {
-            let grid = Grid {
-                table: Arc::clone(table),
-                labels: view.labels.clone(),
-                colors: view.prefs.color_rows,
-                row_color: panel_kit::parse_hex(&view.prefs.row_color),
-                swiss_colors: view.prefs.swiss_colors,
-                numbered: view.prefs.numbered_columns,
-                selected: state.cross_selected,
-                scroll: state.cross_scroll,
-                view_height: state.cross_view_h,
-            };
+            let layout = state
+                .cross_layout
+                .clone()
+                .filter(|l| l.is_of(table, photos.is_some()))
+                .unwrap_or_else(|| Arc::new(CrossLayout::new(table, photos.is_some())));
+            let (table_arc, labels) = (Arc::clone(table), view.labels.clone());
+            let (colors, row_color) = (
+                view.prefs.color_rows,
+                panel_kit::parse_hex(&view.prefs.row_color),
+            );
+            let (swiss_colors, numbered) = (view.prefs.swiss_colors, view.prefs.numbered_columns);
+            let (selected, scroll, scroll_x) = (
+                state.cross_selected,
+                state.cross_scroll,
+                state.cross_scroll_x,
+            );
             let mut head = column![
                 text(table.event.clone()).size(15).font(bold()),
                 muted(format!(
@@ -842,19 +1129,42 @@ fn body<'a>(
             if let Some(game) = state.cross_selected {
                 page = page.push(game_strip(game, i18n, merge));
             }
-            // The grid is as wide as its columns: it scrolls both ways.
+            // The grid is as wide as its columns: it scrolls both ways. The
+            // `responsive` is outside the scrollable, so it tells the size of
+            // the viewport (not of the content): the window of rows and of
+            // columns is built for it from the first frame (D4837).
             let dim = view.stale;
-            let grid_view =
-                container(grid.view()).style(move |theme: &iced::Theme| container::Style {
-                    text_color: dim.then(|| Tokens::of(theme).muted),
-                    ..container::Style::default()
-                });
-            page.push(
+            let grid = responsive(move |size| {
+                let grid = Grid {
+                    table: Arc::clone(&table_arc),
+                    labels: labels.clone(),
+                    colors,
+                    row_color,
+                    swiss_colors,
+                    numbered,
+                    selected,
+                    scroll,
+                    view_height: size.height,
+                    scroll_x,
+                    view_width: size.width,
+                    layout: Arc::clone(&layout),
+                    photos,
+                };
+                let grid_view =
+                    container(grid.view()).style(move |theme: &iced::Theme| container::Style {
+                        text_color: dim.then(|| Tokens::of(theme).muted),
+                        ..container::Style::default()
+                    });
                 scrollable(grid_view)
+                    .id(Id::new(CROSS_SCROLL_ID))
                     .on_scroll(|viewport| {
+                        let offset = viewport.absolute_offset();
+                        let bounds = viewport.bounds();
                         ui(DataPanelsMessage::CrossScrolled {
-                            offset: viewport.absolute_offset().y,
-                            height: viewport.bounds().height,
+                            offset: offset.y,
+                            height: bounds.height,
+                            offset_x: offset.x,
+                            width: bounds.width,
                         })
                     })
                     .direction(scrollable::Direction::Both {
@@ -862,9 +1172,10 @@ fn body<'a>(
                         horizontal: scrollable::Scrollbar::default(),
                     })
                     .width(Length::Fill)
-                    .height(Length::Fill),
-            )
-            .into()
+                    .height(Length::Fill)
+                    .into()
+            });
+            page.push(grid).into()
         }
         CrosstableBody::Empty(notice) => muted(i18n.tr(notice.message_key())),
         CrosstableBody::Computing => {
@@ -886,6 +1197,7 @@ pub fn content<'a>(
     state: &DataPanelsUi,
     i18n: &I18n,
     merge: Option<mychess_app::SlotId>,
+    photos: Option<PhotoLookup<'a>>,
 ) -> Element<'a, Message> {
     let mut page = column![toolbar(view, state, i18n)].spacing(8).padding(8);
     if state.cross_options_open {
@@ -897,7 +1209,13 @@ pub fn content<'a>(
         page = page.push(panel_kit::progress(done, total));
     }
     // A stale table may be replaced under the pointer: no merge from it.
-    page = page.push(body(view, state, i18n, merge.filter(|_| !view.stale)));
+    page = page.push(body(
+        view,
+        state,
+        i18n,
+        merge.filter(|_| !view.stale),
+        photos,
+    ));
     if let Some(notice) = view.notice {
         page = page.push(muted(i18n.tr(notice.message_key())));
     }
@@ -916,6 +1234,7 @@ pub fn view(shell: &Shell) -> Element<'_, Message> {
                 .app
                 .crosstable_slot()
                 .filter(|_| crate::windows::merge_dialog::can_merge(&shell.app)),
+            shell.player_photos(),
         ),
         CROSSTABLE_PANE_ID,
     )

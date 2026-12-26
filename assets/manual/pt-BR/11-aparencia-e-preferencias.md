@@ -64,19 +64,44 @@ Os atalhos de teclado funcionam nos dois estilos. Na faixa, os botões ainda nã
 
 ## Painéis e layout
 
-A tela é feita de painéis que você pode reorganizar (veja [Primeiros passos](01-primeiros-passos.md)):
+A tela é feita de painéis que você pode reorganizar (veja [Primeiros passos](01-primeiros-passos.md)).
+
+### Mostrar, esconder e arrumar os painéis
 
 - **Visualizar > Painéis** mostra e esconde cada painel: **Lances**, **Informações**, **Comentário**, **Análise**, **Gráfico da partida**, **Árvore de aberturas**, **Livros de abertura** e **Lista de partidas**. Outros painéis (tablebases, relatório, torneio, EPD, estatísticas) abrem por seus próprios menus.
 - Cada painel tem um **×** para fechar.
 - Arraste uma divisória para mudar o tamanho de um painel.
-- Arraste um painel e solte-o sobre outro para juntá-los em **abas**. **Separar em um painel novo** desfaz a junção.
+- Arraste um painel e solte-o sobre outro para juntá-los em **abas**.
+- Clique com o botão direito na aba para abrir o menu de contexto. **Separar em um painel novo** tira o painel do grupo e o põe sozinho ao lado. **Mover para cima**, **Mover para o final**, **Mover para a esquerda** e **Mover para a direita** põem o painel sozinho num painel novo acima, abaixo, à esquerda ou à direita do grupo de onde ele saiu. Todos ficam desabilitados quando o grupo tem um painel só.
 - **Visualizar > Restaurar layout** volta à disposição original.
-- `F11` liga e desliga a tela cheia.
+- `F11` liga e desliga a tela cheia (**Visualizar > Tela cheia**). A tela cheia não esconde nada da interface e não é lembrada: o programa sempre abre em janela.
 - `Ctrl+Shift+Seta direita` e `Ctrl+Shift+Seta esquerda` aumentam e diminuem o tabuleiro.
 
 O MyChess lembra o layout, o tamanho da janela e as abas abertas.
 
-*Estado: em desenvolvimento (falta guardar vários layouts com nome, os "cinco slots" do Scid vs PC, e painéis que se soltam da janela principal).*
+### Os cinco layouts salvos
+
+Como o Scid vs PC, o MyChess guarda até **cinco layouts** em slots numerados. Os slots 1 a 3 já vêm preenchidos de fábrica: **Tabuleiro e notação**, **Análise** e **Banco de dados**. Os slots 4 e 5 começam vazios e aparecem como **Layout 4 (vazio)** e **Layout 5 (vazio)**.
+
+- **Visualizar > Salvar layout** abre a lista dos cinco slots; escolha um para guardar o arranjo atual. A barra de estado avisa "Layout 2 salvo". Se o slot já tem um arranjo, o programa pergunta antes, com **Substituir o layout**: "*nome* já tem um arranjo. Substituir?", e só grava se você confirmar com **Substituir**.
+- **Visualizar > Restaurar layout salvo** abre a mesma lista; escolha um slot para aplicá-lo ("Layout 2 restaurado"). Um slot vazio fica desabilitado.
+- **Visualizar > Renomear layout** pede o nome no diálogo **Nome do layout 2** (até 40 caracteres). Deixar o nome vazio devolve o rótulo padrão ("Layout 2").
+- **Visualizar > Esvaziar layout** esvazia o slot escolhido sem perguntar ("Layout 2 esvaziado").
+- **Visualizar > Carregar o layout 1 ao iniciar**, desligado por padrão, faz o programa abrir já com o layout do slot 1.
+
+`F1` com um desses diálogos aberto abre esta seção do manual.
+
+### O que um layout guarda
+
+Um layout guarda:
+
+- a disposição dos painéis, em **proporções** da janela (não em pixels), de modo que ela se ajusta a qualquer tamanho de tela;
+- as abas de cada grupo e qual está ativa;
+- a largura e a altura da janela, e se ela estava maximizada.
+
+Um layout **não** guarda a posição da janela na tela, que fica a cargo do sistema. Restaurar um layout com o painel de análise visível também **não inicia nenhuma engine**: o painel aparece, e você liga a análise quando quiser.
+
+*Estado: em desenvolvimento (faltam os painéis que se soltam da janela principal e viram janelas do sistema).*
 
 ## Preferências
 

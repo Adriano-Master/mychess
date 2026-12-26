@@ -9,3 +9,11 @@ xtask = "run --quiet --package xtask --"
 # um núcleo). Vale só para o simulador de testes: o app usa `ICED_BACKEND`.
 [env]
 ICED_TEST_BACKEND = { value = "tiny-skia", force = false }
+
+# Compilação em paralelo limitada: o workspace tem muitos crates e, com um job
+# por núcleo, vários `rustc` simultâneos esgotam a memória de máquinas com
+# 16 GB (o OOM killer do Linux derruba o editor junto). Três jobs mantêm a
+# compilação rápida sem encostar no teto de memória; os runners do CI têm
+# quatro núcleos, então não há perda prática.
+[build]
+jobs = 3

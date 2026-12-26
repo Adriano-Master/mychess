@@ -11,7 +11,7 @@ use iced::{Alignment, Element, Length};
 use mychess_app::Message as AppMessage;
 use mychess_app::export_docs::{
     CsvSeparator, DEFAULT_LIST_FORMAT, ExportDocsMessage, ExportDocsView, ExportEdit, ExportFormat,
-    MAX_DIAGRAM_PX, MAX_LIST_FORMAT_CHARS, MAX_PER_FILE,
+    LIST_PREVIEW_LINES, MAX_DIAGRAM_PX, MAX_LIST_FORMAT_CHARS, MAX_PER_FILE,
 };
 
 use crate::i18n::I18n;
@@ -266,10 +266,19 @@ pub fn format_options<'a>(view: &ExportDocsView<'_>, i18n: &I18n) -> Element<'a,
                 .padding(4)
                 .size(BODY_TEXT)
                 .width(Length::Fill);
+            // Five lines, as the file will have them (D3719); empty rows
+            // when the format has no field (criterion 24) or no answer yet.
+            let mut lines = column![].spacing(1);
+            for i in 0..LIST_PREVIEW_LINES {
+                let line = view.list_preview.get(i).cloned().unwrap_or_default();
+                lines = lines.push(text(line).size(12).font(iced::Font::MONOSPACE));
+            }
             col = col
                 .push(labelled(i18n.tr("export-list-format"), field.into()))
                 .push(muted(i18n.tr("export-ui-list-hint")))
                 .push(muted(i18n.tr("export-list-legend")))
+                .push(text(i18n.tr("export-list-preview")).size(BODY_TEXT))
+                .push(with_id("export-list-preview".to_owned(), lines.into()))
                 .push(with_id(
                     "export-list-default".to_owned(),
                     action(

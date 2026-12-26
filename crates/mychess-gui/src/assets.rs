@@ -1,416 +1,84 @@
 //! Assets embedded in the binary: Fluent files, fonts and piece SVGs.
 
-use crate::i18n::Language;
+use mychess_app::Language;
 
-/// `(file name, contents)` of every Fluent file of a language.
-// One table of `include_str!` per language: it grows with every Fluent file.
-#[allow(clippy::too_many_lines)]
+/// Expands to the `(file name, contents)` pairs of the Fluent files stored in
+/// `assets/i18n/<tag>/`. The list of files is written once, here: every
+/// language has the same files (a test checks the folders against it).
+macro_rules! ftl_files {
+    ($tag:literal) => {
+        ftl_files!(@list $tag, [
+        "common",
+        "menu",
+        "board",
+        "panes",
+        "status",
+        "dialogs",
+        "notation",
+        "comment",
+        "gameinfo",
+        "header",
+        "setup",
+        "prompt",
+        "nav",
+        "keys",
+        "pieces",
+        "players",
+        "appearance",
+        "games",
+        "bookmarks",
+        "engines",
+        "analysis",
+        "graph",
+        "tree",
+        "book",
+        "annotate",
+        "play",
+        "opening_trainer",
+        "calvar",
+        "tablebase",
+        "sound",
+        "eboard",
+        "tactics",
+        "tournament",
+        "online",
+        "arena",
+        "fics",
+        "eco",
+        "advanced_search",
+        "header_search",
+        "pattern_search",
+        "crosstab",
+        "stats",
+        "ptracker",
+        "player_tools",
+        "epd",
+        "merge",
+        "maint",
+        "oprep",
+        "preport",
+        "export",
+        "manual",
+        "start"
+        ])
+    };
+    (@list $tag:literal, [$($name:literal),+ $(,)?]) => {
+        &[$((
+            concat!($name, ".ftl"),
+            include_str!(concat!("../../../assets/i18n/", $tag, "/", $name, ".ftl")),
+        )),+]
+    };
+}
+
+/// `(file name, contents)` of every Fluent file of a language. The `match` has
+/// no wildcard: a language added to the table without a row here does not
+/// compile.
 pub(crate) fn ftl_sources(language: Language) -> &'static [(&'static str, &'static str)] {
     match language {
-        Language::EnUs => &[
-            (
-                "common.ftl",
-                include_str!("../../../assets/i18n/en-US/common.ftl"),
-            ),
-            (
-                "menu.ftl",
-                include_str!("../../../assets/i18n/en-US/menu.ftl"),
-            ),
-            (
-                "board.ftl",
-                include_str!("../../../assets/i18n/en-US/board.ftl"),
-            ),
-            (
-                "panes.ftl",
-                include_str!("../../../assets/i18n/en-US/panes.ftl"),
-            ),
-            (
-                "status.ftl",
-                include_str!("../../../assets/i18n/en-US/status.ftl"),
-            ),
-            (
-                "dialogs.ftl",
-                include_str!("../../../assets/i18n/en-US/dialogs.ftl"),
-            ),
-            (
-                "notation.ftl",
-                include_str!("../../../assets/i18n/en-US/notation.ftl"),
-            ),
-            (
-                "comment.ftl",
-                include_str!("../../../assets/i18n/en-US/comment.ftl"),
-            ),
-            (
-                "gameinfo.ftl",
-                include_str!("../../../assets/i18n/en-US/gameinfo.ftl"),
-            ),
-            (
-                "header.ftl",
-                include_str!("../../../assets/i18n/en-US/header.ftl"),
-            ),
-            (
-                "setup.ftl",
-                include_str!("../../../assets/i18n/en-US/setup.ftl"),
-            ),
-            (
-                "prompt.ftl",
-                include_str!("../../../assets/i18n/en-US/prompt.ftl"),
-            ),
-            (
-                "nav.ftl",
-                include_str!("../../../assets/i18n/en-US/nav.ftl"),
-            ),
-            (
-                "keys.ftl",
-                include_str!("../../../assets/i18n/en-US/keys.ftl"),
-            ),
-            (
-                "pieces.ftl",
-                include_str!("../../../assets/i18n/en-US/pieces.ftl"),
-            ),
-            (
-                "players.ftl",
-                include_str!("../../../assets/i18n/en-US/players.ftl"),
-            ),
-            (
-                "appearance.ftl",
-                include_str!("../../../assets/i18n/en-US/appearance.ftl"),
-            ),
-            (
-                "games.ftl",
-                include_str!("../../../assets/i18n/en-US/games.ftl"),
-            ),
-            (
-                "bookmarks.ftl",
-                include_str!("../../../assets/i18n/en-US/bookmarks.ftl"),
-            ),
-            (
-                "engines.ftl",
-                include_str!("../../../assets/i18n/en-US/engines.ftl"),
-            ),
-            (
-                "analysis.ftl",
-                include_str!("../../../assets/i18n/en-US/analysis.ftl"),
-            ),
-            (
-                "graph.ftl",
-                include_str!("../../../assets/i18n/en-US/graph.ftl"),
-            ),
-            (
-                "tree.ftl",
-                include_str!("../../../assets/i18n/en-US/tree.ftl"),
-            ),
-            (
-                "book.ftl",
-                include_str!("../../../assets/i18n/en-US/book.ftl"),
-            ),
-            (
-                "annotate.ftl",
-                include_str!("../../../assets/i18n/en-US/annotate.ftl"),
-            ),
-            (
-                "play.ftl",
-                include_str!("../../../assets/i18n/en-US/play.ftl"),
-            ),
-            (
-                "opening_trainer.ftl",
-                include_str!("../../../assets/i18n/en-US/opening_trainer.ftl"),
-            ),
-            (
-                "calvar.ftl",
-                include_str!("../../../assets/i18n/en-US/calvar.ftl"),
-            ),
-            (
-                "tablebase.ftl",
-                include_str!("../../../assets/i18n/en-US/tablebase.ftl"),
-            ),
-            (
-                "sound.ftl",
-                include_str!("../../../assets/i18n/en-US/sound.ftl"),
-            ),
-            (
-                "eboard.ftl",
-                include_str!("../../../assets/i18n/en-US/eboard.ftl"),
-            ),
-            (
-                "tactics.ftl",
-                include_str!("../../../assets/i18n/en-US/tactics.ftl"),
-            ),
-            (
-                "tournament.ftl",
-                include_str!("../../../assets/i18n/en-US/tournament.ftl"),
-            ),
-            (
-                "online.ftl",
-                include_str!("../../../assets/i18n/en-US/online.ftl"),
-            ),
-            (
-                "fics.ftl",
-                include_str!("../../../assets/i18n/en-US/fics.ftl"),
-            ),
-            (
-                "eco.ftl",
-                include_str!("../../../assets/i18n/en-US/eco.ftl"),
-            ),
-            (
-                "advanced_search.ftl",
-                include_str!("../../../assets/i18n/en-US/advanced_search.ftl"),
-            ),
-            (
-                "pattern_search.ftl",
-                include_str!("../../../assets/i18n/en-US/pattern_search.ftl"),
-            ),
-            (
-                "crosstab.ftl",
-                include_str!("../../../assets/i18n/en-US/crosstab.ftl"),
-            ),
-            (
-                "stats.ftl",
-                include_str!("../../../assets/i18n/en-US/stats.ftl"),
-            ),
-            (
-                "ptracker.ftl",
-                include_str!("../../../assets/i18n/en-US/ptracker.ftl"),
-            ),
-            (
-                "player_tools.ftl",
-                include_str!("../../../assets/i18n/en-US/player_tools.ftl"),
-            ),
-            (
-                "epd.ftl",
-                include_str!("../../../assets/i18n/en-US/epd.ftl"),
-            ),
-            (
-                "merge.ftl",
-                include_str!("../../../assets/i18n/en-US/merge.ftl"),
-            ),
-            (
-                "maint.ftl",
-                include_str!("../../../assets/i18n/en-US/maint.ftl"),
-            ),
-            (
-                "oprep.ftl",
-                include_str!("../../../assets/i18n/en-US/oprep.ftl"),
-            ),
-            (
-                "preport.ftl",
-                include_str!("../../../assets/i18n/en-US/preport.ftl"),
-            ),
-            (
-                "export.ftl",
-                include_str!("../../../assets/i18n/en-US/export.ftl"),
-            ),
-            (
-                "manual.ftl",
-                include_str!("../../../assets/i18n/en-US/manual.ftl"),
-            ),
-            (
-                "start.ftl",
-                include_str!("../../../assets/i18n/en-US/start.ftl"),
-            ),
-        ],
-        Language::PtBr => &[
-            (
-                "common.ftl",
-                include_str!("../../../assets/i18n/pt-BR/common.ftl"),
-            ),
-            (
-                "menu.ftl",
-                include_str!("../../../assets/i18n/pt-BR/menu.ftl"),
-            ),
-            (
-                "board.ftl",
-                include_str!("../../../assets/i18n/pt-BR/board.ftl"),
-            ),
-            (
-                "panes.ftl",
-                include_str!("../../../assets/i18n/pt-BR/panes.ftl"),
-            ),
-            (
-                "status.ftl",
-                include_str!("../../../assets/i18n/pt-BR/status.ftl"),
-            ),
-            (
-                "dialogs.ftl",
-                include_str!("../../../assets/i18n/pt-BR/dialogs.ftl"),
-            ),
-            (
-                "notation.ftl",
-                include_str!("../../../assets/i18n/pt-BR/notation.ftl"),
-            ),
-            (
-                "comment.ftl",
-                include_str!("../../../assets/i18n/pt-BR/comment.ftl"),
-            ),
-            (
-                "gameinfo.ftl",
-                include_str!("../../../assets/i18n/pt-BR/gameinfo.ftl"),
-            ),
-            (
-                "header.ftl",
-                include_str!("../../../assets/i18n/pt-BR/header.ftl"),
-            ),
-            (
-                "setup.ftl",
-                include_str!("../../../assets/i18n/pt-BR/setup.ftl"),
-            ),
-            (
-                "prompt.ftl",
-                include_str!("../../../assets/i18n/pt-BR/prompt.ftl"),
-            ),
-            (
-                "nav.ftl",
-                include_str!("../../../assets/i18n/pt-BR/nav.ftl"),
-            ),
-            (
-                "keys.ftl",
-                include_str!("../../../assets/i18n/pt-BR/keys.ftl"),
-            ),
-            (
-                "pieces.ftl",
-                include_str!("../../../assets/i18n/pt-BR/pieces.ftl"),
-            ),
-            (
-                "players.ftl",
-                include_str!("../../../assets/i18n/pt-BR/players.ftl"),
-            ),
-            (
-                "appearance.ftl",
-                include_str!("../../../assets/i18n/pt-BR/appearance.ftl"),
-            ),
-            (
-                "games.ftl",
-                include_str!("../../../assets/i18n/pt-BR/games.ftl"),
-            ),
-            (
-                "bookmarks.ftl",
-                include_str!("../../../assets/i18n/pt-BR/bookmarks.ftl"),
-            ),
-            (
-                "engines.ftl",
-                include_str!("../../../assets/i18n/pt-BR/engines.ftl"),
-            ),
-            (
-                "analysis.ftl",
-                include_str!("../../../assets/i18n/pt-BR/analysis.ftl"),
-            ),
-            (
-                "graph.ftl",
-                include_str!("../../../assets/i18n/pt-BR/graph.ftl"),
-            ),
-            (
-                "tree.ftl",
-                include_str!("../../../assets/i18n/pt-BR/tree.ftl"),
-            ),
-            (
-                "book.ftl",
-                include_str!("../../../assets/i18n/pt-BR/book.ftl"),
-            ),
-            (
-                "annotate.ftl",
-                include_str!("../../../assets/i18n/pt-BR/annotate.ftl"),
-            ),
-            (
-                "play.ftl",
-                include_str!("../../../assets/i18n/pt-BR/play.ftl"),
-            ),
-            (
-                "opening_trainer.ftl",
-                include_str!("../../../assets/i18n/pt-BR/opening_trainer.ftl"),
-            ),
-            (
-                "calvar.ftl",
-                include_str!("../../../assets/i18n/pt-BR/calvar.ftl"),
-            ),
-            (
-                "tablebase.ftl",
-                include_str!("../../../assets/i18n/pt-BR/tablebase.ftl"),
-            ),
-            (
-                "sound.ftl",
-                include_str!("../../../assets/i18n/pt-BR/sound.ftl"),
-            ),
-            (
-                "eboard.ftl",
-                include_str!("../../../assets/i18n/pt-BR/eboard.ftl"),
-            ),
-            (
-                "tactics.ftl",
-                include_str!("../../../assets/i18n/pt-BR/tactics.ftl"),
-            ),
-            (
-                "tournament.ftl",
-                include_str!("../../../assets/i18n/pt-BR/tournament.ftl"),
-            ),
-            (
-                "online.ftl",
-                include_str!("../../../assets/i18n/pt-BR/online.ftl"),
-            ),
-            (
-                "fics.ftl",
-                include_str!("../../../assets/i18n/pt-BR/fics.ftl"),
-            ),
-            (
-                "eco.ftl",
-                include_str!("../../../assets/i18n/pt-BR/eco.ftl"),
-            ),
-            (
-                "advanced_search.ftl",
-                include_str!("../../../assets/i18n/pt-BR/advanced_search.ftl"),
-            ),
-            (
-                "pattern_search.ftl",
-                include_str!("../../../assets/i18n/pt-BR/pattern_search.ftl"),
-            ),
-            (
-                "crosstab.ftl",
-                include_str!("../../../assets/i18n/pt-BR/crosstab.ftl"),
-            ),
-            (
-                "stats.ftl",
-                include_str!("../../../assets/i18n/pt-BR/stats.ftl"),
-            ),
-            (
-                "ptracker.ftl",
-                include_str!("../../../assets/i18n/pt-BR/ptracker.ftl"),
-            ),
-            (
-                "player_tools.ftl",
-                include_str!("../../../assets/i18n/pt-BR/player_tools.ftl"),
-            ),
-            (
-                "epd.ftl",
-                include_str!("../../../assets/i18n/pt-BR/epd.ftl"),
-            ),
-            (
-                "merge.ftl",
-                include_str!("../../../assets/i18n/pt-BR/merge.ftl"),
-            ),
-            (
-                "maint.ftl",
-                include_str!("../../../assets/i18n/pt-BR/maint.ftl"),
-            ),
-            (
-                "oprep.ftl",
-                include_str!("../../../assets/i18n/pt-BR/oprep.ftl"),
-            ),
-            (
-                "preport.ftl",
-                include_str!("../../../assets/i18n/pt-BR/preport.ftl"),
-            ),
-            (
-                "export.ftl",
-                include_str!("../../../assets/i18n/pt-BR/export.ftl"),
-            ),
-            (
-                "manual.ftl",
-                include_str!("../../../assets/i18n/pt-BR/manual.ftl"),
-            ),
-            (
-                "start.ftl",
-                include_str!("../../../assets/i18n/pt-BR/start.ftl"),
-            ),
-        ],
+        Language::EnUs => ftl_files!("en-US"),
+        Language::PtBr => ftl_files!("pt-BR"),
+        Language::EsEs => ftl_files!("es-ES"),
+        Language::FrFr => ftl_files!("fr-FR"),
     }
 }
 
@@ -517,7 +185,7 @@ macro_rules! lucide_files {
 }
 
 /// Number of embedded icons.
-pub(crate) const ICON_COUNT: usize = 106;
+pub(crate) const ICON_COUNT: usize = 107;
 
 /// The Lucide icons: `(file stem, SVG bytes)`.
 pub(crate) const LUCIDE_ICONS: [(&str, &[u8]); ICON_COUNT] = lucide_files!(
@@ -627,14 +295,34 @@ pub(crate) const LUCIDE_ICONS: [(&str, &[u8]); ICON_COUNT] = lucide_files!(
     "star",
     "star-off",
     "book-open",
+    "maximize",
 );
 
 /// The chapters of the manual in a language, in the order of
 /// `mychess_app::manual::CHAPTER_FILES`; `None` when the language has no
-/// manual yet (spec M9-5, D4054, D4063).
+/// manual yet (spec M9-5, D4054, D4063), and then
+/// `windows::manual::texts::chapter_texts` walks the fallback chain of D4063.
+/// The manual is a separate translation from the interface (spec M9-10): a
+/// language of the table may have every `.ftl` and no manual, as es-ES does.
 pub(crate) fn manual_chapters(language: Language) -> Option<&'static [&'static str; 15]> {
     match language {
-        Language::EnUs => None,
+        Language::EnUs => Some(&[
+            include_str!("../../../assets/manual/en-US/00-indice.md"),
+            include_str!("../../../assets/manual/en-US/01-primeiros-passos.md"),
+            include_str!("../../../assets/manual/en-US/02-tabuleiro-e-partida.md"),
+            include_str!("../../../assets/manual/en-US/03-bancos-de-dados.md"),
+            include_str!("../../../assets/manual/en-US/04-buscas.md"),
+            include_str!("../../../assets/manual/en-US/05-aberturas.md"),
+            include_str!("../../../assets/manual/en-US/06-engines-e-analise.md"),
+            include_str!("../../../assets/manual/en-US/07-jogar.md"),
+            include_str!("../../../assets/manual/en-US/08-treinar.md"),
+            include_str!("../../../assets/manual/en-US/09-jogadores-e-torneios.md"),
+            include_str!("../../../assets/manual/en-US/10-manutencao-e-relatorios.md"),
+            include_str!("../../../assets/manual/en-US/11-aparencia-e-preferencias.md"),
+            include_str!("../../../assets/manual/en-US/12-atalhos-de-teclado.md"),
+            include_str!("../../../assets/manual/en-US/13-perguntas-frequentes.md"),
+            include_str!("../../../assets/manual/en-US/14-glossario.md"),
+        ]),
         Language::PtBr => Some(&[
             include_str!("../../../assets/manual/pt-BR/00-indice.md"),
             include_str!("../../../assets/manual/pt-BR/01-primeiros-passos.md"),
@@ -652,5 +340,59 @@ pub(crate) fn manual_chapters(language: Language) -> Option<&'static [&'static s
             include_str!("../../../assets/manual/pt-BR/13-perguntas-frequentes.md"),
             include_str!("../../../assets/manual/pt-BR/14-glossario.md"),
         ]),
+        // The interface is translated, the manual is not yet (spec M9-10):
+        // the reader falls back to en-US.
+        Language::EsEs | Language::FrFr => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+    use std::path::PathBuf;
+
+    use super::*;
+
+    fn i18n_dir() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/i18n")
+    }
+
+    fn sorted_names(dir: &std::path::Path) -> BTreeSet<String> {
+        std::fs::read_dir(dir)
+            .map(|entries| {
+                entries
+                    .flatten()
+                    .map(|entry| entry.file_name().to_string_lossy().into_owned())
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    #[test]
+    fn language_table_and_i18n_folders_agree() {
+        let folders: BTreeSet<String> = sorted_names(&i18n_dir())
+            .into_iter()
+            .filter(|name| i18n_dir().join(name).is_dir())
+            .collect();
+        let tags: BTreeSet<String> = Language::ALL
+            .iter()
+            .map(|language| language.tag().to_owned())
+            .collect();
+        assert_eq!(
+            folders, tags,
+            "assets/i18n folders (left) and the language table (right) must match"
+        );
+    }
+
+    #[test]
+    fn every_ftl_file_of_every_language_is_embedded() {
+        for language in Language::ALL {
+            let on_disk = sorted_names(&i18n_dir().join(language.tag()));
+            let embedded: BTreeSet<String> = ftl_sources(language)
+                .iter()
+                .map(|(name, _)| (*name).to_owned())
+                .collect();
+            assert_eq!(on_disk, embedded, "{}", language.tag());
+        }
     }
 }

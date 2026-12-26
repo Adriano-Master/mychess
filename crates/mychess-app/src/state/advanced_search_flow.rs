@@ -93,13 +93,13 @@ impl AppState {
         self.advanced.cancel();
     }
 
-    fn advanced_notice(&mut self, notice: AdvancedSearchNotice) {
+    pub(crate) fn advanced_notice(&mut self, notice: AdvancedSearchNotice) {
         self.advanced.issue = Some(notice.clone());
         self.notice = Some(AppNotice::AdvancedSearch(notice));
     }
 
     /// The folder of the saved searches: next to the preferences file.
-    fn advanced_saved_dir(&self) -> Option<PathBuf> {
+    pub(crate) fn advanced_saved_dir(&self) -> Option<PathBuf> {
         self.flow
             .prefs_path
             .as_ref()
@@ -108,7 +108,7 @@ impl AppState {
     }
 
     /// Changes the persisted options of the searches.
-    fn advanced_prefs(
+    pub(crate) fn advanced_prefs(
         &mut self,
         change: impl FnOnce(&mut AdvancedSearchPrefs),
         effects: &mut Vec<Effect>,
@@ -710,7 +710,7 @@ impl AppState {
     }
 
     /// Puts a loaded search into its form and shows its tab.
-    fn advanced_apply_query(&mut self, query: AdvancedQuery, effects: &mut Vec<Effect>) {
+    pub(crate) fn advanced_apply_query(&mut self, query: AdvancedQuery, effects: &mut Vec<Effect>) {
         match query {
             AdvancedQuery::Position(q) => {
                 self.advanced.fen = q.position.fen();

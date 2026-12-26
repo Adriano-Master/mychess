@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MyChess file types (shared-mime-info). The names of the SI4 and EPD types
+     are the ones the Scid vs PC uses (application/x-chess-scid4 and
+     application/x-chess-epd), so either program can open the files of the
+     other. PGN is not declared here: the freedesktop database already has
+     application/vnd.chess-pgn (alias application/x-chess-pgn) for *.pgn. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-chess-scid4">
+    <comment>Scid chess database</comment>
+    <comment xml:lang="pt-BR">Base de dados de xadrez do Scid</comment>
+    <magic priority="60">
+      <match type="string" offset="0" value="Scid.si">
+        <match type="big16" offset="8" value="400"/>
+      </match>
+    </magic>
+    <glob pattern="*.si4"/>
+    <icon name="mychess"/>
+  </mime-type>
+  <mime-type type="application/x-chess-epd">
+    <comment>EPD chess positions</comment>
+    <comment xml:lang="pt-BR">Posições de xadrez EPD</comment>
+    <glob pattern="*.epd"/>
+    <icon name="mychess"/>
+  </mime-type>
+</mime-info>

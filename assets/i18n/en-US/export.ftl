@@ -31,6 +31,7 @@ export-epd-game-number = Include the game number (c0)
 export-list-format = Format
 export-list-legend = w White, b Black, W White Elo, B Black Elo, m Moves, r Result, g Number, d Date, c Country, e Event, s Site, f Number in the filter, C Comments, y Year, n Round, F Final material, S Starts from a position, D Deleted, o ECO, O Opening, V Variations
 export-list-default = Default
+export-list-preview = Preview
 export-csv-header = Header row
 export-csv-separator = Separator
 export-csv-separator-comma = Comma
@@ -40,6 +41,10 @@ export-template-title = Document template
 export-template-start = Text at the start of the file
 export-template-end = Text at the end of the file
 export-template-reset = Restore default
+export-template-close = Close
+export-template-title-html = HTML document text
+export-template-title-latex = LaTeX document text
+export-template-too-long = The text can be at most { $kib } KiB; the last change was refused.
 
 export-confirm-replace = { $count ->
     [one] The file { $files } already exists. Replace it?
@@ -101,6 +106,8 @@ export-csv-col-flags = Flags
 
 # The dialogs (slice c, M7-4c).
 menu-file-export-image = Export position as image...
+menu-file-export-template-html = HTML document text...
+menu-file-export-template-latex = LaTeX document text...
 file-dialog-export-doc = Export games
 file-dialog-export-append = Add the games to a file
 file-dialog-export-image = Save the image of the board

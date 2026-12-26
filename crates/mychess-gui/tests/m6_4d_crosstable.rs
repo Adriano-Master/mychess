@@ -25,6 +25,8 @@ fn ready() -> Rig {
         ),
         "the table is computed"
     );
+    // The shell sees the table (a new one resets the grid's state).
+    rig.settle();
     rig
 }
 
@@ -392,13 +394,22 @@ fn the_merge_button_uses_the_slot_of_the_table() {
         game: 1,
     });
     assert_eq!(rig.shell.app.crosstable_slot(), Some(table_slot));
+    rig.settle();
     rig.ui(Message::Panels(DataPanelsMessage::SelectGame(Some(2))));
     let mut sim = rig.sim(1400.0, 900.0);
     sim.click(rig.tr("merge-button").as_str()).unwrap();
-    let sent = format!("{:?}", messages(sim));
-    let want = format!("slot: {table_slot:?}");
-    assert!(
-        sent.contains("Merge") && sent.contains(&want) && sent.contains("number: 2"),
-        "{sent} / {want}"
-    );
+    let sent = messages(sim);
+    // The application validates the number and merges from the database of
+    // the table (D4831).
+    let merge = sent
+        .into_iter()
+        .find_map(|m| match m {
+            Message::App(message @ AppMessage::Crosstable(CrosstableMessage::MergeGame(2))) => {
+                Some(message)
+            }
+            _ => None,
+        })
+        .expect("MergeGame(2)");
+    rig.app(merge);
+    assert!(rig.shell.app.merge_view().is_some(), "the dialog is open");
 }

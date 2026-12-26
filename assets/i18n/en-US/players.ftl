@@ -34,5 +34,6 @@ menu-view-player-strips = Player strips
 menu-view-player-strips-show = Show strips
 menu-view-player-strips-compact = Compact strips
 menu-view-player-avatars = Avatars
+menu-view-player-photos = Player photos
 menu-view-player-ratings = Ratings
 menu-view-player-clocks = Clocks

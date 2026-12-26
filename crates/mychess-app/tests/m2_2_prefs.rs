@@ -49,7 +49,7 @@ fn clamped(key: &str) -> PrefsIssue {
 #[test]
 fn rule52_empty_text_gives_the_defaults_without_issues() {
     let l = load("");
-    assert_eq!(l.prefs, Preferences::default());
+    assert_eq!(*l.prefs, Preferences::default());
     assert!(l.issues.is_empty());
     assert_eq!(l.prefs.version, PREFERENCES_VERSION);
 }
@@ -346,14 +346,14 @@ proptest! {
         let text = render_preferences(&p);
         let loaded = load_preferences(&text);
         prop_assert!(loaded.issues.is_empty(), "{:?}\n{}", loaded.issues, text);
-        prop_assert_eq!(loaded.prefs, p);
+        prop_assert_eq!(*loaded.prefs, p);
     }
 }
 
 #[test]
 fn rule52_default_render_round_trips() {
     let p = Preferences::default();
-    assert_eq!(load(&render_preferences(&p)).prefs, p);
+    assert_eq!(*load(&render_preferences(&p)).prefs, p);
 }
 
 // ------------------------------------------------------------------ rule 53
@@ -468,7 +468,7 @@ fn rule53_wrong_section_types_do_not_panic_and_fall_back_to_defaults() {
         "playback = \"fast\"",
     ] {
         let l = load(text);
-        assert_eq!(l.prefs, Preferences::default(), "{text}");
+        assert_eq!(*l.prefs, Preferences::default(), "{text}");
         assert!(
             !l.issues.is_empty(),
             "{text}: a section of the wrong type is reported"
@@ -584,7 +584,7 @@ fn rule54_the_backup_is_made_before_the_next_save_and_is_not_recreated() {
     );
     let saved = h.perform(Effect::SavePreferences {
         path: path.clone(),
-        prefs: Box::new(loaded.prefs.clone()),
+        prefs: loaded.prefs.clone(),
     });
     assert_eq!(saved, Message::PreferencesSaved(Ok(())));
     let backup = dir.path().join("preferences.toml.bak-v99");
@@ -604,7 +604,7 @@ fn rule54_the_backup_is_made_before_the_next_save_and_is_not_recreated() {
     std::fs::write(&path, "version = 99\n").unwrap();
     h.perform(Effect::SavePreferences {
         path: path.clone(),
-        prefs: Box::new(loaded.prefs),
+        prefs: loaded.prefs,
     });
     assert_eq!(std::fs::read_to_string(&backup).unwrap(), "marker");
     assert_eq!(
@@ -642,7 +642,7 @@ fn rule55_unreadable_files_are_quarantined_and_defaults_are_returned(#[case] byt
     else {
         panic!()
     };
-    assert_eq!(l.prefs, Preferences::default());
+    assert_eq!(*l.prefs, Preferences::default());
     assert!(l.issues.contains(&PrefsIssue::Unreadable), "{:?}", l.issues);
     assert!(!path.exists(), "the corrupt file was moved away");
     assert_eq!(
@@ -695,7 +695,7 @@ fn rule55_a_directory_in_place_of_the_file_is_reported_not_fatal() {
     else {
         panic!()
     };
-    assert_eq!(l.prefs, Preferences::default());
+    assert_eq!(*l.prefs, Preferences::default());
     assert!(l.issues.contains(&PrefsIssue::Unreadable));
     assert!(path.is_dir());
 }
@@ -738,7 +738,7 @@ fn rule56_save_creates_the_directory_and_a_second_save_replaces_the_first() {
         path: path.clone(),
         prefs: Box::new(p.clone()),
     });
-    assert_eq!(load(&std::fs::read_to_string(&path).unwrap()).prefs, p);
+    assert_eq!(*load(&std::fs::read_to_string(&path).unwrap()).prefs, p);
     assert_eq!(
         dir_names(path.parent().unwrap()),
         vec!["preferences.toml"],

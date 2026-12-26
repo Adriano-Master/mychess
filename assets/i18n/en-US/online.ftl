@@ -240,3 +240,14 @@ online-notice-watch-incomplete = The moves before this position are not availabl
 online-notice-watch-steps-dropped = Moves arrived faster than the history could be loaded and some were skipped.
 online-notice-browser-not-opened = Could not open the browser: copy the link of the login window.
 online-notice-rematch-sent = Rematch proposed. Waiting for the answer.
+
+# Arena tournaments (spec m8-13)
+action-online-arena = Open a Lichess Arena tournament
+action-online-arena-create = Create a Lichess Arena tournament
+action-online-berserk = Berserk in the tournament game
+online-notice-rejected-arena-engaged = Pause or leave the tournament first.
+online-notice-rejected-bad-arena-ref = That is not a tournament link or id.
+online-notice-not-board-compatible = This game cannot be played from MyChess; carry on in your browser.
+online-error-arena-forbidden = Lichess does not let this account join tournaments.
+online-error-not-the-creator = Only the player who created the tournament can change it.
+online-error-form-rejected = Lichess refused the form.

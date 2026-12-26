@@ -56,6 +56,17 @@ pub enum OnlineError {
     LoginFailed,
     /// The server has a problem.
     Server,
+    /// The account is not allowed to join tournaments although the token
+    /// carries `tournament:write` (spec m8-13, D3908).
+    ArenaForbidden,
+    /// Only the creator may edit or terminate the tournament: the server
+    /// answered with a redirect (D3908).
+    NotTheCreator,
+    /// A tournament form was refused field by field (F10, D3950).
+    FormRejected {
+        /// The field names of the server and its own messages, both cut.
+        fields: Vec<(String, String)>,
+    },
     /// Anything else (a closed stream, an invalid argument).
     Other,
 }
@@ -76,6 +87,17 @@ impl From<&Error> for OnlineError {
                     reason: super::game_builder::clean_text(reason, 120),
                 }
             }
+            Error::FormRejected { fields } => OnlineError::FormRejected {
+                fields: fields
+                    .iter()
+                    .map(|(field, message)| {
+                        (
+                            super::game_builder::clean_text(field, 40),
+                            super::game_builder::clean_text(message, 200),
+                        )
+                    })
+                    .collect(),
+            },
             Error::Protocol(_) | Error::LineTooLong | Error::Redirect(_) => OnlineError::Protocol,
             Error::BotAccount => OnlineError::BotAccount,
             Error::InsecureUrl => OnlineError::InsecureUrl,
@@ -109,6 +131,9 @@ impl OnlineError {
             OnlineError::TimeControl => "online-error-time-control",
             OnlineError::LoginFailed => "online-error-login-failed",
             OnlineError::Server => "online-error-server",
+            OnlineError::ArenaForbidden => "online-error-arena-forbidden",
+            OnlineError::NotTheCreator => "online-error-not-the-creator",
+            OnlineError::FormRejected { .. } => "online-error-form-rejected",
             OnlineError::Other => "online-error-other",
         }
     }
@@ -152,6 +177,12 @@ pub enum RejectReason {
     OwnGame,
     /// The variant or the fixed starting position is not acceptable (M9-6).
     BadVariant,
+    /// The user is in an Arena tournament and may be paired at any moment:
+    /// pause or leave it first (spec m8-13, D3919).
+    ArenaEngaged,
+    /// The text is not a tournament id or a Lichess tournament link
+    /// (D3905).
+    BadArenaRef,
 }
 
 impl RejectReason {
@@ -173,6 +204,8 @@ impl RejectReason {
             RejectReason::BadGameRef => "online-notice-rejected-bad-game-ref",
             RejectReason::OwnGame => "online-notice-rejected-own-game",
             RejectReason::BadVariant => "online-notice-rejected-bad-variant",
+            RejectReason::ArenaEngaged => "online-notice-rejected-arena-engaged",
+            RejectReason::BadArenaRef => "online-notice-rejected-bad-arena-ref",
         }
     }
 }
@@ -255,6 +288,11 @@ pub enum OnlineNotice {
     BrowserNotOpened,
     /// The rematch was proposed (D3012).
     RematchSent,
+    /// The game cannot be played through the Board API (for example a game
+    /// started in the browser): it is left alone (spec m8-13, D3916).
+    NotBoardCompatible,
+    /// Something happened in an Arena tournament.
+    Arena(super::arena::ArenaNotice),
 }
 
 impl OnlineNotice {
@@ -292,6 +330,8 @@ impl OnlineNotice {
             OnlineNotice::WatchStepsDropped => "online-notice-watch-steps-dropped",
             OnlineNotice::BrowserNotOpened => "online-notice-browser-not-opened",
             OnlineNotice::RematchSent => "online-notice-rematch-sent",
+            OnlineNotice::NotBoardCompatible => "online-notice-not-board-compatible",
+            OnlineNotice::Arena(notice) => notice.message_key(),
         }
     }
 }
@@ -426,6 +466,9 @@ pub enum ActionKind {
     TakebackNo,
     /// Claim the victory over an absent opponent.
     ClaimVictory,
+    /// Berserk in a tournament game: half the clock for a point more
+    /// (spec m8-13, D3918).
+    Berserk,
     /// Accept a challenge.
     AcceptChallenge,
     /// Decline a challenge.
@@ -472,7 +515,11 @@ impl ActionFailure {
 /// What a stream said.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum StreamKind {
-    Account(StreamMessage<Event>),
+    // Boxed: `Event` carries a `GameInfo`, which the arena slice (M8-13a)
+    // grew with `tournament_id`, `source` and `compat`. Without the box this
+    // variant dwarfs the others and `clippy::large_enum_variant` fires, here
+    // and on `OnlineMessage::Stream`, which holds a `StreamUpdate`.
+    Account(Box<StreamMessage<Event>>),
     Game {
         id: String,
         message: StreamMessage<GameEvent>,
@@ -507,6 +554,10 @@ pub struct AccountView {
     pub ratings: Vec<(String, u32, bool)>,
     /// Whether challenges can be sent and answered.
     pub can_challenge: bool,
+    /// Whether the token may join and create Arena tournaments
+    /// (`tournament:write`; an absent header counts as yes and the first 403
+    /// corrects it, spec m8-13, D3901).
+    pub can_tournament: bool,
 }
 
 /// The marker of a game in progress (D1332).
@@ -580,6 +631,8 @@ pub enum OnlineMessage {
     /// Challenge the opponent of the finished game again, with the same
     /// time control and the colours swapped (D3012).
     Rematch,
+    /// Something about an Arena tournament (spec m8-13, D3961).
+    Arena(super::arena::ArenaMessage),
     /// Watch a game of other players: a game id or a link (D3000).
     Watch(String),
     /// Stop watching and put the previous game back.

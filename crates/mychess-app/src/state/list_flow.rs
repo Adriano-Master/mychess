@@ -52,6 +52,7 @@ impl AppState {
         // (spec M6-1).
         if self.flow.list_job.is_some()
             || self.advanced_search_running()
+            || self.header_search_running()
             || self.pattern_search_running()
         {
             self.bases_notice(BasesNotice::ListBusy);

@@ -1,0 +1,12 @@
+gameinfo-event = Événement
+gameinfo-round = Ronde { $round }
+gameinfo-start-of-game = Début de la partie
+gameinfo-end-of-game = Fin de la partie
+gameinfo-start-of-line = Début de la ligne
+gameinfo-end-of-line = Fin de la ligne
+gameinfo-next = Suivant
+gameinfo-hidden = masqué
+gameinfo-length = Longueur
+gameinfo-material = Matériel
+gameinfo-variations = Variantes
+gameinfo-exit-variation = (Var)

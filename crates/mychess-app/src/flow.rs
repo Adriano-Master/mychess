@@ -211,6 +211,8 @@ pub enum AppNotice {
     SetupChess960Unsupported,
     /// A remark about the preferences.
     Prefs(PrefsIssue),
+    /// A remark about the layout slots (spec M9-8).
+    Layout(crate::prefs::LayoutNotice),
     /// A save was asked while another one is still being written.
     SaveInProgress,
     /// The comment editor refused text because the comment would pass the
@@ -279,6 +281,8 @@ pub enum AppNotice {
     Mask(crate::tree::MaskNotice),
     /// A remark about the advanced searches (spec M6-1).
     AdvancedSearch(crate::advanced_search::AdvancedSearchNotice),
+    /// A remark about the header search (spec M3-10).
+    HeaderSearch(crate::header_search::HeaderSearchNotice),
     /// A remark about the search for tactics and patterns (spec M6-2).
     PatternSearch(crate::pattern_search::PatternSearchNotice),
     /// A database file could not be opened for a reason that does not name
@@ -303,6 +307,7 @@ impl AppNotice {
             AppNotice::HostEffectNotHandled => "app-notice-host-effect-not-handled",
             AppNotice::SetupChess960Unsupported => "setup-chess960-unsupported",
             AppNotice::Prefs(issue) => issue.message_key(),
+            AppNotice::Layout(notice) => notice.message_key(),
             AppNotice::SaveInProgress => "app-notice-save-in-progress",
             AppNotice::CommentTooLong => "status-comment-too-long",
             AppNotice::NagDraftDiscarded => "status-nag-draft-discarded",
@@ -335,6 +340,7 @@ impl AppNotice {
             AppNotice::GamesExport(notice) => notice.message_key(),
             AppNotice::Mask(notice) => notice.message_key(),
             AppNotice::AdvancedSearch(notice) => notice.message_key(),
+            AppNotice::HeaderSearch(notice) => notice.message_key(),
             AppNotice::PatternSearch(notice) => notice.message_key(),
             AppNotice::BaseFile { error, .. } => error.message_key(),
         }

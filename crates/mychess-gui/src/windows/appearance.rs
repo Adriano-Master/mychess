@@ -91,7 +91,7 @@ impl AppearanceTab {
     }
 }
 
-/// One of the five switches of the Players tab.
+/// One of the switches of the Players tab.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PlayerSwitch {
     /// Show the strips at all.
@@ -100,6 +100,8 @@ pub enum PlayerSwitch {
     Compact,
     /// Draw the avatars.
     Avatars,
+    /// Draw the photo of the player in place of the avatar (spec M9-9, F4).
+    Photos,
     /// Draw the ratings.
     Ratings,
     /// Draw the clocks.
@@ -108,10 +110,11 @@ pub enum PlayerSwitch {
 
 impl PlayerSwitch {
     /// The switches, in the order of the old menu.
-    pub const ALL: [PlayerSwitch; 5] = [
+    pub const ALL: [PlayerSwitch; 6] = [
         PlayerSwitch::Strips,
         PlayerSwitch::Compact,
         PlayerSwitch::Avatars,
+        PlayerSwitch::Photos,
         PlayerSwitch::Ratings,
         PlayerSwitch::Clocks,
     ];
@@ -122,6 +125,7 @@ impl PlayerSwitch {
             PlayerSwitch::Strips => "menu-view-player-strips-show",
             PlayerSwitch::Compact => "menu-view-player-strips-compact",
             PlayerSwitch::Avatars => "menu-view-player-avatars",
+            PlayerSwitch::Photos => "menu-view-player-photos",
             PlayerSwitch::Ratings => "menu-view-player-ratings",
             PlayerSwitch::Clocks => "menu-view-player-clocks",
         }
@@ -133,6 +137,7 @@ impl PlayerSwitch {
             PlayerSwitch::Strips => prefs.show_strips,
             PlayerSwitch::Compact => prefs.compact_strips,
             PlayerSwitch::Avatars => prefs.show_avatars,
+            PlayerSwitch::Photos => prefs.show_photos,
             PlayerSwitch::Ratings => prefs.show_ratings,
             PlayerSwitch::Clocks => prefs.show_clocks,
         }
@@ -143,6 +148,7 @@ impl PlayerSwitch {
             PlayerSwitch::Strips => prefs.show_strips = on,
             PlayerSwitch::Compact => prefs.compact_strips = on,
             PlayerSwitch::Avatars => prefs.show_avatars = on,
+            PlayerSwitch::Photos => prefs.show_photos = on,
             PlayerSwitch::Ratings => prefs.show_ratings = on,
             PlayerSwitch::Clocks => prefs.show_clocks = on,
         }

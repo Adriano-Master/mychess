@@ -346,7 +346,7 @@ proptest! {
         let l = load(&render_preferences(&p));
         prop_assert!(l.issues.is_empty(), "{:?}", l.issues);
         prop_assert_eq!(l.prefs.notation, o);
-        prop_assert_eq!(l.prefs, p);
+        prop_assert_eq!(*l.prefs, p);
     }
 
     #[test]

@@ -143,3 +143,7 @@ export-games-notice-stopped-appended = { $count ->
    *[other] Export stopped: { $count } games were already added to the file
 }
 export-games-notice-nothing = No game to export: nothing was written
+
+dialog-layout-overwrite-title = Replace layout
+dialog-layout-overwrite-message = { $name } already holds an arrangement. Replace it?
+dialog-layout-overwrite-yes = Replace

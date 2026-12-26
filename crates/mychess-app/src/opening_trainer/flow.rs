@@ -115,7 +115,9 @@ impl AppState {
 
     /// Whether another mode owns the board or the engines (D2232).
     pub fn opening_blocked(&self) -> bool {
-        self.play_live()
+        // An Arena pairing would end the trainer (spec m8-13, D3919).
+        self.arena_engaged()
+            || self.play_live()
             || self.tournament_live()
             || self.annotation_running()
             || self.training_playing()

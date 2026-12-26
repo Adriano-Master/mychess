@@ -78,3 +78,39 @@ fn set_filter_is_stale_when_the_games_changed_under_the_slot() {
         "the filter was not touched"
     );
 }
+
+#[test]
+fn browse_and_merge_refuse_a_game_that_is_not_in_the_table() {
+    let dir = tempfile::tempdir().expect("dir");
+    let path = dir.path().join("t.pgn");
+    std::fs::write(&path, pgn()).expect("write");
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .expect("runtime");
+    let mut state = AppState {
+        open_pgn_in_slots: true,
+        ..AppState::default()
+    };
+    pump(&mut state, &rt, BasesMessage::Open(path).into());
+    let slot = state.bases.current();
+    pump(
+        &mut state,
+        &rt,
+        BasesMessage::LoadGame { slot, number: 1 }.into(),
+    );
+    pump(&mut state, &rt, CrosstableMessage::Open.into());
+    // Game 4 belongs to the other tournament ("Open"): not in this table.
+    update(&mut state, CrosstableMessage::BrowseGame(4).into());
+    assert_eq!(state.crosstable().notice, Some(CrosstableNotice::Stale));
+    assert!(state.browser.is_none(), "nothing was listed");
+    state.crosstable.notice = None;
+    update(&mut state, CrosstableMessage::MergeGame(4).into());
+    assert_eq!(state.crosstable().notice, Some(CrosstableNotice::Stale));
+    assert!(state.merge_view().is_none(), "nothing was merged");
+    // A game of the table is listed.
+    state.crosstable.notice = None;
+    pump(&mut state, &rt, CrosstableMessage::BrowseGame(2).into());
+    assert_eq!(state.crosstable().notice, None);
+    assert!(state.browser.is_some(), "the game of the table is listed");
+}

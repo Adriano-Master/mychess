@@ -470,6 +470,12 @@ impl AppState {
             self.tournament_notice(TournamentNotice::PlayBusy);
             return false;
         }
+        // A pairing of the Arena would abort the whole tournament
+        // (spec m8-13, D3919).
+        if self.arena_engaged() {
+            self.arena_busy_notice();
+            return false;
+        }
         // The annotation and the training modes command the game and an
         // engine of the hub (D1311).
         if self.annotation_running() || self.training_playing() || self.epd_running() {

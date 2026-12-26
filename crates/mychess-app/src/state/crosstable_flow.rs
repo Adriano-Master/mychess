@@ -54,7 +54,18 @@ impl AppState {
             labels: ui.labels.clone(),
             notice: ui.notice,
             following: ui.pinned.is_none(),
+            bio_available: self.spelling.is_loaded(),
         }
+    }
+
+    /// The table on show, converted for drawing (the same `Arc` as the body
+    /// of [`AppState::crosstable_view`]), so a front-end can keep what it
+    /// calculates for it (D4834).
+    pub fn crosstable_table_view(
+        &self,
+    ) -> Option<std::sync::Arc<crate::crosstable::CrossTableView>> {
+        let shown = self.crosstable.shown.as_ref()?;
+        Some(std::sync::Arc::clone(&shown.view))
     }
 
     /// The database the table on show was computed for (M6-4d: the click on
@@ -174,6 +185,7 @@ impl AppState {
             && last.source == slot.source
             && last.len == slot.total()
             && last.data_rev == slot.data_rev()
+            && last.spelling == self.spelling.player_fingerprint()
             && last.spec.options == self.prefs.crosstable.options()
     }
 
@@ -204,6 +216,7 @@ impl AppState {
             source: slot.source.clone(),
             len: slot.total(),
             data_rev: slot.data_rev(),
+            spelling: self.spelling.player_fingerprint(),
             spec: CrosstableSpec {
                 game,
                 tags,
@@ -263,6 +276,7 @@ impl AppState {
             request,
             source: key.source,
             spec: Box::new(key.spec),
+            spelling: self.spelling.set.clone(),
             control,
         }));
     }
@@ -313,6 +327,25 @@ impl AppState {
             }
             CrosstableMessage::SetLabels(labels) => self.crosstable.labels = *labels,
             CrosstableMessage::LoadGame(game) => self.crosstable_load_game(game, effects),
+            CrosstableMessage::BrowseGame(game) => {
+                if let Some(slot) = self.crosstable_game_slot(game) {
+                    self.browse_message(
+                        crate::bases::BrowseMessage::Open {
+                            slot,
+                            numbers: vec![game],
+                        },
+                        effects,
+                    );
+                }
+            }
+            CrosstableMessage::MergeGame(game) => {
+                if let Some(slot) = self.crosstable_game_slot(game) {
+                    self.merge_message(
+                        crate::merge_game::MergeMessage::Open { slot, number: game },
+                        effects,
+                    );
+                }
+            }
             CrosstableMessage::SetFilter(round) => self.crosstable_filter(round, true),
             CrosstableMessage::AddToFilter(round) => self.crosstable_filter(round, false),
             CrosstableMessage::ExportOf {
@@ -418,6 +451,22 @@ impl AppState {
                 });
             }
         }
+    }
+
+    /// The database of the table on screen when `game` is one of its games;
+    /// otherwise it says [`CrosstableNotice::Stale`] and gives `None`: the
+    /// number may come from another table (D4831).
+    fn crosstable_game_slot(&mut self, game: u32) -> Option<SlotId> {
+        let found = self
+            .crosstable
+            .shown
+            .as_ref()
+            .filter(|s| s.done.games.iter().any(|(n, _)| *n == game))
+            .map(|s| s.key.slot);
+        if found.is_none() {
+            self.crosstable_notice(CrosstableNotice::Stale);
+        }
+        found
     }
 
     /// The click on a result: the game of the table's database goes to the

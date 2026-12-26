@@ -24,10 +24,10 @@ fluent-bundle.workspace = true
 unic-langid.workspace = true
 # Erases the typed token/password when the field is dropped (M8-9, D2602).
 zeroize.workspace = true
-sys-locale.workspace = true
 anyhow.workspace = true
 # Command line of the executable (spec M9-4); already used by `mychess-cli`.
 clap.workspace = true
+image.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 # Inline storage for the one or two sprites/hidden squares of a move

@@ -20,11 +20,11 @@ Para quem prefere o terminal, estas tarefas também funcionam no programa de lin
 
 - `mychess-cli info BASE`: mostra a descrição, o número de partidas e de nomes. Com `--compact`, mostra quanto a base diminuiria se fosse compactada.
 - `mychess-cli compact BASE`: compacta as partidas (remove as apagadas). Com `--names`, remove os nomes sem uso.
-- `mychess-cli sort CAMPOS BASE`: ordena. Por exemplo, `mychess-cli sort date,white minhabase`. Com `-r`, a ordem é invertida.
+- `mychess-cli sort FIELDS BASE`: ordena. Por exemplo, `mychess-cli sort date,white minhabase`. Com `-r`, a ordem é invertida.
 - `mychess-cli describe BASE "Texto"`: troca a descrição da base.
 - `mychess-cli names BASE player Kasp`: lista os nomes de jogadores que começam com `Kasp`.
 - `mychess-cli import arquivo.pgn BASE`: cria uma base a partir de um PGN.
-- `mychess-cli merge NOVA ORIGEM1 ORIGEM2...`: junta várias bases em uma nova.
+- `mychess-cli merge TARGET SOURCES...`: junta várias bases em uma nova.
 - `mychess-cli export BASE arquivo.pgn`: grava todas as partidas em PGN.
 
 Dicas:

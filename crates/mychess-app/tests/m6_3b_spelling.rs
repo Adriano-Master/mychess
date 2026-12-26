@@ -1019,14 +1019,13 @@ fn photos_of_the_data_directory_are_found_after_the_load() {
 fn the_spelling_preferences_round_trip_through_the_changes() {
     let mut rig = Rig::new();
     let mut tools = (*rig.state.prefs.player_tools).clone();
-    tools.show_photos = true;
     tools.photos_dir = "/somewhere".to_owned();
     tools.history = (0..15).map(|i| format!("P{i}")).collect();
     rig.send(Message::Prefs(PrefsMessage::Set(PrefChange::PlayerTools(
         Box::new(tools),
     ))));
     let p = &rig.state.prefs.player_tools;
-    assert!(p.show_photos);
+    assert_eq!(p.photos_dir, "/somewhere");
     assert_eq!(p.history.len(), mychess_app::HISTORY_MAX);
     let text = mychess_app::render_preferences(&rig.state.prefs);
     let loaded = mychess_app::load_preferences(&text);

@@ -18,8 +18,8 @@ use mychess_app::engines::{
 };
 use mychess_app::{
     AnnotateMessage, AppState, BookmarksMessage, DiscardChoice, EcoMessage, EditorMessage,
-    GameInfoMessage, GameMessage, ImportMessage, Key, KeyInput, Message as AppMessage, Modifiers,
-    NagKey, NamedKey, Nav, SetupMessage, TagField,
+    GameInfoMessage, GameMessage, ImportMessage, Key, KeyInput, MAX_SLOT_NAME_CHARS,
+    Message as AppMessage, Modifiers, NagKey, NamedKey, Nav, SetupMessage, TagField,
 };
 use mychess_core::Square;
 
@@ -27,8 +27,10 @@ use crate::app_api;
 use crate::widgets::autocomplete::{self, MAX_ROWS};
 use crate::widgets::board::pieces::PieceSet;
 use crate::windows::advanced_search_dialog::{self as advanced_dialog, AdvancedSearchUi};
+use crate::windows::arena_ui::{ArenaActive, ArenaUi};
 use crate::windows::calvar_dialog::{self as calvar_dialog, CalvarUi};
 use crate::windows::chess960_dialog::{CHESS960_FIELD_ID, Chess960Draft};
+use crate::windows::header_search_dialog::{self as header_dialog, HeaderSearchPanel};
 use crate::windows::mask::MaskUi;
 use crate::windows::mask::dialogs as mask_dialogs;
 use crate::windows::mask::state::MaskDialog;
@@ -51,6 +53,8 @@ pub const CHOOSER_LIST_HEIGHT: f32 = 340.0;
 
 /// Id of the "go to move" field.
 pub const GOTO_FIELD_ID: &str = "goto-field";
+/// Id of the name field of the layout rename dialog.
+pub const LAYOUT_RENAME_FIELD_ID: &str = "layout-rename-field";
 /// Id of the import text editor.
 pub const PASTE_EDITOR_ID: &str = "paste-editor";
 /// Id of the filter field of the game chooser.
@@ -69,6 +73,10 @@ pub enum ActiveDialog {
     Discard,
     /// "Replace the file?".
     Overwrite,
+    /// "Replace the arrangement of the layout slot?" (spec M9-8).
+    LayoutOverwrite,
+    /// "Name of layout N" (spec M9-8, slice c).
+    LayoutRename,
     /// "Copy N games from X to Y?" (spec M3-4d).
     CopyGames,
     /// A question of the editing session.
@@ -135,6 +143,16 @@ pub enum ActiveDialog {
     OnlinePromotion,
     /// A confirmation of the online play.
     OnlineConfirm,
+    /// "Open a tournament" on Lichess (spec M8-13c).
+    ArenaOpen,
+    /// "Password or entry code" of a tournament.
+    ArenaPassword,
+    /// A confirmation of the tournaments.
+    ArenaConfirm,
+    /// "Create an Arena tournament" or "Edit the tournament" (spec M8-13d).
+    ArenaCreate,
+    /// "Tournament created": the link of the new tournament.
+    ArenaCreated,
     /// "Resign?" in a game on FICS (D3109).
     FicsConfirm,
     /// The "Engines" dialog (spec M4-3).
@@ -157,6 +175,8 @@ pub enum ActiveDialog {
     CalvarSetup,
     /// The advanced searches (spec M6-1c).
     AdvancedSearch,
+    /// The header search, "General search" (spec M3-10c).
+    HeaderSearch,
     /// The player finder (spec M6-3c).
     PlayerFinder,
     /// The tournament finder (spec M6-3c).
@@ -203,6 +223,10 @@ impl ActiveDialog {
             Some(ActiveDialog::Discard)
         } else if app.overwrite_prompt.is_some() {
             Some(ActiveDialog::Overwrite)
+        } else if ui.layout_overwrite.is_some() {
+            Some(ActiveDialog::LayoutOverwrite)
+        } else if ui.layout_rename.is_some() {
+            Some(ActiveDialog::LayoutRename)
         } else if app.copy_prompt.is_some() {
             Some(ActiveDialog::CopyGames)
         } else if app.mask_prompt().is_some() {
@@ -242,6 +266,14 @@ impl ActiveDialog {
                 OnlineActive::Watch => ActiveDialog::OnlineWatch,
                 OnlineActive::Promotion => ActiveDialog::OnlinePromotion,
                 OnlineActive::Confirm => ActiveDialog::OnlineConfirm,
+            })
+        } else if let Some(active) = ui.arena.active() {
+            Some(match active {
+                ArenaActive::Open => ActiveDialog::ArenaOpen,
+                ArenaActive::Password => ActiveDialog::ArenaPassword,
+                ArenaActive::Confirm => ActiveDialog::ArenaConfirm,
+                ArenaActive::Create => ActiveDialog::ArenaCreate,
+                ArenaActive::Created => ActiveDialog::ArenaCreated,
             })
         } else if ui.fics.confirm_resign {
             Some(ActiveDialog::FicsConfirm)
@@ -292,6 +324,8 @@ impl ActiveDialog {
             })
         } else if app.advanced_search().is_open() {
             Some(ActiveDialog::AdvancedSearch)
+        } else if app.header_search().is_open() {
+            Some(ActiveDialog::HeaderSearch)
         } else if ui.eboard.is_some() {
             Some(ActiveDialog::Eboard)
         } else if app.sound_dialog_open() {
@@ -350,6 +384,7 @@ impl ActiveDialog {
                     || crate::windows::export_games_dialog::escape_confirm_message(app).is_some()
             }
             ActiveDialog::AdvancedSearch => app.advanced_search().is_running(),
+            ActiveDialog::HeaderSearch => app.header_search().is_running(),
             ActiveDialog::PatternSearch => app.pattern_search().is_running(),
             _ => false,
         }
@@ -372,6 +407,8 @@ impl ActiveDialog {
         match self {
             ActiveDialog::Discard => crate::windows::dialogs::DISCARD_BOX_ID,
             ActiveDialog::Overwrite => crate::windows::dialogs::OVERWRITE_BOX_ID,
+            ActiveDialog::LayoutOverwrite => crate::windows::dialogs::LAYOUT_OVERWRITE_BOX_ID,
+            ActiveDialog::LayoutRename => crate::windows::dialogs::LAYOUT_RENAME_BOX_ID,
             ActiveDialog::CopyGames => crate::windows::dialogs::COPY_BOX_ID,
             ActiveDialog::Prompt => prompts::REPLACE_BOX_ID,
             ActiveDialog::Setup => crate::windows::setup_board::SETUP_BOX_ID,
@@ -412,6 +449,11 @@ impl ActiveDialog {
             ActiveDialog::OnlineWatch => crate::windows::online_dialog::ONLINE_WATCH_BOX_ID,
             ActiveDialog::OnlinePromotion => crate::windows::online_dialog::ONLINE_PROMOTION_BOX_ID,
             ActiveDialog::OnlineConfirm => crate::windows::online_dialog::ONLINE_CONFIRM_BOX_ID,
+            ActiveDialog::ArenaOpen => crate::windows::arena_dialog::ARENA_OPEN_BOX_ID,
+            ActiveDialog::ArenaPassword => crate::windows::arena_dialog::ARENA_PASSWORD_BOX_ID,
+            ActiveDialog::ArenaConfirm => crate::windows::arena_dialog::ARENA_CONFIRM_BOX_ID,
+            ActiveDialog::ArenaCreate => crate::windows::arena_create::ARENA_CREATE_BOX_ID,
+            ActiveDialog::ArenaCreated => crate::windows::arena_create::ARENA_CREATED_BOX_ID,
             ActiveDialog::Engines => crate::windows::engines_dialog::ENGINES_BOX_ID,
             ActiveDialog::EngineEditor => crate::windows::engine_editor::EDITOR_BOX_ID,
             ActiveDialog::EngineOptions => crate::windows::engine_options::OPTIONS_BOX_ID,
@@ -427,6 +469,7 @@ impl ActiveDialog {
             ActiveDialog::SpellCheck => ToolWindow::SpellCheck.box_id(),
             ActiveDialog::AddElo => ToolWindow::AddElo.box_id(),
             ActiveDialog::AdvancedSearch => advanced_dialog::ADVANCED_BOX_ID,
+            ActiveDialog::HeaderSearch => header_dialog::HEADER_SEARCH_BOX_ID,
             ActiveDialog::PatternSearch => pattern_dialog::PATTERN_BOX_ID,
             ActiveDialog::PatternCost => pattern_dialog::PATTERN_COST_BOX_ID,
             ActiveDialog::Sound => crate::windows::sound_dialog::SOUND_BOX_ID,
@@ -470,6 +513,15 @@ pub fn field_id(field: TagField) -> &'static str {
         TagField::Eco => "hdr-eco",
         _ => "hdr-white",
     }
+}
+
+/// The name typed in "Name of layout N" (spec M9-8, slice c).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LayoutRenameDraft {
+    /// The slot being named, `1..=5`.
+    pub slot: u8,
+    /// The name typed so far (at most `MAX_SLOT_NAME_CHARS` characters).
+    pub text: String,
 }
 
 /// The text of "go to move".
@@ -586,6 +638,11 @@ pub struct DialogUi {
     pub status: StatusClock,
     /// The "don't ask again" box of the open question is ticked.
     pub dont_ask: bool,
+    /// The layout slot whose arrangement the user was asked about replacing
+    /// (spec M9-8, slice b).
+    pub layout_overwrite: Option<u8>,
+    /// The name being typed for a layout slot (spec M9-8, slice c).
+    pub layout_rename: Option<LayoutRenameDraft>,
     /// "Go to move", when open.
     pub goto: Option<GotoDraft>,
     /// "New Chess960 game", when open (spec M9-6).
@@ -620,6 +677,8 @@ pub struct DialogUi {
     pub calvar: CalvarUi,
     /// The visual state of the advanced searches (spec M6-1c).
     pub advanced: AdvancedSearchUi,
+    /// The visual state of the header search (spec M3-10c).
+    pub header_search: HeaderSearchPanel,
     /// The windows of the players, tournaments and spelling (spec M6-3c).
     pub player_tools: PlayerToolsUi,
     /// The visual state of the search for tactics and patterns (spec M6-2d).
@@ -636,6 +695,8 @@ pub struct DialogUi {
     pub mask: MaskUi,
     /// The online play on Lichess (spec M8-3c).
     pub online: OnlineUi,
+    /// The Arena tournaments of Lichess (spec M8-13c).
+    pub arena: ArenaUi,
     /// The play on FICS (spec M8-9c).
     pub fics: crate::windows::fics_dialog::FicsUi,
     /// The book window: what is typed in its weight fields (spec M5-6).
@@ -648,6 +709,8 @@ pub struct DialogUi {
     pub preport: crate::windows::player_report::PrUi,
     /// The window of the board image: assets and preview (spec M7-4c).
     pub export_image: crate::windows::export_image::ExportImageUi,
+    /// The window of the document text: the two editors (spec M7-4d).
+    pub export_template: crate::windows::export_template_dialog::ExportTemplateUi,
     /// The manual window: the chapter on the screen (spec M9-5).
     pub manual: crate::windows::manual::ManualUi,
     /// The maintenance window: forms and fields (spec M7-1c).
@@ -666,6 +729,14 @@ pub enum DialogMessage {
     /// An event of the appearance window (spec M9-3); the shell handles it
     /// because applying sends messages of the shell as well.
     Appearance(crate::windows::appearance::AppearanceMessage),
+    /// Opens "Name of layout N" for the slot (spec M9-8, slice c).
+    OpenLayoutRename(u8),
+    /// The name of the layout slot was edited.
+    LayoutRenameEdited(String),
+    /// Confirms the name of the layout slot.
+    LayoutRenameSubmit,
+    /// Closes "Name of layout N" without renaming.
+    CloseLayoutRename,
     /// Opens "go to move".
     OpenGoto,
     /// The text of "go to move" changed.
@@ -710,6 +781,10 @@ pub enum DialogMessage {
     ToggleAnnotateInformant,
     /// The import editor produced an action.
     PasteEdit(text_editor::Action),
+    /// An editor of the document text window produced an action.
+    TemplateEdit(mychess_app::TemplateKind, text_editor::Action),
+    /// "Restore default" of a text of the document text window.
+    TemplateReset(mychess_app::TemplateKind),
     /// The game list scrolled to this offset.
     ChooserScrolled(f32),
     /// The text of the move field changed: these are the keystrokes the
@@ -841,6 +916,30 @@ impl DialogUi {
                 });
                 Outcome::default()
             }
+            DialogMessage::OpenLayoutRename(slot) => {
+                let text = app
+                    .prefs
+                    .layouts
+                    .slot(slot)
+                    .map(|s| s.name.clone())
+                    .unwrap_or_default();
+                self.layout_rename = Some(LayoutRenameDraft { slot, text });
+                Outcome {
+                    focus: Some(LAYOUT_RENAME_FIELD_ID),
+                    ..Outcome::default()
+                }
+            }
+            DialogMessage::LayoutRenameEdited(text) => {
+                if let Some(draft) = self.layout_rename.as_mut() {
+                    draft.text = text.chars().take(MAX_SLOT_NAME_CHARS).collect();
+                }
+                Outcome::default()
+            }
+            DialogMessage::LayoutRenameSubmit => self.layout_rename_submit(),
+            DialogMessage::CloseLayoutRename => {
+                self.layout_rename = None;
+                Outcome::default()
+            }
             DialogMessage::GotoSubmit => self.goto_submit(),
             DialogMessage::CloseGoto => {
                 self.goto = None;
@@ -939,6 +1038,14 @@ impl DialogUi {
                     Outcome::default()
                 }
             }
+            DialogMessage::TemplateEdit(kind, action) => {
+                let view = app.export_template_view();
+                match self.export_template.edit(view.as_ref(), kind, action) {
+                    Some(message) => Outcome::send(message),
+                    None => Outcome::default(),
+                }
+            }
+            DialogMessage::TemplateReset(kind) => Outcome::send(self.export_template.reset(kind)),
             DialogMessage::ChooserScrolled(offset) => {
                 self.chooser.scroll = offset.max(0.0);
                 Outcome::default()
@@ -968,6 +1075,15 @@ impl DialogUi {
         };
         self.chess960 = None;
         Outcome::send(app_api::command(mychess_app::Command::NewChess960(number)))
+    }
+
+    /// Confirms the name of the slot. An empty name goes back to the default
+    /// label (the preferences sanitize the text).
+    fn layout_rename_submit(&mut self) -> Outcome {
+        let Some(draft) = self.layout_rename.take() else {
+            return Outcome::default();
+        };
+        Outcome::send(app_api::rename_layout_slot(draft.slot, draft.text))
     }
 
     fn goto_submit(&mut self) -> Outcome {
@@ -1081,6 +1197,7 @@ impl DialogUi {
         }
         match now? {
             ActiveDialog::Goto => Some(GOTO_FIELD_ID),
+            ActiveDialog::LayoutRename => Some(LAYOUT_RENAME_FIELD_ID),
             ActiveDialog::Chess960 => Some(CHESS960_FIELD_ID),
             ActiveDialog::EcoBrowser => Some(crate::windows::eco_browser::ECO_FIND_ID),
             ActiveDialog::Info => {
@@ -1094,6 +1211,9 @@ impl DialogUi {
             ActiveDialog::OnlineSeek => OnlineUi::focus_of(OnlineActive::Seek),
             ActiveDialog::OnlineChallenge => OnlineUi::focus_of(OnlineActive::Challenge),
             ActiveDialog::OnlineWatch => OnlineUi::focus_of(OnlineActive::Watch),
+            ActiveDialog::ArenaOpen => ArenaUi::focus_of(ArenaActive::Open),
+            ActiveDialog::ArenaPassword => ArenaUi::focus_of(ArenaActive::Password),
+            ActiveDialog::ArenaCreate => ArenaUi::focus_of(ArenaActive::Create),
             ActiveDialog::MaskComment => Some(mask_dialogs::MASK_COMMENT_EDITOR_ID),
             ActiveDialog::PlayerFinder => Some(crate::windows::player_tools::PLAYER_PREFIX_ID),
             _ => None,
@@ -1191,6 +1311,15 @@ impl DialogUi {
         match active {
             ActiveDialog::Discard => Outcome::send(app_api::answer_discard(DiscardChoice::Cancel)),
             ActiveDialog::Overwrite => Outcome::send(app_api::answer_overwrite(false)),
+            // Esc and Enter both take the safe answer: the slot is kept.
+            ActiveDialog::LayoutOverwrite => {
+                self.layout_overwrite = None;
+                Outcome::default()
+            }
+            ActiveDialog::LayoutRename => {
+                self.layout_rename = None;
+                Outcome::default()
+            }
             ActiveDialog::CopyGames => Outcome::send(app_api::answer_copy(false)),
             ActiveDialog::Prompt => app_api::session_prompt(app)
                 .map_or_else(Outcome::default, |p| {
@@ -1285,6 +1414,11 @@ impl DialogUi {
             | ActiveDialog::OnlineWatch
             | ActiveDialog::OnlinePromotion
             | ActiveDialog::OnlineConfirm => self.online_key(active, true, app),
+            ActiveDialog::ArenaOpen => self.arena.escape(ArenaActive::Open),
+            ActiveDialog::ArenaPassword => self.arena.escape(ArenaActive::Password),
+            ActiveDialog::ArenaConfirm => self.arena.escape(ArenaActive::Confirm),
+            ActiveDialog::ArenaCreate => self.arena.escape(ArenaActive::Create),
+            ActiveDialog::ArenaCreated => self.arena.escape(ArenaActive::Created),
             ActiveDialog::Engines => Outcome::send(engine(EngineMessage::CloseDialog)),
             ActiveDialog::EngineEditor => {
                 Outcome::send(engine(EngineMessage::Editor(EngineEditorMessage::Cancel)))
@@ -1313,6 +1447,11 @@ impl DialogUi {
             }),
             // Esc stops a search for patterns in flight; else it closes the
             // window. On the question about the cost it is "No".
+            ActiveDialog::HeaderSearch => Outcome::send(if app.header_search().is_running() {
+                header_dialog::stop_message()
+            } else {
+                header_dialog::close_message()
+            }),
             ActiveDialog::PatternSearch => Outcome::send(if app.pattern_search().is_running() {
                 pattern_dialog::stop_message()
             } else {
@@ -1345,6 +1484,11 @@ impl DialogUi {
                 Outcome::send(app_api::answer_discard(DiscardChoice::DontSave))
             }
             ActiveDialog::Overwrite => Outcome::send(app_api::answer_overwrite(false)),
+            // The safe answer, as with Esc: the slot is kept.
+            ActiveDialog::LayoutOverwrite => {
+                self.layout_overwrite = None;
+                Outcome::default()
+            }
             // Return is "go" in the Scid's dialog too (`copyFilter` binds it
             // to the Copy button), though a copy into an `.si4` is not
             // something Esc can take back.
@@ -1357,6 +1501,7 @@ impl DialogUi {
             ActiveDialog::Info => self.update(DialogMessage::HeaderSubmit, app),
             ActiveDialog::Merge => Outcome::send(crate::windows::merge_dialog::apply_message_app()),
             ActiveDialog::Goto => self.goto_submit(),
+            ActiveDialog::LayoutRename => self.layout_rename_submit(),
             ActiveDialog::Chess960 => self.chess960_submit(),
             ActiveDialog::Chooser => {
                 Outcome::send(AppMessage::Chooser(mychess_app::ChooserMessage::Confirm))
@@ -1451,6 +1596,7 @@ impl DialogUi {
             }
             // Enter searches, as the button does.
             ActiveDialog::AdvancedSearch => Outcome::send(advanced_dialog::start_message()),
+            ActiveDialog::HeaderSearch => Outcome::send(header_dialog::start_message()),
             ActiveDialog::PatternSearch => Outcome::send(pattern_dialog::start_message()),
             ActiveDialog::PatternCost => Outcome::send(pattern_dialog::cost_message(true)),
             // Enter closes: the changes were already applied.
@@ -1462,6 +1608,11 @@ impl DialogUi {
             | ActiveDialog::OnlineWatch
             | ActiveDialog::OnlinePromotion
             | ActiveDialog::OnlineConfirm => self.online_key(active, false, app),
+            ActiveDialog::ArenaOpen => self.arena.enter(ArenaActive::Open, app),
+            ActiveDialog::ArenaPassword => self.arena.enter(ArenaActive::Password, app),
+            ActiveDialog::ArenaConfirm => self.arena.enter(ArenaActive::Confirm, app),
+            ActiveDialog::ArenaCreate => self.arena.enter(ArenaActive::Create, app),
+            ActiveDialog::ArenaCreated => self.arena.enter(ArenaActive::Created, app),
             // Enter or a double click starts the selected engine (Scid).
             ActiveDialog::Engines => app
                 .engine_dialog
@@ -1752,6 +1903,45 @@ mod tests {
             out.messages,
             [app_api::navigate(Nav::GoToBlackMoveNumber(5))]
         );
+    }
+
+    #[test]
+    fn the_layout_rename_box_cuts_by_characters_and_answers_the_keys() {
+        let app = AppState::default();
+        let mut ui = DialogUi::default();
+        let out = ui.update(DialogMessage::OpenLayoutRename(3), &app);
+        assert_eq!(out.focus, Some(LAYOUT_RENAME_FIELD_ID));
+        assert_eq!(
+            ActiveDialog::of(&app, &ui),
+            Some(ActiveDialog::LayoutRename)
+        );
+        // Characters, not bytes: 50 two-byte letters are cut to 40 letters.
+        ui.update(DialogMessage::LayoutRenameEdited("é".repeat(50)), &app);
+        let kept = ui.layout_rename.as_ref().map(|d| d.text.chars().count());
+        assert_eq!(kept, Some(MAX_SLOT_NAME_CHARS));
+        let enter = ui.key(
+            ActiveDialog::LayoutRename,
+            &press(Key::Named(NamedKey::Enter)),
+            false,
+            &app,
+        );
+        assert_eq!(
+            enter.messages,
+            [app_api::rename_layout_slot(
+                3,
+                "é".repeat(MAX_SLOT_NAME_CHARS)
+            )]
+        );
+        assert!(ui.layout_rename.is_none());
+        ui.update(DialogMessage::OpenLayoutRename(2), &app);
+        let esc = ui.key(
+            ActiveDialog::LayoutRename,
+            &press(Key::Named(NamedKey::Escape)),
+            false,
+            &app,
+        );
+        assert!(esc.messages.is_empty());
+        assert!(ui.layout_rename.is_none());
     }
 
     fn keys(active: ActiveDialog, app: &AppState, ui: &mut DialogUi) -> [Vec<AppMessage>; 2] {

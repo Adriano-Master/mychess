@@ -9,6 +9,7 @@
 mod advanced_search_glue;
 mod analysis_glue;
 mod appearance_glue;
+mod arena_glue;
 mod book_glue;
 mod browser_glue;
 mod calvar_glue;
@@ -18,6 +19,8 @@ mod export_glue;
 mod fics_glue;
 mod game_commands_glue;
 mod games_glue;
+mod header_search_glue;
+pub(crate) mod layouts_glue;
 mod maintenance_glue;
 mod manual_glue;
 mod mask_glue;
@@ -34,7 +37,9 @@ mod start_glue;
 
 /// Opens a folder in the file manager (spec M8-11b, D2914).
 pub type FolderOpener = fn(&std::path::Path) -> std::io::Result<()>;
+pub use self::arena_glue::{AttentionRequest, request_window_attention};
 mod panels_glue;
+mod photo_glue;
 mod subscriptions;
 mod tablebase_glue;
 mod tactics_glue;
@@ -61,6 +66,7 @@ use crate::widgets::board::geometry::{CoordsMode, Orientation};
 use crate::widgets::board::interaction::BoardEvent;
 use crate::widgets::modal;
 use crate::windows::analysis::AnalysisUiMessage;
+use crate::windows::arena_ui::ArenaConfirm;
 use crate::windows::book_panel::BookQuit;
 use crate::windows::browser::BrowserMessage;
 use crate::windows::calvar_dialog::CalvarUiMessage;
@@ -105,6 +111,9 @@ pub enum Message {
     Tournament(TournamentUiMessage),
     /// The online play on Lichess: its windows and panel (spec M8-3c).
     Online(OnlineUiMessage),
+    /// The panel and the small windows of the Arena tournaments of Lichess
+    /// (spec M8-13c).
+    Arena(crate::windows::arena_ui::ArenaUiMessage),
     /// The FICS window and its board events (spec M8-9c).
     Fics(crate::windows::fics_dialog::FicsUiMessage),
     /// The dialog of the tactics training (spec M8-4c).
@@ -115,6 +124,8 @@ pub enum Message {
     CalvarUi(CalvarUiMessage),
     /// The window of the advanced searches (spec M6-1c).
     AdvancedUi(crate::windows::advanced_search_dialog::AdvancedUiMessage),
+    /// The window of the header search (spec M3-10c).
+    HeaderUi(crate::windows::header_search_dialog::HeaderUiMessage),
     /// The windows of the players, the tournaments and the spelling file
     /// (spec M6-3c).
     PlayerTools(crate::windows::player_tools::PlayerToolsMessage),
@@ -207,8 +218,29 @@ pub enum UiMessage {
     CloseTabMenu,
     /// Take a tab out of its group into a split of its own (D1006).
     DetachTab(PaneKind),
+    /// Take a tab out of its group into a new one on a side of it (spec
+    /// M9-8 slice d; Scid: the four "move" items of the tab menu).
+    MoveTab(PaneKind, mychess_app::DockSide),
     /// The window was resized.
     WindowResized(Size),
+    /// The window system said whether the window is maximized (spec M9-8,
+    /// slice c; iced 0.14 has no event for it, only `window::is_maximized`).
+    WindowMaximized(bool),
+    /// A player photo was decoded (or could not be), spec M6-3e.
+    PhotoDecoded(crate::photo::PhotoDecoded),
+    /// A batch of player names was resolved to the photo each one has
+    /// (spec M9-9d).
+    PhotosResolved(photo_glue::PhotosResolved),
+    /// Save the arrangement on screen into a layout slot (spec M9-8).
+    SaveLayoutSlot(u8),
+    /// Put a layout slot on the screen (spec M9-8).
+    RestoreLayoutSlot(u8),
+    /// The answer of "replace the arrangement of the slot?" (spec M9-8).
+    AnswerLayoutOverwrite(bool),
+    /// Empty a layout slot (spec M9-8, slice c).
+    ClearLayoutSlot(u8),
+    /// Turn "load layout 1 at start-up" on or off (spec M9-8).
+    SetLayoutAutoLoad(bool),
     /// Show or hide the About box.
     ShowAbout(bool),
     /// The ribbon: a tab, the collapse arrow or a click outside (spec M9-2).
@@ -246,6 +278,9 @@ pub struct Shell {
     pub i18n: I18n,
     /// Opens a folder in the file manager (replaced in tests).
     pub folder_opener: FolderOpener,
+    /// Calls the attention of the user when a tournament game starts
+    /// (replaced in tests, spec M8-13c, D3971).
+    pub attention: AttentionRequest,
     applied_language: LanguagePref,
     /// The last value of `AppState::online_entries` the shell reacted to
     /// (M8-3, D4520).
@@ -277,6 +312,7 @@ impl Shell {
             applied_language: language_pref,
             seen_online_entries: 0,
             folder_opener: sound_glue::open_in_file_manager,
+            attention: request_window_attention,
             options: ViewOptions::default(),
             app,
         };
@@ -465,7 +501,7 @@ impl Shell {
                 .map(|effect| host::task(host::classify(effect, &self.i18n))),
         );
         if loaded {
-            self.adopt_saved_layout();
+            tasks.push(self.adopt_saved_layout());
             tasks.push(self.sync_comment_editor());
             // The spelling file loads once, after the preferences said which
             // one (spec M6-3c, D3466).
@@ -497,11 +533,17 @@ impl Shell {
 
     /// Shows the saved arrangement of the panels after the preferences were
     /// loaded (a layout the user is already using is left alone).
-    fn adopt_saved_layout(&mut self) {
+    fn adopt_saved_layout(&mut self) -> Task<Message> {
+        // "Load layout 1 at start-up" wins over the arrangement of the last
+        // session (spec M9-8).
+        if let Some(task) = self.adopt_layout_slot() {
+            return task;
+        }
         let wanted = layout::or_default(self.app.prefs.layout.as_ref());
         if wanted != self.ui.layout() {
             self.ui.set_layout(&wanted);
         }
+        Task::none()
     }
 
     /// Applies a message and returns the follow-up work.
@@ -509,6 +551,7 @@ impl Shell {
         self.ui.dialogs.play.now = Instant::now();
         self.ui.dialogs.tournament.now = self.ui.dialogs.play.now;
         self.ui.dialogs.online.now = self.ui.dialogs.play.now;
+        self.ui.dialogs.arena.now = self.ui.dialogs.play.now;
         self.ui.dialogs.fics.now = self.ui.dialogs.play.now;
         // A tick of the FICS clocks changes only the strips.
         if let Message::Fics(crate::windows::fics_dialog::FicsUiMessage::Tick(at)) = message {
@@ -588,11 +631,13 @@ impl Shell {
             Message::PlayUi(message) => self.update_play(message),
             Message::Tournament(message) => self.update_tournament(message),
             Message::Online(message) => self.update_online(message),
+            Message::Arena(message) => self.update_arena(message),
             Message::Fics(message) => self.update_fics(message),
             Message::TacticsUi(message) => self.update_tactics(message),
             Message::OpeningUi(message) => self.update_opening(message),
             Message::CalvarUi(message) => self.update_calvar(message),
             Message::AdvancedUi(message) => self.update_advanced_search(message),
+            Message::HeaderUi(message) => self.update_header_search(message),
             Message::PlayerTools(message) => self.update_player_tools(message),
             Message::PatternUi(message) => self.update_pattern_search(message),
             Message::TablebaseUi(message) => self.update_tablebase(message),
@@ -619,7 +664,11 @@ impl Shell {
             task
         } else {
             self.seen_online_entries = self.app.online_entries;
-            Task::batch([task, self.dismiss_for_online_game()])
+            Task::batch([
+                task,
+                self.dismiss_for_online_game(),
+                self.arena_game_attention(),
+            ])
         };
         // A start that waited for the "discard changes?" answer (D1252).
         let note_before = self.ui.dialogs.play.note;
@@ -661,6 +710,8 @@ impl Shell {
             task
         };
         let task = Task::batch([task, self.sync_tree()]);
+        let task = Task::batch([task, self.sync_arena()]);
+        let task = Task::batch([task, self.sync_photos()]);
         let task = Task::batch([task, self.sync_tablebase()]);
         let task = Task::batch([task, self.sync_data_panels()]);
         let task = Task::batch([task, self.sync_epd()]);
@@ -749,11 +800,22 @@ impl Shell {
             }
             UiMessage::CloseTabMenu => self.ui.tab_menu = None,
             UiMessage::DetachTab(kind) => return self.change_panes(|ui| ui.detach_tab(kind)),
+            UiMessage::MoveTab(kind, side) => {
+                return self.change_panes(|ui| ui.move_tab(kind, side));
+            }
             UiMessage::ResetLayout => {
                 let hide = self.change_panes(UiState::reset_layout);
                 return Task::batch([hide, self.dispatch(app_api::set_layout(None))]);
             }
+            UiMessage::PhotoDecoded(decoded) => self.ui.photos.finish(decoded),
+            UiMessage::PhotosResolved(answer) => self.photos_resolved(answer),
+            UiMessage::SaveLayoutSlot(slot) => return self.save_layout_slot(slot),
+            UiMessage::RestoreLayoutSlot(slot) => return self.restore_layout_slot(slot),
+            UiMessage::AnswerLayoutOverwrite(yes) => return self.answer_layout_overwrite(yes),
+            UiMessage::ClearLayoutSlot(slot) => return self.clear_layout_slot(slot),
+            UiMessage::SetLayoutAutoLoad(on) => return self.set_layout_auto_load(on),
             UiMessage::WindowResized(size) => return self.on_window_resized(size),
+            UiMessage::WindowMaximized(on) => return self.on_window_maximized(on),
             UiMessage::ShowAbout(show) => self.ui.show_about = show,
             UiMessage::Ribbon(message) => {
                 let collapsed = app_api::ribbon_collapsed(&self.app);
@@ -865,6 +927,7 @@ impl Shell {
             || self.oprep_layer_open()
             || self.preport_layer_open()
             || self.export_image_layer_open()
+            || self.export_template_layer_open()
             || self.manual_layer_open()
             || self.maint_layer_open()
             || self.start_layer_open()
@@ -993,6 +1056,10 @@ impl Shell {
         // The window of the board image is a modal card (spec M7-4c).
         if self.export_image_layer_open() {
             return self.export_image_key(&input, text_focused);
+        }
+        // The document text window is a modal card (spec M7-4d).
+        if self.export_template_layer_open() {
+            return self.export_template_key(&input, text_focused);
         }
         // The welcome and the tip of the day own the keyboard (spec M9-4).
         if self.start_layer_open() {
@@ -1219,6 +1286,8 @@ impl Shell {
             Action::OnlineSeek => {
                 return self.update_online(OnlineUiMessage::Open(OnlineDialog::Seek));
             }
+            Action::OnlineArena => return self.open_arena_dialog(),
+            Action::OnlineArenaCreate => return self.open_arena_create(),
             // Delete asks first, with the count (D190).
             Action::TruncateGame => {
                 let cursor = self.app.session.cursor();
@@ -1335,18 +1404,42 @@ impl Shell {
         }
     }
 
-    fn window_geometry(size: Size) -> AppMessage {
-        app_api::window_geometry(whole_pixels(size.width), whole_pixels(size.height))
+    fn window_geometry(size: Size, maximized: bool) -> AppMessage {
+        app_api::window_geometry(
+            whole_pixels(size.width),
+            whole_pixels(size.height),
+            maximized,
+        )
     }
 
     fn on_window_resized(&mut self, size: Size) -> Task<Message> {
         let first = self.ui.window_size.is_none();
         self.ui.window_size = Some(size);
+        // Maximizing is a resize, so every resize asks again; there is no
+        // event for it in iced 0.14.
+        let asked = window::oldest()
+            .and_then(window::is_maximized)
+            .map(|on| Message::Ui(UiMessage::WindowMaximized(on)));
         // The first report is the size the window opened with.
         if first {
-            Task::none()
+            asked
         } else {
-            self.dispatch(Shell::window_geometry(size))
+            Task::batch([
+                asked,
+                self.dispatch(Shell::window_geometry(size, self.ui.window_maximized)),
+            ])
+        }
+    }
+
+    /// The window system answered whether the window is maximized.
+    fn on_window_maximized(&mut self, on: bool) -> Task<Message> {
+        if self.ui.window_maximized == on {
+            return Task::none();
+        }
+        self.ui.window_maximized = on;
+        match self.ui.window_size {
+            Some(size) => self.dispatch(Shell::window_geometry(size, on)),
+            None => Task::none(),
         }
     }
 
@@ -1375,7 +1468,19 @@ impl Shell {
         // The same for an online game: closing the program does not end
         // it, the clock keeps running at the server (D1333).
         if self.app.online.phase.is_live() {
-            self.ui.dialogs.online.confirm = Some(crate::windows::online_ui::OnlineConfirm::Quit);
+            if self
+                .app
+                .online
+                .game
+                .as_ref()
+                .is_some_and(mychess_app::online::OnlineGame::is_tournament)
+            {
+                // The tournament warns that losing on time is a defeat.
+                self.ui.dialogs.arena.confirm = Some(ArenaConfirm::Quit);
+            } else {
+                self.ui.dialogs.online.confirm =
+                    Some(crate::windows::online_ui::OnlineConfirm::Quit);
+            }
             return Task::none();
         }
         if self.app.tournament_live() {
@@ -1391,7 +1496,7 @@ impl Shell {
     fn quit_final(&mut self) -> Task<Message> {
         let mut tasks = Vec::new();
         if let Some(size) = self.ui.window_size {
-            tasks.push(self.dispatch(Shell::window_geometry(size)));
+            tasks.push(self.dispatch(Shell::window_geometry(size, self.ui.window_maximized)));
         }
         tasks.push(self.remember_layout());
         tasks.push(self.dispatch(app_api::quit()));
@@ -1528,7 +1633,7 @@ mod tests {
 
     fn loaded(prefs: Preferences) -> LoadedPreferences {
         LoadedPreferences {
-            prefs,
+            prefs: Box::new(prefs),
             issues: Vec::new(),
         }
     }
@@ -1539,7 +1644,7 @@ mod tests {
         let mut shell = Shell::new(None);
         let prefs = Preferences {
             general: General {
-                language: mychess_app::LanguagePref::EnUs,
+                language: LanguagePref::EnUs,
                 theme: mychess_app::ThemePref::Light,
                 ..General::default()
             },
@@ -1611,7 +1716,7 @@ mod tests {
     fn boot_adopts_the_preloaded_preferences_in_the_first_frame() {
         let prefs = Preferences {
             general: General {
-                language: mychess_app::LanguagePref::PtBr,
+                language: LanguagePref::PtBr,
                 theme: mychess_app::ThemePref::Dark,
                 ..General::default()
             },

@@ -292,7 +292,7 @@ impl AppState {
     }
 
     pub(crate) fn today(&mut self, request: RequestId, date: PartialDate) {
-        if self.eco_today(request, date) {
+        if self.eco_today(request, date) || self.header_today(request, date) {
             return;
         }
         let Some(dialog) = self.info_dialog.as_mut() else {

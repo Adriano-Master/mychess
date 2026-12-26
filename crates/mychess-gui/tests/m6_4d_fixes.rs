@@ -156,16 +156,16 @@ fn a_second_export_click_is_ignored_while_the_save_dialog_is_open() {
 
 #[test]
 fn the_crosstable_window_builds_a_bounded_number_of_rows() {
-    let heights = vec![slot_height(false); 100_000];
+    let heights = vec![slot_height(false, false); 100_000];
     let (first, count, before, after) = row_window(&heights, 0.0, 800.0);
     assert_eq!(first, 0);
     assert!(count < 80, "{count}");
     assert!(before.abs() < f32::EPSILON);
     let total: f32 = heights.iter().sum();
-    assert!((before + count as f32 * slot_height(false) + after - total).abs() < 1.0);
+    assert!((before + count as f32 * slot_height(false, false) + after - total).abs() < 1.0);
     // Scrolled far down, only the rows around the viewport are built and
     // the spacers add up to the whole.
-    let scroll = 50_000.0 * slot_height(false) + HEADER_H;
+    let scroll = 50_000.0 * slot_height(false, false) + HEADER_H;
     let (first, count, before, after) = row_window(&heights, scroll, 800.0);
     assert!((49_900..50_000).contains(&first), "{first}");
     assert!(count < 80);
@@ -175,7 +175,9 @@ fn the_crosstable_window_builds_a_bounded_number_of_rows() {
     let (first, count, _, after) = row_window(&heights, f32::MAX, 800.0);
     assert!(first + count == 100_000 && after.abs() < 1.0);
     // Group breaks are taller; empty and NaN are safe.
-    assert!(slot_height(true) > slot_height(false) && ROW_H > 0.0);
+    assert!(slot_height(true, false) > slot_height(false, false) && ROW_H > 0.0);
+    // With photos the rows are taller, so the thumbnail fits (M9-9, F2).
+    assert!(slot_height(false, true) > slot_height(false, false));
     assert_eq!(row_window(&[], f32::NAN, 800.0).1, 0);
 }
 
@@ -206,11 +208,15 @@ fn a_big_tournament_renders_with_a_bounded_widget_tree() {
     // The first rows are there; the last one is not built.
     assert!(sim.find("P00").is_ok());
     assert!(sim.find("P59").is_err(), "the far rows are not widgets");
-    // Scrolling moves the window.
+    // Scrolling moves the window (the shell has seen the table first: a new
+    // table resets the scroll).
     drop(sim);
+    rig.settle();
     rig.ui(Message::Panels(DataPanelsMessage::CrossScrolled {
         offset: 1.0e9,
         height: 600.0,
+        offset_x: 0.0,
+        width: 0.0,
     }));
     let mut sim = rig.sim(1400.0, 900.0);
     assert!(sim.find("P59").is_ok());

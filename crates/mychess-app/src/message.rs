@@ -18,6 +18,7 @@ use crate::error::{FileError, RequestId};
 use crate::files::{LoadedGame, SaveMode, ScanOutcome};
 use crate::flow::{Command, DiscardChoice, MovetextOutcome};
 use crate::game_info::GameInfoMessage;
+use crate::header_search::HeaderSearchMessage;
 use crate::import::ImportMessage;
 use crate::nag_shortcuts::NagKey;
 use crate::prefs::{LoadedPreferences, PrefsMessage, WindowGeometry};
@@ -78,6 +79,8 @@ pub enum Message {
     /// An event of the searches by position, material and moves (spec
     /// M6-1).
     AdvancedSearch(AdvancedSearchMessage),
+    /// The header search window (spec M3-10).
+    HeaderSearch(HeaderSearchMessage),
     /// An event of the search for tactics and patterns (spec M6-2).
     PatternSearch(crate::pattern_search::PatternSearchMessage),
     /// An event of the ECO tools: browser, classification, "identify
@@ -242,6 +245,12 @@ pub enum Message {
 impl From<crate::pattern_search::PatternSearchMessage> for Message {
     fn from(message: crate::pattern_search::PatternSearchMessage) -> Message {
         Message::PatternSearch(message)
+    }
+}
+
+impl From<HeaderSearchMessage> for Message {
+    fn from(message: HeaderSearchMessage) -> Message {
+        Message::HeaderSearch(message)
     }
 }
 

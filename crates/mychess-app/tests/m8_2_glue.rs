@@ -136,7 +136,14 @@ impl Glue {
 
     async fn drive(&mut self, effects: Vec<Effect>) {
         let mut queue: VecDeque<Effect> = effects.into();
+        let mut steps = 0_usize;
         while let Some(effect) = queue.pop_front() {
+            steps += 1;
+            assert!(
+                steps <= 5_000,
+                "the queue did not settle after 5000 steps: `update` and its \
+                 effects are in a cycle (last: {effect:?})"
+            );
             if is_tournament_effect(&effect) {
                 let more = self.step(effect).await;
                 queue.extend(more);
@@ -560,7 +567,14 @@ async fn quitting_cancels_the_search_then_shuts_down_saves_and_leaves_no_engine_
     let mut queue: VecDeque<Effect> = effects.into();
     let mut searching = None;
     let mut pool = None;
+    let mut steps = 0_usize;
     while let Some(effect) = queue.pop_front() {
+        steps += 1;
+        assert!(
+            steps <= 5_000,
+            "the queue did not settle after 5000 steps: `update` and its \
+             effects are in a cycle (last: {effect:?})"
+        );
         match effect {
             Effect::TournamentSearch { pool: p, job } => {
                 pool = Some(p.clone());

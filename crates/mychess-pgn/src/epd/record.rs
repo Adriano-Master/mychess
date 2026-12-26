@@ -189,12 +189,19 @@ impl EpdRecord {
         Ok(moves)
     }
 
+    /// Reads a list of moves written as SAN. The separator is white space or
+    /// a comma: published suites write `bm Qd1+, Qd6` and the Scid turns the
+    /// commas into spaces before reading them (`tcl/file/epd.tcl` 371,
+    /// "Multiple bm's are possible... replace commas with spaces"). Without
+    /// this a comma would make the whole operation unreadable, and the
+    /// position would silently count as having no result.
     fn san_list(&self, opcode: &str) -> Result<Vec<Move>, SanError> {
         let Some(op) = self.operation(opcode) else {
             return Ok(Vec::new());
         };
         op.operands
-            .split_whitespace()
+            .split(|c: char| c.is_whitespace() || c == ',')
+            .filter(|token| !token.is_empty())
             .map(|t| self.position.parse_san(t, SanMode::Tolerant).map(|p| p.mv))
             .collect()
     }
@@ -258,6 +265,23 @@ mod tests {
             Position::new(),
             ops.iter().map(|(o, a)| EpdOperation::new(*o, a)).collect(),
         )
+    }
+
+    #[test]
+    fn a_list_of_moves_may_be_separated_by_commas() {
+        // Published suites write `bm Qd1+, Qd6`, and the Scid replaces the
+        // commas with spaces before reading (`tcl/file/epd.tcl` 371). Read
+        // with white space alone, the comma made the whole operation fail
+        // and the position counted as having no result.
+        let spaces = rec(&[("bm", "e4 d4 Nf3")]).bm().expect("spaces");
+        for text in ["e4, d4, Nf3", "e4,d4,Nf3", "e4 ,d4,  Nf3,"] {
+            let commas = rec(&[("bm", text)])
+                .bm()
+                .unwrap_or_else(|e| panic!("{text}: {e}"));
+            assert_eq!(commas, spaces, "{text}");
+        }
+        let avoid = rec(&[("am", "e4, d4")]).am().expect("am with commas");
+        assert_eq!(avoid.len(), 2);
     }
 
     #[test]
