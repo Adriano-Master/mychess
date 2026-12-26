@@ -76,13 +76,39 @@ jobs:
     needs: package
     runs-on: ubuntu-latest
     steps:
+      # Uma release feita à mão (com pacotes conferidos na máquina do dono) não
+      # pode ser sobrescrita por esta: mesmos nomes de arquivo, outros bytes.
+      # Criar a release pela interface também cria a tag, e isso dispara este
+      # fluxo; por isso a verificação. Rascunho não aparece para quem não está
+      # autenticado, então só uma release publicada interrompe aqui.
+      - name: A release desta tag já existe?
+        id: ja_existe
+        run: |
+          set -euo pipefail
+          code="$(curl -sS -o /dev/null -w '%{http_code}' \
+            "https://api.github.com/repos/${{ github.repository }}/releases/tags/${GITHUB_REF_NAME}")"
+          echo "HTTP $code"
+          if [ "$code" = "200" ]; then
+            echo "existe=sim" >> "$GITHUB_OUTPUT"
+            echo "::notice::A release ${GITHUB_REF_NAME} já existe e foi preservada; os pacotes ficam só como artefato do fluxo."
+          else
+            echo "existe=nao" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.ja_existe.outputs.existe == 'nao'
       - uses: actions/download-artifact@v5
+        if: steps.ja_existe.outputs.existe == 'nao'
         with:
           path: pacotes
           merge-multiple: true
+      - name: Junta o pacote do Windows versionado em dist/
+        if: steps.ja_existe.outputs.existe == 'nao'
+        run: cp dist/MyChess-*-windows-x86_64.zip pacotes/
       - name: SHA256SUMS.txt
+        if: steps.ja_existe.outputs.existe == 'nao'
         run: cd pacotes && sha256sum MyChess-* mychess_* > SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
+        if: steps.ja_existe.outputs.existe == 'nao'
         with:
           files: pacotes/*
           draft: true
